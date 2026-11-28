@@ -651,6 +651,21 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .lb-rank{width:22px;height:22px;border-radius:7px;background:var(--wash);display:inline-grid;place-items:center;font-weight:700;font-size:11px}
 .lb tbody tr:first-child .lb-rank{background:#8E2C5D;color:#fff}
 .lb-er{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}.lb-er i{display:inline-block;height:6px;border-radius:99px;background:#8E2C5D}
+.sec-move{display:inline-flex;gap:4px;margin-left:auto;flex:none}
+.sec-move+.sec-fold{margin-left:6px}
+.sec-mv{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0}
+.sec-mv:hover{background:var(--wash)}.sec-mv:disabled{opacity:.35;cursor:default}
+.recap-card{padding:14px 16px;margin:14px 0 4px;color:var(--ink)}
+.recap-card .recap{max-width:none}
+@media (min-width:820px){
+  .soc-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .soc-wrap .soc-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:dense}
+  .soc-wrap .soc-row>:nth-child(2){grid-column:1/-1;order:3}
+  .soc-wrap #dRecap{margin-top:18px}
+  .soc-wrap .recap-card{margin:0}
+}
+.recap-ig .btn:disabled{opacity:.45;cursor:default}
+.recap-ig{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .recap{border-radius:18px;padding:16px;background:linear-gradient(160deg,#8E2C5D,#5E1C3E);color:#fff}
 .recap .rk{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}
 .recap .rh{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:30px;line-height:1.05;margin:2px 0 12px}
@@ -955,7 +970,10 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
         <p class="eyebrow">Page 02 · Calendar dashboard</p>
         <h1>Your month, <span class="hl">mapped</span></h1>
         <p class="sub">Top posts, the calendar and the analytics all follow the month you pick. Tap any post to open its details.</p>
-        <div class="socials" id="socials"></div>
+        <div class="soc-wrap">
+          <div class="socials" id="socials"></div>
+          <div id="dRecap"></div>
+        </div>
       </div>
       <div class="monthbar">
         <button class="icon-btn" id="prevBtn" aria-label="Previous month">&#8249;</button>
@@ -1665,6 +1683,7 @@ async function connect(){
   db.doc("settings/library").onSnapshot(snap=>{if(libDirty)return;const d=snap.exists?snap.data():null;library=normLib(d&&d.items);if(sideMode==="library"&&!isEditing())renderSide();},()=>{});
   db.doc("settings/igconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;igConn=d&&typeof d.token==="string"&&d.token?d:null;if(sideMode==="import"&&!isEditing())renderSide();if(igConn&&!igAutoDone){igAutoDone=true;setTimeout(()=>igSync(false),2500);}},()=>{});
   db.doc("settings/brands").onSnapshot(snap=>{if(brDirty)return;const d=snap.exists?snap.data():null;brands=normBrands(d&&d.items);if(!isEditing()){if(current==="brands")render();if(sideMode==="brand")renderSide();}},()=>{});
+  db.doc("settings/layout").onSnapshot(snap=>{if(layDirty)return;const d=snap.exists?snap.data():null;if(d&&d.orders&&typeof d.orders==="object"){layout=d.orders;try{localStorage.setItem(LAYKEY,JSON.stringify(layout));}catch(e){}applyOrders();}},()=>{});
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
   db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){applyNavOrder(d.order);scheduleRender();}},()=>{});
@@ -1957,6 +1976,17 @@ function recapHTML(y,m){
     <div class="st-acts recap-acts">${IG_LIVE?`<button type="button" class="btn sm primary" data-recapsave="${y}-${m}">Save image</button>`:`<span class="recap-msg">Save image works in your GitHub planner.</span>`}<button type="button" class="btn sm" data-recapcopy="${y}-${m}">Copy summary</button><span class="recap-msg" id="recapMsg" role="status"></span></div>
   </div>`;
 }
+let dashSync={busy:false,msg:""};
+function dashRecapHTML(y,m){const card=recapHTML(y,m);const ok=IG_LIVE&&igConn;
+  return `<section class="card recap-card">${card||`<div class="block recap-block"><h3>Monthly recap <span>upcoming month</span></h3><p class="empty">The recap fills in once this month starts.</p></div>`}
+    <div class="recap-ig"><button type="button" class="btn sm" data-stimport>${ok?"Instagram sync":"Import IG Stories"}${ok&&igpPending().length?` · ${igpPending().length} to review`:""}</button>
+      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy?"Syncing…":"↻ Sync Instagram now"}</button>
+      <span class="recap-msg" role="status">${esc(dashSync.msg||(!IG_LIVE?"Instagram sync works in your GitHub planner.":!igConn?"Connect Instagram in Import IG Stories to sync automatically.":""))}</span></div></section>`;}
+document.addEventListener("click",async e=>{if(!e.target.closest("#dashIgSync"))return;if(dashSync.busy)return;
+  dashSync={busy:true,msg:"Checking stories, posts and followers…"};render();
+  try{localStorage.removeItem(IG_LAST);}catch(x){}
+  await igPosts(true);await igSync(true);
+  dashSync={busy:false,msg:igState.err||postState.err||((igState.msg||"")+(postState.msg?" "+postState.msg:""))||"Synced."};render();});
 function recapText(R){return `BlyssfulTravels · ${MN[R.m]} ${R.y} recap${R.soFar?" (so far)":""}
 • ${R.n} posts published
 • ${fmtCompact(R.views)} total views
@@ -2024,10 +2054,34 @@ function applyFolds(){
     const phoneDef=window.innerWidth<=640&&!!sec.closest("#yaBody")&&Array.from(document.querySelectorAll("#yaBody .block")).indexOf(sec)>=2;
     const open=key in folds?!folds[key]:!phoneDef;b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",(open?"Minimize ":"Show ")+(foldTitle(h)||"section"));b.innerHTML=open?"&minus;":"+";
     const flex=getComputedStyle(h).display.indexOf("flex")>=0;
+    if(sec.classList.contains("block")&&sec.parentElement&&sec.parentElement.closest("#rail,#yaBody")){sec.dataset.mk=foldTitle(h)||((h.querySelector(".st-title")?h.querySelector(".st-title").lastChild:h).textContent||"").replace(/\s+/g," ").trim().slice(0,40)||"section";
+      const mv=document.createElement("span");mv.className="sec-move";mv.innerHTML=`<button type="button" class="sec-mv" data-secmove="up" aria-label="Move ${esc(sec.dataset.mk)} up">&#8593;</button><button type="button" class="sec-mv" data-secmove="down" aria-label="Move ${esc(sec.dataset.mk)} down">&#8595;</button>`;
+      if(!flex)h.classList.add("fold-h");h.appendChild(mv);}
     if(flex)h.appendChild(b);else{h.classList.add("fold-h");h.appendChild(b);}
     sec.classList.toggle("is-folded",!open);
   }));
+  applyOrders();
 }
+/* ---------- move analytics sections up or down (order saved and synced) ---------- */
+const LAYKEY="blyssful-layout-v1";let layout=(()=>{try{const v=JSON.parse(localStorage.getItem(LAYKEY)||"null");return v&&typeof v==="object"?v:{};}catch(e){return {};}})(),layDirty=false,layTimer=null;
+function saveLayout(){try{localStorage.setItem(LAYKEY,JSON.stringify(layout));}catch(e){}if(readOnly||mode!=="live")return;layDirty=true;clearTimeout(layTimer);layTimer=setTimeout(async()=>{try{await db.doc("settings/layout").set({orders:JSON.parse(JSON.stringify(layout))});}catch(e){}layDirty=false;},700);}
+function orderKey(par){const pg=(current||"yearly")+(current==="yearly"?":"+yTab:"");return pg+"|"+(par.id||("grid"+Array.from(document.querySelectorAll("#yaBody .ya-grid")).indexOf(par)));}
+function moveParents(){return Array.from(document.querySelectorAll("#rail,#yaBody,#yaBody .ya-grid")).filter(p=>!p.closest(".view[hidden]"));}
+function applyOrders(){moveParents().forEach(par=>{
+  const blocks=Array.from(par.children).filter(c=>c.dataset&&c.dataset.mk);if(!blocks.length)return;
+  const want=layout[orderKey(par)];
+  if(Array.isArray(want)){const rank=b=>{const i=want.indexOf(b.dataset.mk);return i<0?1000+blocks.indexOf(b):i;};
+    const sorted=blocks.slice().sort((a,b)=>rank(a)-rank(b));
+    if(sorted.some((b,i)=>b!==blocks[i])){const marks=blocks.map(b=>{const m=document.createComment("");b.before(m);return m;});sorted.forEach((b,i)=>marks[i].replaceWith(b));}}
+  const now=Array.from(par.children).filter(c=>c.dataset&&c.dataset.mk);
+  now.forEach((b,i)=>{const u=b.querySelector(':scope [data-secmove="up"]'),d=b.querySelector(':scope [data-secmove="down"]');if(u)u.disabled=i===0;if(d)d.disabled=i===now.length-1;});
+});}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-secmove]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const sec=b.closest("[data-mk]"),par=sec&&sec.parentElement;if(!par)return;
+  const list=Array.from(par.children).filter(c=>c.dataset&&c.dataset.mk).map(c=>c.dataset.mk);const i=list.indexOf(sec.dataset.mk),j=i+(b.dataset.secmove==="up"?-1:1);if(j<0||j>=list.length)return;
+  [list[i],list[j]]=[list[j],list[i]];layout[orderKey(par)]=list;saveLayout();applyOrders();
+  const again=sec.querySelector(`:scope [data-secmove="${b.dataset.secmove}"]`);if(again&&!again.disabled)again.focus({preventScroll:true});else{const o=sec.querySelector(':scope [data-secmove]:not([disabled])');if(o)o.focus({preventScroll:true});}
+  sec.scrollIntoView({block:"nearest",behavior:"smooth"});},true);
 let foldRaf=0;new MutationObserver(()=>{if(foldRaf)return;foldRaf=requestAnimationFrame(()=>{foldRaf=0;applyFolds();});}).observe(document.querySelector("main"),{childList:true,subtree:true});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-secfold]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.secfold,sec=b.closest("[data-fk]");const fold=sec?!sec.classList.contains("is-folded"):!folds[k];
   folds[k]=fold?1:0;try{localStorage.setItem(FKEY2,JSON.stringify(folds));}catch(er){}
@@ -2324,9 +2378,8 @@ function renderDashboard(){
     `<div class="block"><h3>Pillar mix</h3><div class="bars">${pillCounts.slice().sort((a,b)=>b.n-a.n).map(x=>
       `<div class="bar-row"><span class="lab">${esc(x.p)}</span><span class="bar-track"><span class="bar-fill" style="width:${x.n/maxPill*100}%;background:var(--sage-ink)"></span></span><span class="bar-n">${x.n}</span></div>`).join("")}</div></div>`;
 
-  {const t=$("rail").querySelector(".tiles");if(t)t.insertAdjacentHTML("afterend",goalsHTML(y,m));}
-  $("rail").insertAdjacentHTML("beforeend",storiesRailHTML(y,m));
-  $("rail").insertAdjacentHTML("beforeend",recapHTML(y,m));
+  {const t=$("rail").querySelector(".tiles");if(t)t.insertAdjacentHTML("afterend",storiesRailHTML(y,m)+goalsHTML(y,m));else $("rail").insertAdjacentHTML("beforeend",storiesRailHTML(y,m)+goalsHTML(y,m));}
+  {const rc=$("dRecap");if(rc){const f=document.activeElement&&document.activeElement.id==="dashIgSync";rc.innerHTML=dashRecapHTML(y,m);if(f){const nb=$("dashIgSync");if(nb&&!nb.disabled)nb.focus({preventScroll:true});}}}
   /* up next */
   const monthEnd=ymd(y,m,dim);
   const up=monthRows.filter(r=>r.status!=="Published"&&r.date>=TODAY).sort(byDate);
