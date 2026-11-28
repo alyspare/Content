@@ -626,6 +626,57 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .m-out span{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
 .m-out b{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.ytabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:14px;padding:4px;margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
+.ytabs::-webkit-scrollbar{display:none}
+.ytabs button{flex:1 0 auto;border:0;background:none;color:var(--on-bg);font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.ytabs button[aria-selected="true"]{background:var(--card);color:var(--ink)}
+#ySocials{margin-bottom:6px}
+.drill{cursor:pointer}
+.bar-row.drill{border-radius:8px;margin:0 -6px;padding:2px 6px}
+.bar-row.drill:hover,.svf-c.drill:hover,.mbar[data-drill]:hover{background:var(--wash)}
+.bd-grid td[data-drill]{cursor:pointer}.bd-grid td[data-drill]:hover{outline:2px solid #8E2C5D;outline-offset:-2px}
+.mbar[data-drill]{cursor:pointer;border-radius:6px}
+.gt-bar{cursor:pointer}.gt-bar:hover rect:last-of-type{opacity:.8}
+.gt-svg{width:100%;height:auto;display:block}.gt-n{font-size:11px;font-weight:700;fill:#1D2633}
+.gt-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px}
+.lb-by{margin-bottom:10px;flex-wrap:wrap}
+table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+.lb th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:none}
+.lb th.r,.lb td.r{text-align:right;font-variant-numeric:tabular-nums}
+.lb-sort{border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:0}
+.lb th.on{color:var(--ink)}
+.lb td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lb tbody tr{cursor:pointer}.lb tbody tr:hover{background:var(--wash)}
+.lb-thin{opacity:.55}
+.lb-rank{width:22px;height:22px;border-radius:7px;background:var(--wash);display:inline-grid;place-items:center;font-weight:700;font-size:11px}
+.lb tbody tr:first-child .lb-rank{background:#8E2C5D;color:#fff}
+.lb-er{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}.lb-er i{display:inline-block;height:6px;border-radius:99px;background:#8E2C5D}
+.recap{border-radius:18px;padding:16px;background:linear-gradient(160deg,#8E2C5D,#5E1C3E);color:#fff}
+.recap .rk{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}
+.recap .rh{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:30px;line-height:1.05;margin:2px 0 12px}
+.recap .rh small{font-family:var(--font-display);font-style:normal;font-size:12px;opacity:.8}
+.recap .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.recap .rgrid div{background:rgba(255,255,255,.13);border-radius:10px;padding:7px 9px;min-width:0}
+.recap .rgrid b{display:block;font-size:18px;letter-spacing:-.02em}
+.recap .rgrid span{font-size:10.5px;opacity:.85}
+.rtop{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px;background:rgba(255,255,255,.13);border-radius:12px;padding:7px;border:0;color:#fff;font:inherit;text-align:left;width:100%;cursor:pointer}
+.rthumb{width:52px;height:52px;border-radius:9px;overflow:hidden;background:linear-gradient(135deg,#F2B880,#C8628A)}
+.rthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rtop small{font-size:10px;opacity:.8;font-weight:700;letter-spacing:.06em}.rtop b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtop em{font-style:normal;font-size:11.5px;opacity:.9}
+.rfoot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;opacity:.88}
+.recap-acts{margin-top:10px;align-items:center}.recap-msg{font-size:12px;color:var(--muted)}
+@media (max-width:640px){
+  .ytabs{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 0 0 4px var(--bg);border-radius:0;padding:6px 0;margin:0 0 12px}
+  .ytabs button{flex:0 0 auto;background:rgba(255,255,255,.16);border-radius:99px;padding:8px 14px;font-size:13px}
+  #yaBody .cmp-tiles,.rail .cmp-tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-right:-16px;padding-right:16px;scrollbar-width:none}
+  #yaBody .cmp-tiles::-webkit-scrollbar{display:none}
+  #yaBody .cmp-tiles>.tile{flex:0 0 46%;scroll-snap-align:start}
+  .drawer{top:auto;height:calc(100dvh - 44px);width:100%;border-radius:20px 20px 0 0;animation:sheetUp .24s ease-out}
+  .drawer::before{content:"";display:block;width:40px;height:5px;border-radius:99px;background:var(--line);margin:8px auto 0;flex:none}
+  .gt-svg .svf-ax{font-size:16px}.svf-svg .svf-ax{font-size:16px}
+}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.drawer{animation:none}}
 .svf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .svf-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
 .svf-top{display:flex;align-items:center;gap:8px;font-size:13.5px}
@@ -953,8 +1004,6 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
         <p class="eyebrow">Page 01 · Yearly calendar dashboard</p>
         <h1>Yearly Calendar <span class="hl">Dashboard</span></h1>
         <p class="sub">Analytics and top posts for any period, compared with the one before, then every day of the year with its number of posts. Tap a date to preview its posts, then tap a post to open it.</p>
-        <div class="socials" id="ySocials"></div>
-        <div id="yFol"></div>
       </div>
       <div class="monthbar">
         <button class="icon-btn" id="yPrev" aria-label="Previous year">&#8249;</button>
@@ -963,7 +1012,11 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
         <span class="spacer"></span>
         <button class="btn" id="yToday">This year</button>
       </div>
-      <section class="card tp yt" aria-labelledby="ytTitle">
+      <div class="ytabs" id="yTabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" data-ytab="overview" aria-selected="true">Overview</button><button type="button" role="tab" data-ytab="content" aria-selected="false">Content</button><button type="button" role="tab" data-ytab="audience" aria-selected="false">Audience</button><button type="button" role="tab" data-ytab="instagram" aria-selected="false">Instagram</button>
+      </div>
+      <div class="socials" id="ySocials" data-tabpane="audience"></div>
+      <section class="card tp yt" aria-labelledby="ytTitle" data-tabpane="overview">
         <div class="tp-head">
           <div><p class="eyebrow" id="ytEyebrow"></p><h2 id="ytTitle">Top 10 posts</h2><div class="tp-best" id="ytBest"></div></div>
           <div class="ya-ctl">
@@ -994,7 +1047,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
         </div>
         <div id="yaBody"></div>
       </section>
-      <section class="ycal-wrap"><h2 class="ycal-title">Year at a glance</h2>
+      <section class="ycal-wrap" data-tabpane="overview"><h2 class="ycal-title">Year at a glance</h2>
       <div class="ycal" id="yCal"></div></section>
     </section>
 
@@ -1629,7 +1682,7 @@ let needRender=false;
 function isEditing(){const a=document.activeElement;if(!a)return false;if(a.id==="monthSelect"||a.id==="yaQ"||a.id==="ytQ"||a.closest(".filters"))return false;return a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT";}
 function scheduleRender(){if(isEditing()){needRender=true;return;}needRender=false;renderAll();}
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(needRender&&!isEditing()){needRender=false;renderAll();}},0);});
-function renderAll(){render();if(openId)renderDrawer();else if(openDay)renderDayDrawer();else if(sideMode==="stories"||sideMode==="library"||sideMode==="brand")renderSide();}
+function renderAll(){render();if(openId)renderDrawer();else if(openDay)renderDayDrawer();else if(sideMode==="stories"||sideMode==="library"||sideMode==="brand"||sideMode==="posts")renderSide();}
 
 function update(id,patch,delay){
   const r=rows.find(x=>x.id===id);if(!r||readOnly)return;
@@ -1669,14 +1722,14 @@ function svfHTML(R){
   const asP=r=>({date:r.date,views:num(r.metrics.views)||num(r.metrics.reach),reach:num(r.metrics.reach),inter:interactions(r.metrics)});
   const ig=pub.filter(r=>r.platform==="IG");
   const reels=ig.filter(r=>IG_VIDEO.includes(r.format)).map(asP), feed=ig.filter(r=>!IG_VIDEO.includes(r.format)).map(asP);
-  const T=[{k:"Stories",l:st,col:"var(--igs-mid)",chip:"IGS"},{k:"Reels",l:reels,col:"#8E2C5D",chip:"IG"},{k:"Feed posts",l:feed,col:"var(--ig-mid)",chip:"IG"}];
+  const T=[{k:"Stories",l:st,col:"var(--igs-mid)",chip:"IGS",ids:stories.filter(s=>s.date>=a&&s.date<=b).map(s=>"s:"+s.id).concat(pub.filter(r=>r.platform==="IGS"&&!storyTaskIds.has(r.id)).map(r=>r.id))},{k:"Reels",l:reels,col:"#8E2C5D",chip:"IG",ids:ig.filter(r=>IG_VIDEO.includes(r.format)).map(r=>r.id)},{k:"Feed posts",l:feed,col:"var(--ig-mid)",chip:"IG",ids:ig.filter(r=>!IG_VIDEO.includes(r.format)).map(r=>r.id)}];
   T.forEach(t=>{const w=t.l.filter(x=>x.views||x.reach);t.n=t.l.length;t.w=w.length;t.avgV=w.length?w.reduce((s,x)=>s+x.views,0)/w.length:null;
     t.avgI=w.length?w.reduce((s,x)=>s+x.inter,0)/w.length:null;const re=w.reduce((s,x)=>s+x.reach,0);t.er=re?w.reduce((s,x)=>s+x.inter,0)/re:null;});
   if(!T.some(t=>t.n))return `<div class="block svf-block"><h3>Stories vs. feed <span>Instagram</span></h3><p class="empty">No published Instagram stories, Reels or feed posts in this period yet.</p></div>`;
   const best=k=>{const v=T.filter(t=>t[k]!=null);return v.length>1?v.reduce((m,t)=>t[k]>m[k]?t:m):null;};
   const bV=best("avgV"),bE=best("er");
   const f=v=>v==null?"—":fmtCompact(Math.round(v));
-  const cards=T.map(t=>`<div class="svf-c"><div class="svf-top"><span class="code-chip p-${t.chip}">${t.chip}</span><b>${t.k}</b></div>
+  const cards=T.map(t=>`<div class="svf-c${t.ids.length?" drill":""}"${drill(t.k+" · "+R.label,t.ids)}><div class="svf-top"><span class="code-chip p-${t.chip}">${t.chip}</span><b>${t.k}</b></div>
     <div class="svf-n"><span><b>${t.n}</b> posted</span>${t.w<t.n?`<span class="muted">${t.w} with stats</span>`:""}</div>
     <dl class="svf-dl"><div><dt>Avg. views</dt><dd>${f(t.avgV)}${bV===t?` <i class="svf-win">best</i>`:""}</dd></div>
     <div><dt>Avg. interactions</dt><dd>${f(t.avgI)}</dd></div>
@@ -1792,6 +1845,168 @@ function brandSideHTML(){
 function brandChipsHTML(r){const l=brandsOfTask(r);if(!l.length)return "";
   return `<div class="br-chips">${l.map(b=>`<button type="button" class="br-chip" data-brfromtask="${b.id}">🤝 ${esc(b.name||"Brand")} · ${esc(b.status)}</button>`).join("")}</div>`;}
 
+/* ---------- yearly dashboard tabs ---------- */
+const YTABS=[{k:"overview",l:"Overview"},{k:"content",l:"Content"},{k:"audience",l:"Audience"},{k:"instagram",l:"Instagram"}];
+let yTab=(()=>{try{const v=localStorage.getItem("blyssful-ytab-v1");return YTABS.some(t=>t.k===v)?v:"overview";}catch(e){return "overview";}})();
+function applyYTab(){
+  document.querySelectorAll("#yTabs [data-ytab]").forEach(b=>{const on=b.dataset.ytab===yTab;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;});
+  document.querySelectorAll("#view-yearly [data-tabpane]").forEach(el=>{el.hidden=!el.dataset.tabpane.split(" ").includes(yTab);});
+}
+function setYTab(k,focus){yTab=k;try{localStorage.setItem("blyssful-ytab-v1",k);}catch(e){}applyYTab();renderYearAnalytics();requestAnimationFrame(applyFolds);if(focus){const b=document.querySelector(`#yTabs [data-ytab="${k}"]`);if(b)b.focus();}}
+
+/* ---------- tap a chart: see the posts behind it ---------- */
+let drills={},drillN=0,postsReturn=null;
+function drill(title,ids){if(!ids||!ids.length)return "";const k="d"+(++drillN);drills[k]={title,ids:ids.slice(0,400)};return ` data-drill="${k}" role="button" tabindex="0" aria-label="${esc(title)}: show ${ids.length} post${ids.length===1?"":"s"}"`;}
+const drillStoryIds=(a,b)=>stories.filter(s=>s.date>=a&&s.date<=b&&!(s.taskId&&rows.some(r=>r.id===s.taskId))).map(s=>"s:"+s.id);
+function taskRowHTML(r,attr){const st=statOf(r.status);
+  return `<li><button class="dd-item" ${attr}="${r.id}"><span>${photoSq(r)}</span><span class="dd-txt"><b>${aerTxt(r)}${esc(r.task||"Untitled")}</b><span class="g">${r.date?fmtDate(r.date)+(r.time?" "+fmt12(r.time):"")+" · ":""}${esc(r.platform||"—")} · ${esc(r.format||"No format")} · ${esc(groupOf(r.group).name)}${hasResults(r)?" · "+pctTxt(erOf(r.metrics))+" eng.":""}</span></span><span class="pill ${r.status?"s-"+slug(st.key):"s-ideation"}">${r.status?esc(st.key):"Ideation"}</span></button></li>`;}
+function postsSideHTML(){
+  const d=sideArg||{title:"Posts",ids:[]};
+  const ts=d.ids.filter(x=>!x.startsWith("s:")).map(id=>rows.find(r=>r.id===id)).filter(Boolean).sort((a,b)=>(b.date||"")<(a.date||"")?-1:1);
+  const ss=d.ids.filter(x=>x.startsWith("s:")).map(id=>stories.find(s=>s.id===id.slice(2))).filter(Boolean).sort((a,b)=>(b.date+(b.time||""))<(a.date+(a.time||""))?-1:1);
+  const wr=ts.filter(hasResults);const er=erOfList(wr);
+  return `<div class="d-top"><div class="d-crumb"><span>📊 ${esc(d.title)}</span><span class="pill t-pink">${ts.length+ss.length}</span></div><button class="icon-btn" id="dClose" aria-label="Close">&times;</button></div>
+  <div class="d-scroll" id="dScroll">
+    ${wr.length?`<p class="hint" style="margin:0 0 12px">${wr.length} with results · ${pctTxt(er)} engagement · ${fmtCompact(wr.reduce((s,r)=>s+(num(r.metrics.views)||num(r.metrics.reach)),0))} views</p>`:""}
+    ${ts.length?`<section class="d-sec"><h3>Posts <span>${ts.length}</span></h3><ul class="dd-list">${ts.map(r=>taskRowHTML(r,"data-pickopen")).join("")}</ul><p class="hint">Tap a post to open and edit it. The back button returns you to this list.</p></section>`:""}
+    ${ss.length?`<section class="d-sec"><h3>Instagram Stories <span>${ss.length}</span></h3><ul class="st-list">${ss.slice(0,200).map(storyRowHTML).join("")}</ul></section>`:""}
+    ${!ts.length&&!ss.length?`<p class="empty">Nothing here.</p>`:""}
+  </div>`;
+}
+
+/* ---------- content leaderboard ---------- */
+let lbBy="gpf",lbSort={k:"er",dir:-1},lbAll=false;
+const LB_BY=[{k:"gpf",l:"Group × Pillar × Format"},{k:"pf",l:"Pillar × Format"},{k:"gf",l:"Group × Format"},{k:"gp",l:"Group × Pillar"}];
+function leaderboardHTML(c){
+  const list=c.wr;
+  if(!list.length)return `<div class="block lb-block"><h3>Content leaderboard <span>published posts with results</span></h3><p class="empty">Log results on published posts in this period to rank what works best.</p></div>`;
+  const m={};
+  list.forEach(r=>{const g=groupOf(r.group).name,p=r.pillar||"No pillar",f=r.format||"No format";
+    const key=(lbBy.includes("g")?g:"")+"|"+(lbBy.includes("p")?p:"")+"|"+(lbBy.includes("f")?r.platform+" "+f:"");
+    (m[key]=m[key]||{g,p,f,pl:r.platform,l:[]}).l.push(r);});
+  let rs=Object.values(m).map(x=>{const n=x.l.length;const views=x.l.reduce((s,r)=>s+(num(r.metrics.views)||num(r.metrics.reach)),0)/n;const reach=x.l.reduce((s,r)=>s+num(r.metrics.reach),0)/n;return Object.assign(x,{n,views,reach,er:erOfList(x.l)||0});});
+  const k=lbSort.k,d=lbSort.dir;
+  rs.sort((a,b)=>((b.n>=2)-(a.n>=2))||(k==="n"?(a.n-b.n)*d:k==="views"?(a.views-b.views)*d:k==="reach"?(a.reach-b.reach)*d:(a.er-b.er)*d));
+  const mxER=Math.max(1e-9,...rs.map(x=>x.er));const shown=lbAll?rs:rs.slice(0,12);
+  const th=(key,l,cls)=>`<th class="${cls||""}${lbSort.k===key?" on":""}" aria-sort="${lbSort.k===key?(d<0?"descending":"ascending"):"none"}"><button type="button" class="lb-sort" data-lbsort="${key}">${l}${lbSort.k===key?(d<0?" ▾":" ▴"):""}</button></th>`;
+  return `<div class="block lb-block"><h3>Content leaderboard <span>${list.length} post${list.length===1?"":"s"} with results</span></h3>
+    <div class="seg seg-sm lb-by" role="group" aria-label="Rank by">${LB_BY.map(x=>`<button type="button" data-lbby="${x.k}" aria-pressed="${lbBy===x.k}">${x.l}</button>`).join("")}</div>
+    <div class="tbl-wrap"><table class="lb"><thead><tr><th>#</th>${lbBy.includes("g")?"<th>Group</th>":""}${lbBy.includes("p")?"<th>Pillar</th>":""}${lbBy.includes("f")?"<th>Format</th>":""}${th("n","Posts","r")}${th("views","Avg. views","r")}${th("reach","Avg. reach","r")}${th("er","Engagement","r")}</tr></thead>
+    <tbody>${shown.map((x,i)=>`<tr class="${x.n<2?"lb-thin":""}"${drill([lbBy.includes("g")?x.g:"",lbBy.includes("p")?x.p:"",lbBy.includes("f")?x.f:""].filter(Boolean).join(" · "),x.l.map(r=>r.id))}><td><span class="lb-rank">${i+1}</span></td>${lbBy.includes("g")?`<td><b>${esc(x.g)}</b></td>`:""}${lbBy.includes("p")?`<td>${esc(x.p)}</td>`:""}${lbBy.includes("f")?`<td><span class="code-chip p-${x.pl||"none"}">${esc(x.pl||"—")}</span> ${esc(x.f)}</td>`:""}<td class="r">${x.n}</td><td class="r">${fmtCompact(Math.round(x.views))}</td><td class="r">${fmtCompact(Math.round(x.reach))}</td><td class="r"><span class="lb-er"><i style="width:${Math.round(x.er/mxER*56)}px"></i>${pctTxt(x.er)}</span></td></tr>`).join("")}</tbody></table></div>
+    <p class="hint">Tap a row to see its posts. Tap a column name to sort. Combinations with only one post are faded and listed after the rest, so one lucky post doesn't top the list.${rs.length>12?` <button type="button" class="inline-link" data-lball>${lbAll?"Show top 12":`Show all ${rs.length}`}</button>`:""}</p></div>`;
+}
+
+/* ---------- goals vs. actual, week by week ---------- */
+let gtPlat="all";
+function goalsTrendHTML(R){
+  const codes=Object.keys(goals);
+  if(!codes.length)return `<div class="block gt-block"><h3>Goals vs. actual <span>weekly</span></h3><p class="empty">Set weekly posting goals on the Calendar Dashboard (Weekly goals → Edit goals) to see how each week measured up.</p></div>`;
+  if(gtPlat!=="all"&&!goals[gtPlat])gtPlat="all";
+  const use=gtPlat==="all"?codes:[gtPlat];const goal=use.reduce((s,k)=>s+goals[k],0);
+  const end=R.cur[1]<TODAY?R.cur[1]:TODAY;let weeks=[];
+  for(let a=mondayOf(R.cur[0]);a<=end;a=addDays(a,7))weeks.push(a);
+  if(weeks.length>53)weeks=weeks.slice(-53);
+  if(!weeks.length)return `<div class="block gt-block"><h3>Goals vs. actual</h3><p class="empty">No weeks in this period yet.</p></div>`;
+  const W=weeks.map(a=>{const b=addDays(a,6);const n=use.reduce((s,k)=>s+weekCount(k,a,b),0);
+    const st=goalSince&&b<goalSince?"before":a<=TODAY&&TODAY<=b?"now":n>=goal?"hit":"miss";
+    const ids=rows.filter(r=>r.status==="Published"&&use.includes(r.platform)&&r.date>=a&&r.date<=b).map(r=>r.id).concat(use.includes("IGS")?drillStoryIds(a,b):[]);
+    return{a,b,n,st,ids};});
+  const past=W.filter(w=>w.st==="hit"||w.st==="miss");const met=past.filter(w=>w.st==="hit").length;
+  let best=0,run=0;past.forEach(w=>{run=w.st==="hit"?run+1:0;best=Math.max(best,run);});let cur=0;for(let i=past.length-1;i>=0&&past[i].st==="hit";i--)cur++;
+  const VW=900,VH=210,L=34,B=180,top=18;const mx=Math.max(goal*1.35,...W.map(w=>w.n),1);const Y=v=>B-(v/mx)*(B-top);
+  const slot=(VW-L-6)/W.length,bw=Math.max(4,Math.min(46,slot*0.68));const step=Math.ceil(W.length/9);
+  const col={hit:"#5FAE68",miss:"#E7A9C4",now:"#B9D8BC",before:"#D9D4CA"};
+  const bars=W.map((w,i)=>{const x=L+slot*i+(slot-bw)/2,y=Y(w.n);const lab=`${wkLabel(w.a,w.b)}: ${w.n} of ${goal}${w.st==="now"?" (this week)":w.st==="before"?" (before goals)":w.st==="hit"?" · goal met":" · under goal"}`;
+    return `<g class="gt-bar"${drill("Week of "+wkLabel(w.a,w.b),w.ids)}><rect x="${(L+slot*i).toFixed(1)}" y="${top}" width="${slot.toFixed(1)}" height="${B-top}" fill="transparent"/><rect x="${x.toFixed(1)}" y="${Math.min(y,B-2).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2,B-y).toFixed(1)}" rx="${Math.min(6,bw/3).toFixed(1)}" fill="${col[w.st]}"><title>${lab}</title></rect>${W.length<=20&&w.n?`<text x="${(x+bw/2).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" class="gt-n">${w.n}</text>`:""}</g>`;}).join("");
+  const labels=W.map((w,i)=>i%step?"":`<text x="${(L+slot*i+slot/2).toFixed(1)}" y="${VH-8}" text-anchor="middle" class="svf-ax">${fmtDate(w.a)}</text>`).join("");
+  return `<div class="block gt-block"><h3>Goals vs. actual <span>${met} of ${past.length} week${past.length===1?"":"s"} met · best streak ${best}${cur>1?` · current streak ${cur}`:""}</span></h3>
+    <div class="gt-top"><div class="seg seg-sm" role="group" aria-label="Platform">${[["all","All goals"]].concat(codes.map(k=>[k,k])).map(([k,l])=>`<button type="button" data-gtplat="${k}" aria-pressed="${gtPlat===k}">${l}</button>`).join("")}</div>
+      <div class="svf-leg"><span><i style="background:#5FAE68"></i>Goal met</span><span><i style="background:#E7A9C4"></i>Under goal</span><span><i style="background:#B9D8BC"></i>This week</span><span><i style="background:#1D2633;height:3px"></i>Goal: ${goal} a week</span></div></div>
+    <svg viewBox="0 0 ${VW} ${VH}" class="gt-svg" role="img" aria-label="Weekly published posts against a goal of ${goal}"><line x1="${L}" x2="${VW-4}" y1="${B}" y2="${B}" stroke="#E6DECF"/>${bars}<line x1="${L}" x2="${VW-4}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" stroke="#1D2633" stroke-width="2.5" stroke-dasharray="7 6"/><text x="${L-6}" y="${(Y(goal)+4).toFixed(1)}" text-anchor="end" class="svf-ax">${goal}</text>${labels}</svg>
+    <p class="hint">Tap a week to see what was published. Goals use your current targets${goalSince?`; weeks before ${fmtDate(goalSince)} show grey`:""}.</p></div>`;
+}
+
+/* ---------- monthly recap card ---------- */
+function recapData(y,m){
+  const a=ymd(y,m,1),b=addDays(firstOf(y,m+1),-1),end=b<TODAY?b:TODAY;
+  const pub=rows.filter(r=>r.status==="Published"&&r.date>=a&&r.date<=b);const wr=pub.filter(hasResults);
+  const st=stories.filter(s=>s.date>=a&&s.date<=b);const stUn=st.filter(s=>!(s.taskId&&rows.some(r=>r.id===s.taskId)));
+  const views=pub.reduce((s,r)=>s+(num(r.metrics.views)||num(r.metrics.reach)),0)+stUn.reduce((s,x)=>s+num(x.views),0);
+  const er=erOfList(wr);
+  let fol=null;["IG","TT","YT"].forEach(k=>{const e=countOn(k,end),s0=countOn(k,addDays(a,-1));if(e&&s0&&e.date>=a){fol=(fol||0)+(e.n-s0.n);}});
+  const collabs=brands.filter(br=>brTasks(br).some(r=>r.date>=a&&r.date<=b)||br.dels.some(d=>d.due>=a&&d.due<=b)).length;
+  const top=wr.slice().sort((x,z)=>erOf(z.metrics)-erOf(x.metrics))[0]||pub.slice().sort((x,z)=>(num(z.metrics.views)||num(z.metrics.reach))-(num(x.metrics.views)||num(x.metrics.reach)))[0]||null;
+  const dow={};wr.forEach(r=>{const q=parts(r.date);const k=(new Date(q.y,q.m,q.d).getDay()+6)%7;(dow[k]=dow[k]||[]).push(r);});
+  const bd=Object.entries(dow).map(([k,l])=>({k:+k,er:erOfList(l)})).sort((x,z)=>z.er-x.er)[0];
+  const pc={};pub.forEach(r=>{if(r.pillar)pc[r.pillar]=(pc[r.pillar]||0)+1;});const tp=Object.entries(pc).sort((x,z)=>z[1]-x[1])[0];
+  return{y,m,a,b,soFar:b>=TODAY&&a<=TODAY,future:a>TODAY,n:pub.length,views,er,fol,stories:st.length,collabs,top,bestDay:bd?["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][bd.k]:"",topPillar:tp?tp[0]:""};
+}
+const fmtSigned=n=>n==null?"—":(n>=0?"+":"−")+fmtCompact(Math.abs(n));
+function recapHTML(y,m){
+  const R=recapData(y,m);if(R.future)return "";
+  const t=R.top;
+  return `<div class="block recap-block"><h3>Monthly recap <span>${R.soFar?"so far":"ready to share"}</span></h3>
+    <div class="recap" id="recapCard">
+      <div class="rk">BlyssfulTravels · Monthly recap</div>
+      <div class="rh">${MN[m]} ${y}${R.soFar?` <small>so far</small>`:""}</div>
+      <div class="rgrid"><div><b>${R.n}</b><span>posts published</span></div><div><b>${fmtCompact(R.views)}</b><span>total views</span></div><div><b>${R.er==null?"—":pctTxt(R.er)}</b><span>engagement</span></div>
+        <div><b>${fmtSigned(R.fol)}</b><span>new followers</span></div><div><b>${R.stories}</b><span>stories</span></div><div><b>${R.collabs}</b><span>brand collab${R.collabs===1?"":"s"}</span></div></div>
+      ${t?`<button type="button" class="rtop" data-open="${t.id}"><span class="rthumb">${t.image?`<img src="${esc(imgSrc(t.image))}" alt="">`:""}</span><span><small>TOP POST</small><b>${esc(t.task||"Untitled")}</b><em>${esc(t.format||t.platform||"")}${hasResults(t)?` · ${fmtCompact(num(t.metrics.views)||num(t.metrics.reach))} views · ${pctTxt(erOf(t.metrics))}`:""}</em></span></button>`:""}
+      <div class="rfoot"><span>${R.bestDay?"Best day: "+R.bestDay:""}</span><span>${R.topPillar?"Top pillar: "+esc(R.topPillar):""}</span></div>
+    </div>
+    <div class="st-acts recap-acts">${IG_LIVE?`<button type="button" class="btn sm primary" data-recapsave="${y}-${m}">Save image</button>`:`<span class="recap-msg">Save image works in your GitHub planner.</span>`}<button type="button" class="btn sm" data-recapcopy="${y}-${m}">Copy summary</button><span class="recap-msg" id="recapMsg" role="status"></span></div>
+  </div>`;
+}
+function recapText(R){return `BlyssfulTravels · ${MN[R.m]} ${R.y} recap${R.soFar?" (so far)":""}
+• ${R.n} posts published
+• ${fmtCompact(R.views)} total views
+• ${R.er==null?"—":pctTxt(R.er)} engagement rate
+• ${fmtSigned(R.fol)} new followers
+• ${R.stories} Instagram stories
+• ${R.collabs} brand collab${R.collabs===1?"":"s"}${R.top?`
+• Top post: ${R.top.task||"Untitled"}${hasResults(R.top)?` (${fmtCompact(num(R.top.metrics.views)||num(R.top.metrics.reach))} views, ${pctTxt(erOf(R.top.metrics))} engagement)`:""}`:""}${R.bestDay?`
+• Best day: ${R.bestDay}`:""}${R.topPillar?`
+• Top pillar: ${R.topPillar}`:""}`;}
+async function recapCopy(R){const txt=recapText(R);try{await navigator.clipboard.writeText(txt);return true;}catch(e){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(x){}ta.remove();return ok;}}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+async function recapImage(R){
+  try{await document.fonts.load('700 40px "DM Sans"');await document.fonts.load('italic 80px "Instrument Serif"');}catch(e){}
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  const g=c.createLinearGradient(0,0,W*0.6,H);g.addColorStop(0,"#8E2C5D");g.addColorStop(1,"#5E1C3E");c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle="rgba(255,255,255,.8)";c.font='700 30px "DM Sans", sans-serif';c.fillText("BLYSSFULTRAVELS · MONTHLY RECAP",80,130);
+  c.fillStyle="#fff";c.font='italic 120px "Instrument Serif", Georgia, serif';c.fillText(MN[R.m]+" "+R.y,76,260);
+  if(R.soFar){c.font='600 32px "DM Sans", sans-serif';c.fillStyle="rgba(255,255,255,.8)";c.fillText("so far",80,310);}
+  const cells=[[R.n,"posts published"],[fmtCompact(R.views),"total views"],[R.er==null?"—":pctTxt(R.er),"engagement"],[fmtSigned(R.fol),"new followers"],[R.stories,"stories"],[R.collabs,"brand collabs"]];
+  const cw=(W-160-40)/3,ch=170;
+  cells.forEach(([v,l],i)=>{const x=80+(i%3)*(cw+20),y=350+Math.floor(i/3)*(ch+20);c.fillStyle="rgba(255,255,255,.13)";rr(c,x,y,cw,ch,24);c.fill();
+    c.fillStyle="#fff";c.font='700 64px "DM Sans", sans-serif';c.fillText(String(v),x+28,y+92);c.font='500 28px "DM Sans", sans-serif';c.fillStyle="rgba(255,255,255,.85)";c.fillText(l,x+28,y+140);});
+  let y0=750;
+  if(R.top){c.fillStyle="rgba(255,255,255,.13)";rr(c,80,y0,W-160,260,28);c.fill();
+    let drew=false;if(R.top.image){try{const im=new Image();im.crossOrigin="anonymous";im.src=imgSrc(R.top.image);await im.decode();c.save();rr(c,104,y0+24,212,212,20);c.clip();const s=Math.max(212/im.width,212/im.height);c.drawImage(im,104+(212-im.width*s)/2,y0+24+(212-im.height*s)/2,im.width*s,im.height*s);c.restore();drew=true;}catch(e){}}
+    if(!drew){const gg=c.createLinearGradient(104,y0,316,y0+236);gg.addColorStop(0,"#F2B880");gg.addColorStop(1,"#C8628A");c.fillStyle=gg;rr(c,104,y0+24,212,212,20);c.fill();}
+    c.fillStyle="rgba(255,255,255,.8)";c.font='700 26px "DM Sans", sans-serif';c.fillText("TOP POST",350,y0+80);
+    c.fillStyle="#fff";c.font='700 44px "DM Sans", sans-serif';let tt=R.top.task||"Untitled";while(c.measureText(tt).width>W-160-300&&tt.length>4)tt=tt.slice(0,-2);if(tt!==(R.top.task||"Untitled"))tt=tt.trim()+"…";c.fillText(tt,350,y0+136);
+    c.font='500 28px "DM Sans", sans-serif';c.fillStyle="rgba(255,255,255,.88)";c.fillText((R.top.format||R.top.platform||"")+(hasResults(R.top)?` · ${fmtCompact(num(R.top.metrics.views)||num(R.top.metrics.reach))} views · ${pctTxt(erOf(R.top.metrics))}`:""),350,y0+186);
+    y0+=300;}
+  c.font='600 32px "DM Sans", sans-serif';c.fillStyle="rgba(255,255,255,.9)";if(R.bestDay)c.fillText("Best day: "+R.bestDay,80,y0+40);if(R.topPillar){c.textAlign="right";c.fillText("Top pillar: "+R.topPillar,W-80,y0+40);c.textAlign="left";}
+  c.font='500 26px "DM Sans", sans-serif';c.fillStyle="rgba(255,255,255,.6)";c.fillText("Blyssful Travels Content Studio",80,H-70);
+  let blob=null;try{blob=await new Promise(r=>cv.toBlob(r,"image/png"));}catch(e){blob=null;}
+  return blob;
+}
+async function recapSave(R){
+  let blob=await recapImage(R);if(!blob){const t=R.top;R.top=t?Object.assign({},t,{image:""}):t;blob=await recapImage(R);R.top=t;}
+  if(!blob)return "fail";
+  const name=`blyssful-recap-${R.y}-${pad(R.m+1)}.png`;
+  try{const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){await navigator.share({files:[f],title:`${MN[R.m]} ${R.y} recap`});return "shared";}}catch(e){if(e&&e.name==="AbortError")return "cancel";}
+  const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return "saved";
+}
+document.addEventListener("click",async e=>{
+  const sv=e.target.closest("[data-recapsave]"),cp=e.target.closest("[data-recapcopy]");if(!sv&&!cp)return;
+  const [y,m]=(sv||cp).dataset[sv?"recapsave":"recapcopy"].split("-").map(Number);const R=recapData(y,m);const msg=$("recapMsg");
+  if(cp){const ok=await recapCopy(R);if(msg)msg.textContent=ok?"✓ Copied":"Couldn't copy";return;}
+  sv.disabled=true;if(msg)msg.textContent="Making image…";const r=await recapSave(R);sv.disabled=false;if(msg)msg.textContent=r==="fail"?"Couldn't make the image":r==="cancel"?"":"✓ Image ready";
+});
+
 const FOLD_RULES=[
   [".pl-sec",":scope > .pl-head"],[".tp",":scope > .tp-head"],[".ya",":scope > .ya-head"],[".idea-wrap",":scope > .idea-title"],
   [".ig-block",":scope > .ig-head"],[".rail",":scope > .rail-head"],[".block",":scope > h3"],[".cal-card",":scope > .cal-head"],
@@ -1806,15 +2021,16 @@ function applyFolds(){
     const view=sec.closest(".view");const key=(location.hash.slice(1)||"yearly")+"|"+(sec.id||(sec.dataset.ig!=null?"ig:"+sec.dataset.ig:"")||sel+":"+foldTitle(h));
     sec.dataset.fk=key;let n=h;while(n){n.classList.add("fold-keep");n=n.previousElementSibling;}
     const b=document.createElement("button");b.type="button";b.className="sec-fold";b.dataset.secfold=key;
-    const open=!folds[key];b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",(open?"Minimize ":"Show ")+(foldTitle(h)||"section"));b.innerHTML=open?"&minus;":"+";
+    const phoneDef=window.innerWidth<=640&&!!sec.closest("#yaBody")&&Array.from(document.querySelectorAll("#yaBody .block")).indexOf(sec)>=2;
+    const open=key in folds?!folds[key]:!phoneDef;b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",(open?"Minimize ":"Show ")+(foldTitle(h)||"section"));b.innerHTML=open?"&minus;":"+";
     const flex=getComputedStyle(h).display.indexOf("flex")>=0;
     if(flex)h.appendChild(b);else{h.classList.add("fold-h");h.appendChild(b);}
     sec.classList.toggle("is-folded",!open);
   }));
 }
 let foldRaf=0;new MutationObserver(()=>{if(foldRaf)return;foldRaf=requestAnimationFrame(()=>{foldRaf=0;applyFolds();});}).observe(document.querySelector("main"),{childList:true,subtree:true});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-secfold]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.secfold,sec=b.closest("[data-fk]");const fold=!folds[k];
-  if(fold)folds[k]=1;else delete folds[k];try{localStorage.setItem(FKEY2,JSON.stringify(folds));}catch(er){}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-secfold]");if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.secfold,sec=b.closest("[data-fk]");const fold=sec?!sec.classList.contains("is-folded"):!folds[k];
+  folds[k]=fold?1:0;try{localStorage.setItem(FKEY2,JSON.stringify(folds));}catch(er){}
   if(sec){sec.classList.toggle("is-folded",fold);}b.setAttribute("aria-expanded",String(!fold));b.innerHTML=fold?"+":"&minus;";},true);
 /* ---------- phones: swipe left/right on a page to move between pages ---------- */
 (function(){let st=null;const main=document.querySelector("main");if(!main)return;
@@ -1829,6 +2045,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-secfold]")
     h.textContent=(dx<0?"":"‹ ")+nx.name+(dx<0?" ›":"");h.classList.add("on");clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove("on"),900);
     const a=document.querySelector(`#pages a[data-view="${nx.key}"]`);if(a)a.scrollIntoView({inline:"center",block:"nearest"});},{passive:true});
 })();
+document.addEventListener("click",e=>{if(drawer.contains(e.target))return;const d=e.target.closest("[data-drill]");if(!d||e.target.closest("button:not([data-drill]),a,select,input"))return;const x=drills[d.dataset.drill];if(!x)return;postsReturn=null;openSide("posts",{title:x.title,ids:x.ids});});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const d=e.target.closest&&e.target.closest("[data-drill]");if(!d||drawer.contains(d))return;e.preventDefault();d.click();});
 /* ---------- tabs + routing ---------- */
 $("destViews").innerHTML=GROUPS.map(g=>`<section id="view-${g.key}" class="view" hidden></section>`).join("");
 let current="dashboard";
@@ -1902,7 +2120,7 @@ function show(view){
   if(pendingJump){const t=$(pendingJump);pendingJump=null;if(t){t.scrollIntoView({block:"start"});return;}}
   window.scrollTo(0,0);
 }
-function render(){requestAnimationFrame(applyFolds);
+function render(){requestAnimationFrame(applyFolds);drills={};
   if(current==="dashboard")renderDashboard();
   else if(current==="production")renderProduction();
   else if(current==="yearly")renderYearly();
@@ -2108,6 +2326,7 @@ function renderDashboard(){
 
   {const t=$("rail").querySelector(".tiles");if(t)t.insertAdjacentHTML("afterend",goalsHTML(y,m));}
   $("rail").insertAdjacentHTML("beforeend",storiesRailHTML(y,m));
+  $("rail").insertAdjacentHTML("beforeend",recapHTML(y,m));
   /* up next */
   const monthEnd=ymd(y,m,dim);
   const up=monthRows.filter(r=>r.status!=="Published"&&r.date>=TODAY).sort(byDate);
@@ -2186,9 +2405,9 @@ function deltaTxt(c,p,ratio){
 const fmtCount=v=>v==null?"—":fmtNum(v)||"0";
 const fmtER=v=>pctTxt(v);
 const cmpTile=(cls,k,c,p,f,ratio)=>`<div class="tile ${cls}"><span class="k">${k}</span><span class="v">${f(c)}</span><span class="d">${deltaTxt(c,p,ratio)} <span class="prev">vs ${f(p)}</span></span></div>`;
-function cmpBars(items,f){
+function cmpBars(items,f,title){
   const max=Math.max(1e-9,...items.map(x=>x.n||0));
-  return items.slice().sort((a,b)=>(b.n==null?-1:b.n)-(a.n==null?-1:a.n)).map(x=>`<div class="bar-row cmp"><span class="lab">${x.lab}</span><span class="bar-track"><span class="bar-fill" style="width:${(x.n||0)/max*100}%;background:${x.col}"></span></span><span class="bar-n ${x.cls||""}">${f(x.n)}</span><span class="bar-prev">was ${f(x.p)}</span></div>`).join("");
+  return items.slice().sort((a,b)=>(b.n==null?-1:b.n)-(a.n==null?-1:a.n)).map(x=>`<div class="bar-row cmp${x.ids&&x.ids.length?" drill":""}"${x.ids?drill((title?title+" · ":"")+(x.name||""),x.ids):""}><span class="lab">${x.lab}</span><span class="bar-track"><span class="bar-fill" style="width:${(x.n||0)/max*100}%;background:${x.col}"></span></span><span class="bar-n ${x.cls||""}">${f(x.n)}</span><span class="bar-prev">was ${f(x.p)}</span></div>`).join("");
 }
 function countOn(key,date){const ds=folDates(key);let pick=null;ds.forEach(d=>{if(d<=date)pick=d;});return pick?{n:followers[key][pick],date:pick}:null;}
 function yearSocialsHTML(){
@@ -2251,13 +2470,13 @@ function bestDayHTML(list){
   const plats=PLATFORMS.filter(p=>res.some(r=>r.platform===p.code));
   const timed=res.filter(r=>r.time).length;
   if(!plats.length)return `<div class="block bd-block"><h3>Best day to post <span>engagement rate</span></h3><p class="empty">Log results on published posts in this period to see which days perform best.</p></div>`;
-  let best=null;const cells=plats.map(p=>cols.map(c=>{const rs=res.filter(r=>r.platform===p.code&&c.f(r));const re=rs.reduce((t,r)=>t+num(r.metrics.reach),0);const er=re?rs.reduce((t,r)=>t+interactions(r.metrics),0)/re:null;if(er!=null&&(!best||er>best.er))best={er,p,c};return{er,n:rs.length};}));
+  let best=null;const cells=plats.map(p=>cols.map(c=>{const rs=res.filter(r=>r.platform===p.code&&c.f(r));const re=rs.reduce((t,r)=>t+num(r.metrics.reach),0);const er=re?rs.reduce((t,r)=>t+interactions(r.metrics),0)/re:null;if(er!=null&&(!best||er>best.er))best={er,p,c};return{er,n:rs.length,ids:rs.map(r=>r.id),t:p.name+" · "+c.l};}));
   const mx=Math.max(0.0001,...cells.flat().map(x=>x.er||0));
   return `<div class="block bd-block"><h3>Best ${bestBy==="day"?"day":"time"} to post <span>engagement rate</span></h3>
     <div class="seg seg-sm bd-seg" role="group" aria-label="Group by"><button type="button" data-bestby="day" aria-pressed="${bestBy==="day"}">By day</button><button type="button" data-bestby="hour" aria-pressed="${bestBy==="hour"}">By time</button></div>
     ${bestBy==="hour"&&!timed?`<p class="empty">Add a Post time to your published posts (in each task's panel) to see the best time of day.</p>`:`
     ${best?`<p class="bd-best">Best: <b>${esc(best.p.name)}</b> ${bestBy==="day"?"on":"at"} <b>${best.c.l}</b> · ${pctTxt(best.er)}</p>`:""}
-    <div class="tbl-wrap"><table class="bd-grid"><thead><tr><th></th>${cols.map(c=>`<th>${c.l}</th>`).join("")}</tr></thead><tbody>${plats.map((p,i)=>`<tr><th><span class="code-chip p-${p.code}">${p.code}</span></th>${cells[i].map(x=>{const a=x.er==null?0:0.12+0.88*x.er/mx;return `<td title="${esc(p.name)}: ${x.er==null?"no posts":pctTxt(x.er)+" · "+x.n+" post"+(x.n===1?"":"s")}" style="background:${x.er==null?"transparent":`rgba(142,44,93,${a.toFixed(2)})`};color:${a>0.55?"#fff":"var(--ink)"}">${x.er==null?"·":pctTxt(x.er)}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="tbl-wrap"><table class="bd-grid"><thead><tr><th></th>${cols.map(c=>`<th>${c.l}</th>`).join("")}</tr></thead><tbody>${plats.map((p,i)=>`<tr><th><span class="code-chip p-${p.code}">${p.code}</span></th>${cells[i].map(x=>{const a=x.er==null?0:0.12+0.88*x.er/mx;return `<td${drill(x.t,x.ids)} title="${esc(p.name)}: ${x.er==null?"no posts":pctTxt(x.er)+" · "+x.n+" post"+(x.n===1?"":"s")}" style="background:${x.er==null?"transparent":`rgba(142,44,93,${a.toFixed(2)})`};color:${a>0.55?"#fff":"var(--ink)"}">${x.er==null?"·":pctTxt(x.er)}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>
     <p class="hint">Darker = higher engagement rate. Hover or tap a cell for the number of posts behind it.${bestBy==="hour"?` ${timed} of ${res.length} posts have a post time.`:""}</p>`}
   </div>`;
 }
@@ -2296,34 +2515,45 @@ function renderYearAnalytics(){
     cmpTile("t-sky2","Link clicks",c.clicks,p.clicks,fmtCount)+
     cmpTile("t-plain","New followers",c.follows,p.follows,fmtCount)+`</div>`;
   const by=(list,fn)=>list.filter(fn);
-  const platPosts=cmpBars(PLATFORMS.map(pl=>({lab:`<span class="code-chip p-${pl.code}">${pl.code}</span>${esc(pl.short)}`,n:by(c.list,r=>r.platform===pl.code).length,p:by(p.list,r=>r.platform===pl.code).length,col:pl.mid})),fmtCount);
-  const platER=cmpBars(PLATFORMS.map(pl=>{const n=erOfList(by(c.wr,r=>r.platform===pl.code));return{lab:`<span class="code-chip p-${pl.code}">${pl.code}</span>${esc(pl.short)}`,n,p:erOfList(by(p.wr,r=>r.platform===pl.code)),col:pl.mid,cls:tierCls(tierOf(pl.code,n))};}),fmtER);
-  const pill=cmpBars(PILLARS.map(x=>({lab:esc(x),n:by(c.list,r=>r.pillar===x).length,p:by(p.list,r=>r.pillar===x).length,col:"var(--sage-ink)"})),fmtCount);
-  const grp=cmpBars(GROUPS.map(g=>({lab:esc(g.name),n:by(c.list,r=>r.group===g.key).length,p:by(p.list,r=>r.group===g.key).length,col:"var(--accent-ink)"})),fmtCount);
+  const platPosts=cmpBars(PLATFORMS.map(pl=>({lab:`<span class="code-chip p-${pl.code}">${pl.code}</span>${esc(pl.short)}`,n:by(c.list,r=>r.platform===pl.code).length,p:by(p.list,r=>r.platform===pl.code).length,col:pl.mid,name:pl.name,ids:by(c.list,r=>r.platform===pl.code).map(r=>r.id)})),fmtCount,"Posts");
+  const platER=cmpBars(PLATFORMS.map(pl=>{const n=erOfList(by(c.wr,r=>r.platform===pl.code));return{lab:`<span class="code-chip p-${pl.code}">${pl.code}</span>${esc(pl.short)}`,n,p:erOfList(by(p.wr,r=>r.platform===pl.code)),col:pl.mid,cls:tierCls(tierOf(pl.code,n)),name:pl.name,ids:by(c.wr,r=>r.platform===pl.code).map(r=>r.id)};}),fmtER,"Engagement");
+  const pill=cmpBars(PILLARS.map(x=>({lab:esc(x),n:by(c.list,r=>r.pillar===x).length,p:by(p.list,r=>r.pillar===x).length,col:"var(--sage-ink)",name:x,ids:by(c.list,r=>r.pillar===x).map(r=>r.id)})),fmtCount,"Pillar");
+  const grp=cmpBars(GROUPS.map(g=>({lab:esc(g.name),n:by(c.list,r=>r.group===g.key).length,p:by(p.list,r=>r.group===g.key).length,col:"var(--accent-ink)",name:g.name,ids:by(c.list,r=>r.group===g.key).map(r=>r.id)})),fmtCount,"Group");
   let chart="";
   if(yRange==="year"){
     const y=YEARS[yi],cy=Array(12).fill(0),py=Array(12).fill(0);
     statusRows().forEach(r=>{const q=parts(r.date);if(q.y===y)cy[q.m]++;else if(q.y===y-1)py[q.m]++;});
     const mx=Math.max(1,...cy,...py);
     chart=`<div class="block mchart"><h3>Posts per month <span><span class="dot" style="display:inline-block;background:var(--bg)"></span> ${y} &nbsp; <span class="dot" style="display:inline-block;background:#B5B3AE"></span> ${y-1}</span></h3>
-      <div class="mbars">${cy.map((n,i)=>`<div class="mbar" title="${MS[i]}: ${n} in ${y}, ${py[i]} in ${y-1}"><i style="height:${n/mx*100}%;background:var(--bg)"></i><i style="height:${py[i]/mx*100}%;background:#B5B3AE"></i></div>`).join("")}</div>
+      <div class="mbars">${cy.map((n,i)=>`<div class="mbar"${drill(MN[i]+" "+y,statusRows().filter(r=>r.date.slice(0,7)===y+"-"+pad(i+1)).map(r=>r.id))} title="${MS[i]}: ${n} in ${y}, ${py[i]} in ${y-1}"><i style="height:${n/mx*100}%;background:var(--bg)"></i><i style="height:${py[i]/mx*100}%;background:#B5B3AE"></i></div>`).join("")}</div>
       <div class="mlab">${MS.map(m=>`<span>${m}</span>`).join("")}</div></div>`;
   }
-  $("yFol").innerHTML=folChartHTML(R);
-  $("yaBody").innerHTML=tiles+storiesYearHTML(R)+chart+`<div class="ya-grid ya-grid2">${bestDayHTML(c.list)}${speedHTML(R.cur[0],R.cur[1])}</div>`+svfHTML(R)+
-    `<div class="ya-grid">
+  const bars4=`<div class="ya-grid">
       <div class="block"><h3>Posts by platform <span>${c.total} total</span></h3><div class="bars">${platPosts}</div></div>
       <div class="block"><h3>Engagement by platform <span>published posts</span></h3><div class="bars">${platER}</div></div>
       <div class="block"><h3>Pillar mix</h3><div class="bars">${pill}</div></div>
       <div class="block"><h3>By content group <span>${c.total} post${c.total===1?"":"s"}</span></h3><div class="bars">${grp}</div></div>
     </div>`;
+  applyYTab();
+  $("yaBody").innerHTML=yTab==="content"?leaderboardHTML(c)+`<div class="ya-grid ya-grid2">${bestDayHTML(c.list)}${speedHTML(R.cur[0],R.cur[1])}</div>`+bars4
+    :yTab==="audience"?folChartHTML(R)+goalsTrendHTML(R)
+    :yTab==="instagram"?svfHTML(R)+storiesYearHTML(R)
+    :tiles+chart;
 }
+$("yTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ytab]");if(b)setYTab(b.dataset.ytab);});
+$("yTabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=YTABS.findIndex(t=>t.k===yTab);const n=YTABS[(i+(e.key==="ArrowRight"?1:YTABS.length-1))%YTABS.length];e.preventDefault();setYTab(n.k,true);});
+applyYTab();
 $("yPrev").addEventListener("click",()=>{if(yi>0){yi--;renderYearly();}});
 $("yNext").addEventListener("click",()=>{if(yi<YEARS.length-1){yi++;renderYearly();}});
 $("yToday").addEventListener("click",()=>{yi=Math.max(0,YEARS.indexOf(now.getFullYear()));renderYearly();});
 $("yaSeg").addEventListener("click",e=>{const b=e.target.closest("[data-yr]");if(!b)return;yRange=b.dataset.yr;renderYearAnalytics();});
 $("yaQ").addEventListener("change",e=>{yQuarter=+e.target.value;renderYearAnalytics();});
-$("yaBody").addEventListener("click",e=>{const b=e.target.closest("[data-bestby]");if(!b)return;bestBy=b.dataset.bestby;renderYearAnalytics();const f=$("yaBody").querySelector(`[data-bestby="${bestBy}"]`);if(f)f.focus({preventScroll:true});});
+$("yaBody").addEventListener("click",e=>{
+  const lb=e.target.closest("[data-lbby]");if(lb){lbBy=lb.dataset.lbby;renderYearAnalytics();return;}
+  const ls=e.target.closest("[data-lbsort]");if(ls){const k=ls.dataset.lbsort;lbSort=lbSort.k===k?{k,dir:-lbSort.dir}:{k,dir:-1};renderYearAnalytics();const f=$("yaBody").querySelector(`[data-lbsort="${k}"]`);if(f)f.focus({preventScroll:true});return;}
+  if(e.target.closest("[data-lball]")){lbAll=!lbAll;renderYearAnalytics();return;}
+  const gp=e.target.closest("[data-gtplat]");if(gp){gtPlat=gp.dataset.gtplat;renderYearAnalytics();return;}
+  const b=e.target.closest("[data-bestby]");if(!b)return;bestBy=b.dataset.bestby;renderYearAnalytics();const f=$("yaBody").querySelector(`[data-bestby="${bestBy}"]`);if(f)f.focus({preventScroll:true});});
 document.addEventListener("click",e=>{if(drawer.contains(e.target))return;const b=e.target.closest("[data-day]");if(b){openDayPanel(b.dataset.day);return;}
   const c=e.target.closest("[data-daycell]");if(c&&!e.target.closest("[data-open],a,button,input,select"))openDayPanel(c.dataset.daycell);});
 function openDayPanel(date){
@@ -2357,6 +2587,8 @@ function renderDayDrawer(){
   const ns=$("dScroll");if(ns)ns.scrollTop=sc;
 }
 $("drawer").addEventListener("click",e=>{
+  const po=e.target.closest("[data-pickopen]");if(po&&sideMode==="posts"){postsReturn=sideArg;sideMode=null;sideArg=null;openId=po.dataset.pickopen;renderDrawer();const c=$("dPostsBack")||$("dClose");if(c)c.focus({preventScroll:true});return;}
+  if(e.target.closest("#dPostsBack")){sideArg=postsReturn;postsReturn=null;openId=null;sideMode="posts";renderSide();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
   const d=e.target.closest("[data-dayopen]");
   if(d){dayReturn=openDay;openDay=null;openId=d.dataset.dayopen;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
   if(openDay&&!openId){
@@ -2726,7 +2958,7 @@ function openSide(kind,arg){
   drawer.hidden=false;scrim.hidden=false;document.body.classList.add("locked");renderSide();
   const c=$("dClose");if(c)c.focus({preventScroll:true});
 }
-function renderSide(){const sc=($("dScroll")||{}).scrollTop||0;drawer.innerHTML=sideMode==="brand"?brandSideHTML():sideMode==="import"?importHTML():sideMode==="library"?libManageHTML():storiesListHTML();const n=$("dScroll");if(n)n.scrollTop=sc;}
+function renderSide(){const sc=($("dScroll")||{}).scrollTop||0;drawer.innerHTML=sideMode==="posts"?postsSideHTML():sideMode==="brand"?brandSideHTML():sideMode==="import"?importHTML():sideMode==="library"?libManageHTML():storiesListHTML();const n=$("dScroll");if(n)n.scrollTop=sc;}
 function storiesListHTML(){
   const {a,b,label}=sideArg||{};const l=stories.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(y.date+(y.time||""))<(x.date+(x.time||""))?-1:1);const t=storyStats(a,b);
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>Stories · ${esc(label||"")}</span><span class="pill t-pink">${l.length}</span></div><button class="icon-btn" id="dClose" aria-label="Close stories">&times;</button></div>
@@ -3372,14 +3604,14 @@ let openId=null, opener=null, photoState={};
 const drawer=$("drawer"), scrim=$("scrim");
 function openTask(id){
   if(!rows.some(r=>r.id===id))return;
-  opener=document.activeElement;openId=id;
+  opener=document.activeElement;openId=id;postsReturn=null;
   drawer.hidden=false;scrim.hidden=false;document.body.classList.add("locked");
   renderDrawer();
   const c=$("dClose");if(c)c.focus({preventScroll:true});
 }
 let justDup=null;
 function closeTask(){
-  justDup=null;openId=null;openDay=null;dayReturn=null;linkReturn=[];brReturn=null;sideMode=null;sideArg=null;libReturn=null;drawer.hidden=true;scrim.hidden=true;drawer.innerHTML="";document.body.classList.remove("locked");
+  justDup=null;openId=null;openDay=null;dayReturn=null;linkReturn=[];brReturn=null;postsReturn=null;sideMode=null;sideArg=null;libReturn=null;drawer.hidden=true;scrim.hidden=true;drawer.innerHTML="";document.body.classList.remove("locked");
   render();
   if(opener&&opener.isConnected)opener.focus({preventScroll:true});
 }
@@ -3451,7 +3683,7 @@ function renderDrawer(){
   const scrollTop=($("dScroll")||{}).scrollTop||0;
   drawer.innerHTML=`
     <div class="d-top">
-      <div class="d-crumb">${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}</div>
+      <div class="d-crumb">${postsReturn?`<button class="btn sm" id="dPostsBack">&#8249; ${esc((postsReturn.title||"Posts").slice(0,26))}</button>`:""}${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}</div>
       <button class="icon-btn" id="dClose" aria-label="Close task details">&times;</button>
     </div>
     <div class="d-scroll" id="dScroll">
