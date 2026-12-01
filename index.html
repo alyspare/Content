@@ -766,6 +766,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
   .tv-meta{display:none}.tv-body{padding:2px 6px 6px}
   .tv-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tv-board{grid-template-columns:repeat(5,minmax(220px,78vw));scroll-snap-type:x mandatory}.tv-col{scroll-snap-align:start}}
+.cal-sub{margin:14px 0 0}
 .subtabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:14px;padding:4px;margin:0 0 16px;width:max-content;max-width:100%;overflow-x:auto}
 .subtabs a{color:var(--on-bg);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap}
 .subtabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
@@ -1132,6 +1133,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
         <p class="eyebrow">Page 02 · Calendar dashboard</p>
         <h1>Your month, <span class="hl">mapped</span></h1>
         <p class="sub">Top posts, the calendar and the analytics all follow the month you pick. Tap any post to open its details.</p>
+        <nav class="subtabs cal-sub" aria-label="Calendar views"><a href="#dashboard" data-calsub="dashboard">Monthly</a><a href="#yearly" data-calsub="yearly">Yearly</a></nav>
         <div class="soc-wrap">
           <div class="socials" id="socials"></div>
           <div id="dRecap"></div>
@@ -1181,9 +1183,10 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 
     <section id="view-yearly" class="view" hidden>
       <div class="page-head">
-        <p class="eyebrow">Page 01 · Yearly calendar dashboard</p>
+        <p class="eyebrow">Page 02 · Calendar dashboard · Yearly</p>
         <h1>Yearly Calendar <span class="hl">Dashboard</span></h1>
         <p class="sub">Analytics and top posts for any period, compared with the one before, then every day of the year with its number of posts. Tap a date to preview its posts, then tap a post to open it.</p>
+        <nav class="subtabs cal-sub" aria-label="Calendar views"><a href="#dashboard" data-calsub="dashboard">Monthly</a><a href="#yearly" data-calsub="yearly">Yearly</a></nav>
       </div>
       <div class="monthbar">
         <button class="icon-btn" id="yPrev" aria-label="Previous year">&#8249;</button>
@@ -1656,7 +1659,7 @@ function metricsFor(platform,format){
   if(platform==="IG"&&IG_VIDEO.includes(format))set=set.slice(0,2).concat(["watchTime"],set.slice(2));
   return set.map(k=>Object.assign({},M[k],{l:(LABELS[platform]||{})[k]||M[k].l}));
 }
-const VIEWS=[{key:"yearly",page:"01",name:"Yearly Calendar Dashboard"},{key:"dashboard",page:"02",name:"Calendar Dashboard"},{key:"production",page:"03",name:"Production List"},{key:"brands",page:"04",name:"Brands & Collabs"}].concat(GROUPS.map(g=>({key:g.key,page:g.page,name:g.title})));
+const VIEWS=[{key:"production",page:"01",name:"Production List"},{key:"dashboard",page:"02",name:"Calendar Dashboard"},{key:"yearly",page:"02",name:"Calendar Dashboard · Yearly",hidden:true},{key:"brands",page:"03",name:"Brands & Collabs"}].concat(GROUPS.map(g=>({key:g.key,page:g.page,name:g.title})));
 const CAMERA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 
 /* ---------- helpers ---------- */
@@ -1844,7 +1847,7 @@ async function connect(){
     if(!window.claude||typeof window.claude.use!=="function")throw new Error("no runtime");
     db=await window.claude.use("db");
   }catch(e){db=null;}
-  if(!db){mode="offline";stories=loadStoriesLocal();try{feed=normFeed(JSON.parse(localStorage.getItem(FEEDKEY)||"null"));}catch(e){}try{brands=normBrands(JSON.parse(localStorage.getItem(BRKEY)||"null"));}catch(e){}try{library=normLib(JSON.parse(localStorage.getItem(LIBKEY)||"null"));}catch(e){}try{const gd=JSON.parse(localStorage.getItem(GKEY)||"null");goals=normGoals(gd&&gd.targets);goalSince=gd&&gd.since||"";}catch(e){}try{igroups=normIg(JSON.parse(localStorage.getItem(IGKEY)||"null"));}catch(e){}try{applyNavOrder(JSON.parse(localStorage.getItem(NKEY)||"null"));}catch(e){}rows=loadLocal();try{followers=normFollowers(JSON.parse(localStorage.getItem(FKEY)||"null"));}catch(e){}setSync();refreshNotice();renderAll();return;}
+  if(!db){mode="offline";stories=loadStoriesLocal();try{feed=normFeed(JSON.parse(localStorage.getItem(FEEDKEY)||"null"));}catch(e){}try{brands=normBrands(JSON.parse(localStorage.getItem(BRKEY)||"null"));}catch(e){}try{library=normLib(JSON.parse(localStorage.getItem(LIBKEY)||"null"));}catch(e){}try{const gd=JSON.parse(localStorage.getItem(GKEY)||"null");goals=normGoals(gd&&gd.targets);goalSince=gd&&gd.since||"";}catch(e){}try{igroups=normIg(JSON.parse(localStorage.getItem(IGKEY)||"null"));}catch(e){}try{const no=JSON.parse(localStorage.getItem(NKEY)||"null");const o=no&&!Array.isArray(no)?no.order:no;applyNavOrder(migrateNav(o,no&&no.v));}catch(e){}rows=loadLocal();try{followers=normFollowers(JSON.parse(localStorage.getItem(FKEY)||"null"));}catch(e){}setSync();refreshNotice();renderAll();return;}
   try{assets=await window.claude.use("assets");}catch(e){assets=null;}
   loadTimer=setTimeout(()=>{if(!loaded){stalled=true;refreshNotice();}},10000);
   db.collection("stories").onSnapshot(snap=>{stories=snap.docs.map(d=>Object.assign({},d.data()||{},{id:d.id})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||""));scheduleRender();if(sideMode==="stories"&&!isEditing())renderSide();},()=>{});
@@ -1855,7 +1858,7 @@ async function connect(){
   db.doc("settings/feed").onSnapshot(snap=>{if(feedDirty||fdDrag)return;feed=normFeed(snap.exists?snap.data():null);if(current==="production"&&prodSub==="feed")renderFeed();if(sideMode==="feeddraft")renderSide();},()=>{});
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
-  db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){applyNavOrder(d.order);scheduleRender();}},()=>{});
+  db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=2)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:2}).catch(()=>{});scheduleRender();}},()=>{});
   db.doc("settings/followers").onSnapshot(snap=>{if(folDirty||folInflight)return;followers=normFollowers(snap.exists?snap.data():null);scheduleRender();},()=>{});
   db.collection("tasks").onSnapshot(onSnap,err=>{
     clearTimeout(loadTimer);
@@ -2217,7 +2220,7 @@ function applyFolds(){
   FOLD_RULES.forEach(([sel,hs])=>root.querySelectorAll(sel).forEach(sec=>{
     if(sec.dataset.fk||sec.closest(".view[hidden]"))return;if(sec.querySelector(":scope > .pl-head [data-allfold]"))return;
     const h=sec.querySelector(hs);if(!h)return;
-    const view=sec.closest(".view");const key=(location.hash.slice(1)||"yearly")+"|"+(sec.id||(sec.dataset.ig!=null?"ig:"+sec.dataset.ig:"")||sel+":"+foldTitle(h));
+    const view=sec.closest(".view");const key=(location.hash.slice(1)||"production")+"|"+(sec.id||(sec.dataset.ig!=null?"ig:"+sec.dataset.ig:"")||sel+":"+foldTitle(h));
     sec.dataset.fk=key;let n=h;while(n){n.classList.add("fold-keep");n=n.previousElementSibling;}
     const b=document.createElement("button");b.type="button";b.className="sec-fold";b.dataset.secfold=key;
     const phoneDef=window.innerWidth<=640&&!!sec.closest("#yaBody")&&Array.from(document.querySelectorAll("#yaBody .block")).indexOf(sec)>=2;
@@ -2262,7 +2265,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-secfold]")
     if(el.closest("input,textarea,select,[contenteditable],.pages,.seg,svg,.arranging,.tv-sw,.tv-board")||scroller(el)){st=null;return;}st={x:t.clientX,y:t.clientY,t:Date.now()};},{passive:true});
   main.addEventListener("touchend",e=>{if(!st)return;const t=e.changedTouches[0];const dx=t.clientX-st.x,dy=t.clientY-st.y,dt=Date.now()-st.t;st=null;
     if(dt>700||Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2||!drawer.hidden)return;
-    const list=orderedViews();const i=list.findIndex(v=>v.key===current);const nx=list[i+(dx<0?1:-1)];if(!nx)return;
+    const list=orderedViews();const i=list.findIndex(v=>v.key===navKey(current));const nx=list[i+(dx<0?1:-1)];if(!nx)return;
     location.hash=nx.key;const v=$("view-"+nx.key);if(v){v.classList.remove("sw-l","sw-r");void v.offsetWidth;v.classList.add(dx<0?"sw-l":"sw-r");}
     let h=$("swipeHint");if(!h){h=document.createElement("div");h.id="swipeHint";h.className="swipe-hint";h.setAttribute("aria-hidden","true");document.body.appendChild(h);}
     h.textContent=(dx<0?"":"‹ ")+nx.name+(dx<0?" ›":"");h.classList.add("on");clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove("on"),900);
@@ -2275,24 +2278,26 @@ $("destViews").innerHTML=GROUPS.map(g=>`<section id="view-${g.key}" class="view"
 let current="dashboard";
 /* page tabs: order can be changed by holding a tab and dragging it */
 const NKEY="blyssful-nav-order-v1";
-let navOrder=VIEWS.map(v=>v.key);
-function orderedViews(){return navOrder.map(k=>VIEWS.find(v=>v.key===k)).filter(Boolean).concat(VIEWS.filter(v=>!navOrder.includes(v.key)));}
-function pageNum(k){return pad(orderedViews().findIndex(v=>v.key===k)+1);}
+let navOrder=VIEWS.filter(v=>!v.hidden).map(v=>v.key);
+function orderedViews(){return navOrder.map(k=>VIEWS.find(v=>v.key===k)).filter(v=>v&&!v.hidden).concat(VIEWS.filter(v=>!v.hidden&&!navOrder.includes(v.key)));}
+const navKey=k=>k==="yearly"?"dashboard":k;
+function pageNum(k){return pad(orderedViews().findIndex(v=>v.key===navKey(k))+1);}
+function migrateNav(o,v){if(!Array.isArray(o))return o;if(v>=2)return o.filter(k=>k!=="yearly");return ["production"].concat(o.filter(k=>k!=="production"&&k!=="yearly"));}
 function renderNav(){
   const nav=$("pages");const sl=nav.scrollLeft;
   nav.innerHTML=orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}" draggable="false"><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
   nav.scrollLeft=sl;
-  $("menuList").innerHTML=`<p class="menu-h">All pages</p>`+orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}"${v.key===current?' aria-current="page"':""}><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
-  nav.querySelectorAll("a").forEach(a=>{if(a.dataset.view===current)a.setAttribute("aria-current","page");});
+  $("menuList").innerHTML=`<p class="menu-h">All pages</p>`+orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}"${v.key===navKey(current)?' aria-current="page"':""}><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
+  nav.querySelectorAll("a").forEach(a=>{if(a.dataset.view===navKey(current))a.setAttribute("aria-current","page");});
   GROUPS.forEach(g=>{g.page=pageNum(g.key);});
   ["yearly","dashboard","production","brands"].forEach(k=>{const ey=document.querySelector("#view-"+k+" .page-head .eyebrow");if(ey)ey.textContent=ey.textContent.replace(/^Page \d+/,"Page "+pageNum(k));});
 }
 function applyNavOrder(o){if(!Array.isArray(o))return;const clean=o.filter((k,i)=>VIEWS.some(v=>v.key===k)&&o.indexOf(k)===i);if(!clean.length)return;navOrder=clean;renderNav();}
 async function setNavOrder(o){
   applyNavOrder(o);render();
-  if(mode!=="live"){try{localStorage.setItem(NKEY,JSON.stringify(navOrder));}catch(e){}return;}
+  if(mode!=="live"){try{localStorage.setItem(NKEY,JSON.stringify({order:navOrder,v:2}));}catch(e){}return;}
   if(readOnly)return;
-  try{await db.doc("settings/nav").set({order:navOrder});}catch(e){notice(`<span class="grow">The new tab order didn't save. Check your connection and try again.</span>`);}
+  try{await db.doc("settings/nav").set({order:navOrder,v:2});}catch(e){notice(`<span class="grow">The new tab order didn't save. Check your connection and try again.</span>`);}
 }
 renderNav();
 function setUpg(open){const p=$("upgPop"),b=$("upgBtn");if(!p||!b)return;p.hidden=!open;b.setAttribute("aria-expanded",String(open));}
@@ -2334,11 +2339,12 @@ let pendingJump=null;
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jumpidea]");if(a)pendingJump="tbl-"+a.dataset.jumpidea+"-ideation";});
 function show(view){
   let sub=null;if(view&&view.indexOf("/")>0){const p=view.split("/");view=p[0];sub=p[1]||null;}
-  if(!VIEWS.some(v=>v.key===view)){view="yearly";sub=null;}
+  if(!VIEWS.some(v=>v.key===view)){view="production";sub=null;if(!location.hash)try{history.replaceState(null,"","#production");}catch(e){}}
   igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&sub==="feed"?"feed":null;if(!prodSub)feedArrange=false;
   current=view;
   document.querySelectorAll(".view").forEach(s=>{s.hidden=s.id!=="view-"+view;});
-  document.querySelectorAll("#pages a,#menuList a").forEach(a=>{if(a.dataset.view===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  document.querySelectorAll("[data-calsub]").forEach(a=>{if(a.dataset.calsub===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  document.querySelectorAll("#pages a,#menuList a").forEach(a=>{if(a.dataset.view===navKey(view))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   render();
   if(pendingJump){const t=$(pendingJump);pendingJump=null;if(t){t.scrollIntoView({block:"start"});return;}}
   window.scrollTo(0,0);
@@ -4460,13 +4466,13 @@ document.addEventListener("touchend",e=>{
   if(!swipe||openId)return;
   const t=e.changedTouches[0];const dx=t.clientX-swipe.x,dy=t.clientY-swipe.y,dt=Date.now()-swipe.t;swipe=null;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||dt>800)return;
-  const ov=orderedViews();const i=ov.findIndex(v=>v.key===current);const j=i+(dx<0?1:-1);
+  const ov=orderedViews();const i=ov.findIndex(v=>v.key===navKey(current));const j=i+(dx<0?1:-1);
   if(j<0||j>=ov.length)return;
   location.hash=ov[j].key;
 },{passive:true});
 window.addEventListener("hashchange",()=>{const a=document.querySelector('#pages a[aria-current="page"]');if(a)a.scrollIntoView({block:"nearest",inline:"center"});});
 
-show(location.hash.slice(1)||"yearly");
+show(location.hash.slice(1)||"production");
 setSync();
 connect();
 })();
