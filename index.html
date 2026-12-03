@@ -808,6 +808,30 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .tr-pt{display:flex;gap:6px;align-items:center;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:0}.tr-pt span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-pd{white-space:nowrap;color:var(--muted)}.tr-pd b{color:var(--ink)}
 @media (max-width:900px){.tr-cols{grid-template-columns:minmax(0,1fr)}.tr-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tv-tl{display:flex;align-items:center;gap:6px;min-width:0}
+.tv-arc{flex:none;border:1px solid var(--line);background:var(--card);border-radius:7px;width:26px;height:24px;font-size:12px;cursor:pointer;padding:0;opacity:.7}.tv-arc:hover{opacity:1;background:var(--wash)}
+.arc-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#F7E8EF;border-bottom:1px solid #E7A9C4;padding:10px 16px;font-size:13px}
+.arc-banner b{color:#8E2C5D}.arc-banner .arc-go{margin-left:auto;background:#8E2C5D;color:#fff;border-color:#8E2C5D}
+.arc-pill{background:var(--wash);color:var(--muted)}.arc-dbtn{font-size:11.5px}
+.ac-wrap{padding:16px;color:var(--ink)}
+.ac-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.ac-tiles .ac-t{background:linear-gradient(160deg,#8E2C5D,#5E1C3E);color:#fff;margin:0}.ac-t span{display:block}.ac-t span:first-child{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.ac-rule{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ac-tg{display:flex;align-items:center;gap:8px;font-weight:600}.ac-tg input{width:18px;height:18px;accent-color:#8E2C5D}.ac-rule .muted{font-size:12px}
+.ac-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.ac-search{flex:1;min-width:220px;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:#fff;color:var(--ink)}
+.ac-month{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.ac-month b{color:var(--ink);font-size:13px;letter-spacing:0;text-transform:none}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ac-card{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;min-width:0}
+.ac-img{position:relative;display:block;width:100%;aspect-ratio:4/5;border:0;padding:0;cursor:pointer;background:var(--wash);overflow:hidden}
+.ac-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ac-img .code-chip{position:absolute;right:6px;top:6px}
+.ac-er{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.5);color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 6px}
+.ac-b{padding:6px 8px}.ac-b b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac-b small{font-size:10.5px;color:var(--muted)}
+.ac-restore{position:absolute;left:6px;top:6px;z-index:2;border:0;background:rgba(255,255,255,.94);border-radius:8px;padding:3px 8px;font:inherit;font-weight:700;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+.ac-restore:hover{background:#fff;color:#8E2C5D}
+.ac-list{display:grid}.ac-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ac-rt{min-width:0;display:grid}.ac-rt small{font-size:11.5px;color:var(--muted)}.ac-rer{font-weight:700;color:var(--pub-fg);font-size:13px}
+@media (max-width:640px){.ac-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-row{grid-template-columns:44px minmax(0,1fr) auto}.ac-row .btn{grid-column:2/-1;justify-self:start}}
 .subtabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:14px;padding:4px;margin:0 0 16px;width:max-content;max-width:100%;overflow-x:auto}
 .subtabs a{color:var(--on-bg);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap}
 .subtabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
@@ -1165,7 +1189,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
         <div class="upg-pop" id="upgPop" role="dialog" aria-label="Studio Upgrades" hidden>
           <p class="upg-eyebrow">Ideas for future upgrades</p><h2 class="upg-h">Studio <span class="upg-hl">Upgrades</span></h2>
           <p class="upg-sub">Ask Claude to build any of these whenever you're ready.</p>
-          <ul class="upg-list"><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Archive</b><span>Move old published posts to an Archive subpage on the Production List (auto-archive after 30–180 days), keeping their stats in analytics, with one-tap restore.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Asset library</b><span>A gallery of footage links and photos tagged by destination, with small previews and "used in" links to tasks. Footage stays in Drive/iCloud.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Offline indicator &amp; conflict resolver</b><span>Shows when you're offline and lists any edits that clashed between devices so you can keep the right version.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Sticky search &amp; quick filters</b><span>A search box and one-tap filters (platform, Aerial, collabs, has photo, missing footage, this week) pinned at the top of every task page while you scroll.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Platform coverage per idea</b><span>Chips on each task showing which platforms it's posted to, planned for, or not used yet, so every shoot gets repurposed.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Repost-ready</b><span>Top performers older than 90 days come back as ideas to repost or remix.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Aerial vs. ground performance</b><span>Average engagement and reach for 🚁 posts compared with everything else.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Destination × pillar heatmap</b><span>Which places and pillars perform best together, like SXM Travel Tips vs. Bali Lifestyle.</span></li></ul>
+          <ul class="upg-list"><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Asset library</b><span>A gallery of footage links and photos tagged by destination, with small previews and "used in" links to tasks. Footage stays in Drive/iCloud.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Offline indicator &amp; conflict resolver</b><span>Shows when you're offline and lists any edits that clashed between devices so you can keep the right version.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Sticky search &amp; quick filters</b><span>A search box and one-tap filters (platform, Aerial, collabs, has photo, missing footage, this week) pinned at the top of every task page while you scroll.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Platform coverage per idea</b><span>Chips on each task showing which platforms it's posted to, planned for, or not used yet, so every shoot gets repurposed.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Repost-ready</b><span>Top performers older than 90 days come back as ideas to repost or remix.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Aerial vs. ground performance</b><span>Average engagement and reach for 🚁 posts compared with everything else.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Destination × pillar heatmap</b><span>Which places and pillars perform best together, like SXM Travel Tips vs. Bali Lifestyle.</span></li></ul>
         </div></div></div>
     <span class="sync" id="sync" role="status"><i></i><span id="syncText">Loading your planner</span></span>
   </header>
@@ -1291,8 +1315,9 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
         <h1>Production <span class="hl">project</span> list</h1>
         <p class="sub">Every task from the destination pages, sorted into status sections by date. Change a status here or on its page and the task moves.</p>
       </div>
-      <nav class="subtabs" aria-label="Production views"><a href="#production" data-psub="">Production list</a><a href="#production/feed" data-psub="feed">📱 Feed preview</a></nav>
+      <nav class="subtabs" aria-label="Production views"><a href="#production" data-psub="">Production list</a><a href="#production/feed" data-psub="feed">📱 Feed preview</a><a href="#production/archive" data-psub="archive">🗄 Archive</a></nav>
       <div id="prodFeed" hidden></div>
+      <div id="prodArchive" hidden></div>
       <div id="prodMain">
       <div class="pl-trio" id="plTrio"></div>
       <div class="filters">
@@ -1833,7 +1858,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -1902,7 +1927,7 @@ function onSnap(snap){
   });
   rows.forEach(r=>{if((dirty.has(r.id)||inflight.has(r.id))&&!next.some(n=>n.id===r.id))next.push(r);});
   rows=next;
-  if(!snap.metadata||!snap.metadata.fromCache){loaded=true;stalled=false;clearTimeout(loadTimer);}
+  if(!snap.metadata||!snap.metadata.fromCache){loaded=true;stalled=false;clearTimeout(loadTimer);if(!arcRan){arcRan=true;setTimeout(arcAuto,2000);}}
   mode="live";setSync();refreshNotice();scheduleRender();
 }
 let loadTimer=null;
@@ -1911,7 +1936,7 @@ async function connect(){
     if(!window.claude||typeof window.claude.use!=="function")throw new Error("no runtime");
     db=await window.claude.use("db");
   }catch(e){db=null;}
-  if(!db){mode="offline";stories=loadStoriesLocal();try{trips=normTrips(JSON.parse(localStorage.getItem(TRIPKEY)||"null"));}catch(e){}try{feed=normFeed(JSON.parse(localStorage.getItem(FEEDKEY)||"null"));}catch(e){}try{brands=normBrands(JSON.parse(localStorage.getItem(BRKEY)||"null"));}catch(e){}try{library=normLib(JSON.parse(localStorage.getItem(LIBKEY)||"null"));}catch(e){}try{const gd=JSON.parse(localStorage.getItem(GKEY)||"null");goals=normGoals(gd&&gd.targets);goalSince=gd&&gd.since||"";}catch(e){}try{igroups=normIg(JSON.parse(localStorage.getItem(IGKEY)||"null"));}catch(e){}try{const no=JSON.parse(localStorage.getItem(NKEY)||"null");const o=no&&!Array.isArray(no)?no.order:no;applyNavOrder(migrateNav(o,no&&no.v));}catch(e){}rows=loadLocal();try{followers=normFollowers(JSON.parse(localStorage.getItem(FKEY)||"null"));}catch(e){}setSync();refreshNotice();renderAll();return;}
+  if(!db){mode="offline";stories=loadStoriesLocal();try{arcCfg=normArc(JSON.parse(localStorage.getItem("blyssful-arc-cfg-v1")||"null"));}catch(e){}try{trips=normTrips(JSON.parse(localStorage.getItem(TRIPKEY)||"null"));}catch(e){}try{feed=normFeed(JSON.parse(localStorage.getItem(FEEDKEY)||"null"));}catch(e){}try{brands=normBrands(JSON.parse(localStorage.getItem(BRKEY)||"null"));}catch(e){}try{library=normLib(JSON.parse(localStorage.getItem(LIBKEY)||"null"));}catch(e){}try{const gd=JSON.parse(localStorage.getItem(GKEY)||"null");goals=normGoals(gd&&gd.targets);goalSince=gd&&gd.since||"";}catch(e){}try{igroups=normIg(JSON.parse(localStorage.getItem(IGKEY)||"null"));}catch(e){}try{const no=JSON.parse(localStorage.getItem(NKEY)||"null");const o=no&&!Array.isArray(no)?no.order:no;applyNavOrder(migrateNav(o,no&&no.v));}catch(e){}rows=loadLocal();try{followers=normFollowers(JSON.parse(localStorage.getItem(FKEY)||"null"));}catch(e){}setSync();refreshNotice();renderAll();return;}
   try{assets=await window.claude.use("assets");}catch(e){assets=null;}
   loadTimer=setTimeout(()=>{if(!loaded){stalled=true;refreshNotice();}},10000);
   db.collection("stories").onSnapshot(snap=>{stories=snap.docs.map(d=>Object.assign({},d.data()||{},{id:d.id})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||""));scheduleRender();if(sideMode==="stories"&&!isEditing())renderSide();},()=>{});
@@ -1921,6 +1946,7 @@ async function connect(){
   db.doc("settings/layout").onSnapshot(snap=>{if(layDirty)return;const d=snap.exists?snap.data():null;if(d&&d.orders&&typeof d.orders==="object"){layout=d.orders;try{localStorage.setItem(LAYKEY,JSON.stringify(layout));}catch(e){}applyOrders();}},()=>{});
   db.doc("settings/feed").onSnapshot(snap=>{if(feedDirty||fdDrag)return;feed=normFeed(snap.exists?snap.data():null);if(current==="production"&&prodSub==="feed")renderFeed();if(sideMode==="feeddraft")renderSide();},()=>{});
   db.doc("settings/trips").onSnapshot(snap=>{if(tripDirty)return;const d=snap.exists?snap.data():null;trips=normTrips(d&&d.items);if(current==="trips"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tripsBody")))renderTrips();},()=>{});
+  db.doc("settings/archive").onSnapshot(snap=>{if(arcDirty)return;arcCfg=normArc(snap.exists?snap.data():null);if(current==="production"&&prodSub==="archive"&&!isEditing())renderArchive();},()=>{});
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
   db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=3)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:3}).catch(()=>{});scheduleRender();}},()=>{});
@@ -2410,7 +2436,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-jumpidea]"
 function show(view){
   let sub=null;if(view&&view.indexOf("/")>0){const p=view.split("/");view=p[0];sub=p[1]||null;}
   if(!VIEWS.some(v=>v.key===view)){view="production";sub=null;if(!location.hash)try{history.replaceState(null,"","#production");}catch(e){}}
-  igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&sub==="feed"?"feed":null;tripSub=view==="trips"?sub:null;if(!prodSub)feedArrange=false;
+  igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&(sub==="feed"||sub==="archive")?sub:null;tripSub=view==="trips"?sub:null;if(!prodSub)feedArrange=false;
   current=view;
   document.querySelectorAll(".view").forEach(s=>{s.hidden=s.id!=="view-"+view;});
   document.querySelectorAll("[data-calsub]").forEach(a=>{if(a.dataset.calsub===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
@@ -2421,7 +2447,7 @@ function show(view){
 }
 function render(){requestAnimationFrame(applyFolds);drills={};
   if(current==="dashboard")renderDashboard();
-  else if(current==="production"){const f=prodSub==="feed";$("prodFeed").hidden=!f;$("prodMain").hidden=f;document.querySelectorAll("[data-psub]").forEach(a=>{if((a.dataset.psub||null)===(prodSub||null)||(a.dataset.psub===""&&!prodSub))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});if(f)renderFeed();else renderProduction();}
+  else if(current==="production"){const f=prodSub==="feed",ar=prodSub==="archive";$("prodFeed").hidden=!f;$("prodArchive").hidden=!ar;$("prodMain").hidden=f||ar;document.querySelectorAll("[data-psub]").forEach(a=>{if((a.dataset.psub||null)===(prodSub||null)||(a.dataset.psub===""&&!prodSub))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});if(f)renderFeed();else if(ar)renderArchive();else renderProduction();}
   else if(current==="yearly")renderYearly();
   else if(current==="brands")renderBrands();
   else if(current==="trips")renderTrips();
@@ -3501,7 +3527,7 @@ function trioHTML(list,ic,itotal,fg,fp){
 }
 function renderProduction(){
   const fg=$("fGroup").value,fp=$("fPlat").value;
-  const list=rows.filter(r=>r.status&&(!fg||r.group===fg)&&(!fp||r.platform===fp)).sort(byDate);
+  const list=rows.filter(r=>r.status&&!r.archived&&(!fg||r.group===fg)&&(!fp||r.platform===fp)).sort(byDate);
   const ic=GROUPS.map(g=>({g,n:rows.filter(r=>!r.status&&r.group===g.key).length}));
   const itotal=ic.reduce((a,x)=>a+x.n,0);
   $("plTrio").innerHTML=trioHTML(list,ic,itotal,fg,fp);
@@ -3697,7 +3723,7 @@ function igDetailHTML(key,g,ideas,gid){
 }
 function renderGroup(key){
   const g=groupOf(key);
-  const list=rows.filter(r=>r.group===key&&r.status).sort(byDate);
+  const list=rows.filter(r=>r.group===key&&r.status&&!r.archived).sort(byDate);
   const ideas=rows.filter(r=>r.group===key&&!r.status);
   const next=list.find(r=>r.date&&r.date>=TODAY&&r.status!=="Published");
   const sums=STATUSES.map(s=>`<button class="sum jump" data-jump="tbl-${key}-${slug(s.key)}"><span class="st s-${slug(s.key)}">${s.letter}</span>${esc(s.key)} <b>${list.filter(r=>r.status===s.key).length}</b></button>`).join("");
@@ -4189,7 +4215,7 @@ function tvRowHTML(r,page){
     ${tvSelMode?`<label class="tv-cb"><input type="checkbox" data-tvpick="${r.id}"${sel?" checked":""} aria-label="Select ${esc(r.task||"task")}"></label>`:""}
     ${thumb45(r)}
     <div class="tv-date">${dateChip(r)}</div>
-    <div class="tv-name"><button type="button" class="tv-title" data-open="${r.id}">${esc(r.task||"Untitled")}</button><div class="tv-tags">${tvTags(r)}</div>
+    <div class="tv-name"><div class="tv-tl"><button type="button" class="tv-title" data-open="${r.id}">${esc(r.task||"Untitled")}</button>${r.status==="Published"&&!readOnly&&!tvSelMode?`<button type="button" class="tv-arc" data-arcone="${r.id}" title="Archive" aria-label="Archive ${esc(r.task||"post")}">🗄</button>`:""}</div><div class="tv-tags">${tvTags(r)}</div>
       <div class="tv-mob">${dateChip(r)}${platChip(r)}</div></div>
     <div class="tv-plat">${platChip(r)}</div>
     <div class="tv-st"><select class="pick ${statClass(r.status)}" data-tvstatus="${r.id}" aria-label="Status for ${esc(r.task||"task")}"${dis}>${opts(STATUSES.map(x=>x.key),r.status)}</select><span class="pill s-${slug(r.status)} tv-st-pill">${esc(r.status)}</span></div>
@@ -4260,7 +4286,7 @@ function statusBoardHTML(page,list){
       if(!tot)return `<section class="card pl-sec tv-sec" id="tbl-${page}-${slug(s.key)}">${head}<p class="pl-empty">Nothing in ${esc(s.section)} right now.</p></section>`;
       const inner=tvBuckets(shownItems,P.by,s.key).map(b=>`${b.l?`<div class="tv-bucket"><span>${esc(b.l)}</span><b>${b.items.length}</b></div>`:""}${P.mode==="cards"?`<div class="tv-cards">${b.items.map(r=>tvCardHTML(r,false)).join("")}</div>`:b.items.map(r=>tvRowHTML(r,page)).join("")}`).join("");
       const th=P.mode==="cards"?"":`<div class="tv-thead tv-g">${tvSelMode?"<span></span>":""}<span></span>${[["date","Date"],["task","Task"],["platform","Platform"],["status","Status"]].map(([k,l])=>{const stt=sortState[page+":"+slug(s.key)]||{key:"date",dir:pub?"desc":"asc"};const on=stt.key===k;return `<button type="button" class="tv-sort${on?" on":""}" data-tvsort="${k}" data-tvsec="${slug(s.key)}">${l}${on?(stt.dir==="asc"?" ▴":" ▾"):""}</button>`;}).join("")}<span class="tv-hm">Progress</span><span class="tv-hm">Eng.</span>${page!=="production"?`<span class="tv-hm"></span>`:""}</div>`;
-      return `<section class="card pl-sec tv-sec${P.mode==="cards"?" tv-cardmode":""}" id="tbl-${page}-${slug(s.key)}">${head}<div class="tv-body${tvSelMode?" s1":""}${page!=="production"?" a1":""}">${th}${inner}</div>${collapsed?`<button type="button" class="tv-more" data-tvpuball>Show all ${tot} published ›</button>`:pub&&tot>5&&tvPubAll[page]?`<button type="button" class="tv-more" data-tvpuball>Show latest 5 ‹</button>`:""}</section>`;
+      return `<section class="card pl-sec tv-sec${P.mode==="cards"?" tv-cardmode":""}" id="tbl-${page}-${slug(s.key)}">${head}${pub?arcBannerHTML(items):""}<div class="tv-body${tvSelMode?" s1":""}${page!=="production"?" a1":""}">${th}${inner}</div>${collapsed?`<button type="button" class="tv-more" data-tvpuball>Show all ${tot} published ›</button>`:pub&&tot>5&&tvPubAll[page]?`<button type="button" class="tv-more" data-tvpuball>Show latest 5 ‹</button>`:""}</section>`;
     }).join("");
   }
   const bulk=tvSelMode?`<div class="tv-bulk" role="region" aria-label="Bulk actions"><b>${tvSel.size} selected</b>
@@ -4271,6 +4297,7 @@ function statusBoardHTML(page,list){
     <label class="tv-bdate">Date <input type="date" data-tvbulk="date" aria-label="Set date for selected"${tvSel.size?"":" disabled"}></label>
     <label class="tv-bdate">Destination <input type="text" data-tvbulkdest placeholder="Type, then Set" aria-label="Set destination for selected"${tvSel.size?"":" disabled"}><button type="button" class="btn sm" data-tvbulkdestgo${tvSel.size?"":" disabled"}>Set</button></label>
     <button type="button" class="btn sm" data-tvbulkaer${tvSel.size?"":" disabled"}>🚁 Mark Aerial</button>
+    <button type="button" class="btn sm" data-tvbulkarc${tvSel.size?"":" disabled"}>🗄 Archive</button>
     <button type="button" class="btn sm" data-tvselall>Select all</button><button type="button" class="btn sm" data-tvclear${tvSel.size?"":" disabled"}>Clear</button></div>`:"";
   return `<div class="tvb" data-tvpage="${esc(page)}">${smartHTML(list)}${bar}${body}${bulk}</div>`;
 }
@@ -4291,6 +4318,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-tvselall]")){box.querySelectorAll("[data-tvpick]").forEach(c=>tvSel.add(c.dataset.tvpick));tvRerender();return;}
   if(e.target.closest("[data-tvclear]")){tvSel.clear();tvRerender();return;}
   if(e.target.closest("[data-tvbulkdestgo]")){const v=(box.querySelector("[data-tvbulkdest]")||{}).value||"";if(!v.trim()||!tvSel.size)return;const n=tvSel.size;tvSel.forEach(id=>update(id,{dest:v.trim()},0));tvToast(`Destination set to ${v.trim()} on ${n} task${n===1?"":"s"}`);tvSel.clear();tvRerender();return;}
+  if(e.target.closest("[data-tvbulkarc]")){const n=tvSel.size;archiveTasks(Array.from(tvSel));tvToast(`Archived ${n} task${n===1?"":"s"}`);tvSel.clear();tvRerender();return;}
   if(e.target.closest("[data-tvbulkaer]")){const n=tvSel.size;tvSel.forEach(id=>update(id,{aerial:true},0));tvToast(`Marked ${n} task${n===1?"":"s"} as 🚁 Aerial`);tvSel.clear();tvRerender();return;}
   if(tvSelMode){const card=e.target.closest("[data-tvcard],[data-tvrow]");if(card&&!e.target.closest("input,select,label")&&e.target.closest("[data-open]")){e.preventDefault();e.stopImmediatePropagation();const id=card.dataset.tvcard||card.dataset.tvrow;if(tvSel.has(id))tvSel.delete(id);else tvSel.add(id);tvRerender();}}
 },true);
@@ -4501,6 +4529,77 @@ document.addEventListener("change",e=>{if(!e.target.closest("#tripsBody"))return
   if(el.dataset.trshotck){const [d,j]=el.dataset.trshotck.split("|");tripEdit(t.id,x=>{x.days[d].shots[+j].done=el.checked;},0);el.closest("li").classList.toggle("done",el.checked);return;}
   if(el.dataset.trgearck!=null){tripEdit(t.id,x=>{x.gear[+el.dataset.trgearck].done=el.checked;},0);el.closest("li").classList.toggle("done",el.checked);}});
 
+/* ---------- Archive: old published posts leave the busy pages, stats stay in analytics ---------- */
+let arcCfg={auto:false,days:90},arcDirty=false,arcRan=false,arcState={q:"",year:"",group:"",plat:"",view:"grid",sort:"new"};
+try{const v=JSON.parse(localStorage.getItem("blyssful-arc-view-v1")||"null");if(v)arcState=Object.assign(arcState,{view:v.view||"grid",sort:v.sort||"new"});}catch(e){}
+const ARC_DAYS=[30,60,90,180];
+function normArc(d){d=d&&typeof d==="object"?d:{};return{auto:!!d.auto,days:ARC_DAYS.includes(+d.days)?+d.days:90};}
+async function saveArc(){if(readOnly)return;if(mode!=="live"){try{localStorage.setItem("blyssful-arc-cfg-v1",JSON.stringify(arcCfg));}catch(e){}return;}arcDirty=true;try{await db.doc("settings/archive").set(Object.assign({},arcCfg));}catch(e){}arcDirty=false;}
+const arcCut=()=>addDays(TODAY,-(arcCfg.days||90));
+const arcEligible=list=>list.filter(r=>r.status==="Published"&&!r.archived&&r.date&&r.date<arcCut());
+function archiveTasks(ids){const t=Date.now();ids.forEach(id=>update(id,{archived:t},0));}
+function arcAuto(){if(!arcCfg.auto||readOnly)return;let last="";try{last=localStorage.getItem("blyssful-arc-last")||"";}catch(e){}if(last===TODAY)return;
+  const el=arcEligible(rows);if(el.length){archiveTasks(el.map(r=>r.id));render();tvToast(`Auto-archived ${el.length} published post${el.length===1?"":"s"} older than ${arcCfg.days} days`);}
+  try{localStorage.setItem("blyssful-arc-last",TODAY);}catch(e){}}
+function arcBannerHTML(list){if(readOnly)return "";const el=arcEligible(list);if(!el.length)return "";
+  let snooze=0;try{snooze=+localStorage.getItem("blyssful-arc-snooze")||0;}catch(e){}if(Date.now()<snooze)return "";
+  return `<div class="arc-banner"><span>🗄 <b>${el.length} published post${el.length===1?" is":"s are"} older than ${arcCfg.days} days.</b> Archive ${el.length===1?"it":"them"} to keep this page focused. Stats stay in analytics.</span>
+    <button type="button" class="btn sm arc-go" data-arcall="${el.map(r=>r.id).join(",")}">Archive ${el.length} post${el.length===1?"":"s"}</button><button type="button" class="btn sm" data-arcsnooze>Not now</button></div>`;}
+function renderArchive(){
+  const box=$("prodArchive");if(!box)return;
+  const all=rows.filter(r=>r.archived);const S=arcState;
+  const years=Array.from(new Set(all.map(r=>(r.date||"").slice(0,4)).filter(Boolean))).sort().reverse();
+  const q=S.q.trim().toLowerCase();
+  let list=all.filter(r=>(!S.year||(r.date||"").startsWith(S.year))&&(!S.group||r.group===S.group)&&(!S.plat||r.platform===S.plat)&&(!q||[r.task,r.dest,r.igCaption,r.desc,groupOf(r.group).name].join(" ").toLowerCase().includes(q)));
+  const wr=list.filter(hasResults);const views=list.reduce((s,r)=>s+(num(r.metrics.views)||num(r.metrics.reach)),0);
+  const byM={};list.forEach(r=>{const k=(r.date||"").slice(0,7)||"none";(byM[k]=byM[k]||[]).push(r);});
+  const months=Object.keys(byM).sort().reverse();
+  const bestM=months.filter(k=>k!=="none").map(k=>({k,er:erOfList(byM[k].filter(hasResults))||0,n:byM[k].length})).sort((a,b)=>b.er-a.er)[0];
+  const reels=wr.filter(r=>IG_VIDEO.includes(r.format));
+  const sortL=l=>S.sort==="top"?l.slice().sort((a,b)=>(hasResults(b)?erOf(b.metrics):-1)-(hasResults(a)?erOf(a.metrics):-1)):l.slice().sort((a,b)=>byDate(b,a));
+  const mLabel=k=>k==="none"?"No date":MN[+k.slice(5,7)-1]+" "+k.slice(0,4);
+  const card=r=>`<div class="ac-card"><button type="button" class="ac-img ${platOf(r.platform)?"p-"+r.platform:"p-none"}" data-open="${r.id}" aria-label="Open ${esc(r.task||"post")}">${r.image?`<img src="${esc(imgSrc(r.image))}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="tv-cph">${CAMERA}</span>`}${r.platform?`<span class="code-chip p-${r.platform}">${r.platform}</span>`:""}${hasResults(r)?`<span class="ac-er">${pctTxt(erOf(r.metrics))}</span>`:""}</button>
+    <div class="ac-b"><b>${esc(r.task||"Untitled")}</b><small>${r.date?fmtDate(r.date):"No date"}${r.format?" · "+esc(r.format):""}</small></div>${readOnly?"":`<button type="button" class="ac-restore" data-arcrestore="${r.id}" aria-label="Restore ${esc(r.task||"post")}">↩ Restore</button>`}</div>`;
+  const row=r=>`<div class="ac-row"><button type="button" class="tv-th ${platOf(r.platform)?"p-"+r.platform:"p-none"}" data-open="${r.id}" aria-label="Open ${esc(r.task||"post")}">${r.image?`<img src="${esc(imgSrc(r.image))}" alt="" loading="lazy" onerror="this.remove()">`:CAMERA}</button>
+    <span class="ac-rt"><button type="button" class="tv-title" data-open="${r.id}">${esc(r.task||"Untitled")}</button><small>${r.date?fmtDate(r.date)+", "+parts(r.date).y:"No date"} · ${esc(r.platform||"—")}${r.format?" "+esc(r.format):""} · ${esc(groupOf(r.group).name)}</small></span>
+    <span class="ac-rer">${hasResults(r)?pctTxt(erOf(r.metrics)):"—"}</span>${readOnly?"":`<button type="button" class="btn sm" data-arcrestore="${r.id}">↩ Restore</button>`}</div>`;
+  box.innerHTML=`<section class="card ac-wrap">
+    <div class="ac-tiles">
+      <div class="pk-big ac-t"><span>Archived posts</span><b>${list.length}</b><span>${all.length!==list.length?`of ${all.length} archived`:years.length?"since "+years[years.length-1]:"nothing archived yet"}</span></div>
+      <div class="pk-big ac-t"><span>Total views</span><b>${fmtCompact(views)}</b><span>across these posts</span></div>
+      <div class="pk-big ac-t"><span>Avg. engagement</span><b>${wr.length?pctTxt(erOfList(wr)):"—"}</b><span>${reels.length?"Reels "+pctTxt(erOfList(reels)):"&nbsp;"}</span></div>
+      <div class="pk-big ac-t"><span>Best month</span><b>${bestM&&bestM.er?mLabel(bestM.k):"—"}</b><span>${bestM&&bestM.er?bestM.n+" posts · "+pctTxt(bestM.er):"&nbsp;"}</span></div>
+    </div>
+    <div class="ac-rule">${readOnly?"":`<label class="ac-tg"><input type="checkbox" id="arcAuto"${arcCfg.auto?" checked":""}> Auto-archive published posts older than</label>
+      <select class="pick neutral" id="arcDays" aria-label="Days before auto-archive">${ARC_DAYS.map(d=>`<option value="${d}"${arcCfg.days===d?" selected":""}>${d} days</option>`).join("")}</select>
+      <span class="muted">${arcCfg.auto?"Runs once a day when you open the planner.":"Off: you'll see a reminder on the Published section instead."}</span>`}</div>
+    <div class="ac-tools">
+      <input type="search" class="ac-search" id="arcQ" value="${esc(S.q)}" placeholder="🔍 Search archived posts, destinations, captions…" aria-label="Search archived posts">
+      <select class="pick neutral" data-arcf="year"><option value="">All years</option>${years.map(y=>`<option${S.year===y?" selected":""}>${y}</option>`).join("")}</select>
+      <select class="pick neutral" data-arcf="group"><option value="">All groups</option>${GROUPS.map(g=>`<option value="${g.key}"${S.group===g.key?" selected":""}>${esc(g.name)}</option>`).join("")}</select>
+      <select class="pick neutral" data-arcf="plat"><option value="">All platforms</option>${PLATFORMS.map(p=>`<option value="${p.code}"${S.plat===p.code?" selected":""}>${esc(p.name)}</option>`).join("")}</select>
+      <div class="seg seg-sm" role="group" aria-label="View"><button type="button" data-arcview="grid" aria-pressed="${S.view==="grid"}">▦ Grid</button><button type="button" data-arcview="list" aria-pressed="${S.view==="list"}">☰ List</button></div>
+      <div class="seg seg-sm" role="group" aria-label="Sort"><button type="button" data-arcsort="new" aria-pressed="${S.sort==="new"}">Newest</button><button type="button" data-arcsort="top" aria-pressed="${S.sort==="top"}">Top engagement</button></div>
+    </div>
+    <div id="arcList">${list.length?(S.sort==="top"?[{k:"top",l:sortL(list)}]:months.map(k=>({k,l:sortL(byM[k])}))).map(g=>`${g.k==="top"?"":`<div class="ac-month"><span>${mLabel(g.k)}</span><b>${g.l.length} post${g.l.length===1?"":"s"}${g.l.filter(hasResults).length?" · "+pctTxt(erOfList(g.l.filter(hasResults)))+" avg.":""}</b></div>`}${S.view==="grid"?`<div class="ac-grid">${g.l.map(card).join("")}</div>`:`<div class="ac-list">${g.l.map(row).join("")}</div>`}`).join("")
+      :`<p class="empty" style="padding:18px 0">${all.length?"No archived posts match these filters.":"Nothing archived yet. Use 🗄 Archive on a published post, or the reminder on your Published section, to move older posts here."}</p>`}</div>
+  </section>`;
+}
+document.addEventListener("click",e=>{
+  const ra=e.target.closest("[data-arcall]");if(ra&&!readOnly){const ids=ra.dataset.arcall.split(",").filter(Boolean);archiveTasks(ids);tvToast(`Archived ${ids.length} post${ids.length===1?"":"s"}. Find them under Production List → 🗄 Archive.`);render();return;}
+  if(e.target.closest("[data-arcsnooze]")){try{localStorage.setItem("blyssful-arc-snooze",String(Date.now()+7*864e5));}catch(x){}render();return;}
+  const one=e.target.closest("[data-arcone]");if(one&&!readOnly){archiveTasks([one.dataset.arcone]);tvToast("Archived. It's under Production List → 🗄 Archive.");render();if(openId===one.dataset.arcone)renderDrawer();return;}
+  const rs=e.target.closest("[data-arcrestore]");if(rs&&!readOnly){update(rs.dataset.arcrestore,{archived:0},0);tvToast("Restored to its page");if(openId===rs.dataset.arcrestore)renderDrawer();render();return;}
+  if(!e.target.closest("#prodArchive"))return;
+  const v=e.target.closest("[data-arcview]");if(v){arcState.view=v.dataset.arcview;try{localStorage.setItem("blyssful-arc-view-v1",JSON.stringify({view:arcState.view,sort:arcState.sort}));}catch(x){}renderArchive();return;}
+  const so=e.target.closest("[data-arcsort]");if(so){arcState.sort=so.dataset.arcsort;try{localStorage.setItem("blyssful-arc-view-v1",JSON.stringify({view:arcState.view,sort:arcState.sort}));}catch(x){}renderArchive();return;}
+});
+document.addEventListener("change",e=>{if(!e.target.closest("#prodArchive"))return;const el=e.target;
+  if(el.id==="arcAuto"){arcCfg=Object.assign({},arcCfg,{auto:el.checked});saveArc();if(el.checked){try{localStorage.removeItem("blyssful-arc-last");}catch(x){}arcAuto();}renderArchive();return;}
+  if(el.id==="arcDays"){arcCfg=Object.assign({},arcCfg,{days:+el.value});saveArc();renderArchive();return;}
+  const f=el.dataset.arcf;if(f){arcState[f]=el.value;renderArchive();}});
+let arcQT=null;document.addEventListener("input",e=>{if(e.target.id!=="arcQ")return;arcState.q=e.target.value;clearTimeout(arcQT);arcQT=setTimeout(()=>{const pos=e.target.selectionStart;const list=$("arcList");renderArchive();const n=$("arcQ");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}},250);});
+
 let linkReturn=[];
 function renderDrawer(){
   const r=rows.find(x=>x.id===openId);
@@ -4511,7 +4610,7 @@ function renderDrawer(){
   const scrollTop=($("dScroll")||{}).scrollTop||0;
   drawer.innerHTML=`
     <div class="d-top">
-      <div class="d-crumb">${postsReturn?`<button class="btn sm" id="dPostsBack">&#8249; ${esc((postsReturn.title||"Posts").slice(0,26))}</button>`:""}${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}</div>
+      <div class="d-crumb">${postsReturn?`<button class="btn sm" id="dPostsBack">&#8249; ${esc((postsReturn.title||"Posts").slice(0,26))}</button>`:""}${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.archived?`<span class="pill arc-pill">🗄 Archived</span>${readOnly?"":`<button type="button" class="btn sm" data-arcrestore="${r.id}">↩ Restore</button>`}`:r.status==="Published"&&!readOnly?`<button type="button" class="btn sm arc-dbtn" data-arcone="${r.id}">🗄 Archive</button>`:""}${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}</div>
       <button class="icon-btn" id="dClose" aria-label="Close task details">&times;</button>
     </div>
     <div class="d-scroll" id="dScroll">
