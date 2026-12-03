@@ -767,6 +767,47 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
   .tv-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tv-board{grid-template-columns:repeat(5,minmax(220px,78vw));scroll-snap-type:x mandatory}.tv-col{scroll-snap-align:start}}
 .cal-sub{margin:14px 0 0}
+.bt-hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}.bt-hint b{color:var(--ink)}
+.d-desc-btns{display:inline-flex;gap:6px}
+.cd-pick{margin-top:10px;border:1px solid #E7A9C4;background:#FDF6F9;border-radius:14px;padding:12px;display:grid;gap:10px}
+.cd-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.cd-head .muted{font-size:12px;flex:1}
+.cd-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cd-item p{margin:0 0 8px;white-space:pre-wrap;font-size:13px;line-height:1.5}
+.tr-bar{margin-bottom:14px}
+.tr-grid{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tr-card{background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(20,30,10,.12)}
+.tr-open{display:grid;gap:6px;padding:14px 16px;color:var(--ink);text-decoration:none}
+.tr-open b{font-size:17px}.tr-open:hover b{color:#8E2C5D}
+.tr-meta{font-size:12.5px;color:var(--muted)}
+.tr-stats{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.tr-state{justify-self:start;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px}
+.tr-soon{background:#F7E8EF;color:#8E2C5D}.tr-now{background:#8E2C5D;color:#fff}.tr-done{background:var(--wash);color:var(--muted)}.tr-none{border:1px dashed var(--line);color:var(--muted)}
+.tr-back{display:inline-block;color:var(--on-bg);font-weight:600;margin-bottom:10px;text-decoration:none}
+.tr-detail{padding:16px;margin-bottom:14px;color:var(--ink)}
+.tr-top{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.tr-name{flex:1;min-width:0;font:700 24px/1.2 var(--font-display);border:1px solid transparent;border-radius:10px;padding:4px 8px;background:transparent;color:var(--ink)}
+.tr-name:hover{border-color:var(--line)}.tr-name:focus{outline:none;border-color:var(--sage-ink);background:#fff}
+.tr-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.tr-fields label,.tr-notes{display:grid;gap:4px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.tr-fields .cell-in,.tr-fields .pick{width:100%;max-width:none}
+.tr-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.tr-side{display:grid;gap:14px}.tr-side .card,.tr-days{padding:14px 16px;color:var(--ink)}
+.tr-h{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tr-h span{font-size:12px;font-weight:500;color:var(--muted)}
+.tr-day{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}
+.tr-day.today{background:#FDF6F9;margin:0 -16px;padding:12px 16px}
+.tr-dh{display:flex;gap:8px;align-items:center;font-size:13px}.tr-dh span{color:var(--muted)}
+.tr-plan{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+.tr-ck{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.tr-ck li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.tr-ck li input[type=checkbox]{width:17px;height:17px;accent-color:#8E2C5D}
+.tr-ck li.done .cell-in{text-decoration:line-through;color:var(--muted)}
+.tr-add{display:flex;gap:6px;margin-top:4px}.tr-add .cell-in{flex:1;min-width:0}
+.tr-ppw{display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px}
+.tr-plan-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.tr-plan-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:12.5px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.tr-pt{display:flex;gap:6px;align-items:center;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left;min-width:0}.tr-pt span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-pd{white-space:nowrap;color:var(--muted)}.tr-pd b{color:var(--ink)}
+@media (max-width:900px){.tr-cols{grid-template-columns:minmax(0,1fr)}.tr-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .subtabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:14px;padding:4px;margin:0 0 16px;width:max-content;max-width:100%;overflow-x:auto}
 .subtabs a{color:var(--on-bg);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap}
 .subtabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
@@ -1124,7 +1165,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
         <div class="upg-pop" id="upgPop" role="dialog" aria-label="Studio Upgrades" hidden>
           <p class="upg-eyebrow">Ideas for future upgrades</p><h2 class="upg-h">Studio <span class="upg-hl">Upgrades</span></h2>
           <p class="upg-sub">Ask Claude to build any of these whenever you're ready.</p>
-          <ul class="upg-list"><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Sticky search &amp; quick filters</b><span>A search box and one-tap filters (platform, Aerial, collabs, has photo, missing footage, this week) pinned at the top of every task page while you scroll.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Platform coverage per idea</b><span>Chips on each task showing which platforms it's posted to, planned for, or not used yet, so every shoot gets repurposed.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Repost-ready</b><span>Top performers older than 90 days come back as ideas to repost or remix.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Aerial vs. ground performance</b><span>Average engagement and reach for 🚁 posts compared with everything else.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Destination × pillar heatmap</b><span>Which places and pillars perform best together, like SXM Travel Tips vs. Bali Lifestyle.</span></li></ul>
+          <ul class="upg-list"><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Archive</b><span>Move old published posts to an Archive subpage on the Production List (auto-archive after 30–180 days), keeping their stats in analytics, with one-tap restore.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Asset library</b><span>A gallery of footage links and photos tagged by destination, with small previews and "used in" links to tasks. Footage stays in Drive/iCloud.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Offline indicator &amp; conflict resolver</b><span>Shows when you're offline and lists any edits that clashed between devices so you can keep the right version.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Sticky search &amp; quick filters</b><span>A search box and one-tap filters (platform, Aerial, collabs, has photo, missing footage, this week) pinned at the top of every task page while you scroll.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Platform coverage per idea</b><span>Chips on each task showing which platforms it's posted to, planned for, or not used yet, so every shoot gets repurposed.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Repost-ready</b><span>Top performers older than 90 days come back as ideas to repost or remix.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Aerial vs. ground performance</b><span>Average engagement and reach for 🚁 posts compared with everything else.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Destination × pillar heatmap</b><span>Which places and pillars perform best together, like SXM Travel Tips vs. Bali Lifestyle.</span></li></ul>
         </div></div></div>
     <span class="sync" id="sync" role="status"><i></i><span id="syncText">Loading your planner</span></span>
   </header>
@@ -1263,6 +1304,15 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
       </div>
       <div class="pl" id="plSections"></div>
       </div>
+    </section>
+
+    <section id="view-trips" class="view" hidden>
+      <div class="page-head">
+        <p class="eyebrow">Page 04 · Trips</p>
+        <h1>Trip <span class="hl">mode</span></h1>
+        <p class="sub">Plan each trip day by day: shoot days, a shot list for every day, your gear, and a posting plan for after you're home.</p>
+      </div>
+      <div id="tripsBody"></div>
     </section>
 
     <section id="view-brands" class="view" hidden>
@@ -1669,7 +1719,7 @@ function metricsFor(platform,format){
   if(platform==="IG"&&IG_VIDEO.includes(format))set=set.slice(0,2).concat(["watchTime"],set.slice(2));
   return set.map(k=>Object.assign({},M[k],{l:(LABELS[platform]||{})[k]||M[k].l}));
 }
-const VIEWS=[{key:"production",page:"01",name:"Production List"},{key:"dashboard",page:"02",name:"Calendar Dashboard"},{key:"yearly",page:"02",name:"Calendar Dashboard · Yearly",hidden:true},{key:"brands",page:"03",name:"Brands & Collabs"}].concat(GROUPS.map(g=>({key:g.key,page:g.page,name:g.title})));
+const VIEWS=[{key:"production",page:"01",name:"Production List"},{key:"dashboard",page:"02",name:"Calendar Dashboard"},{key:"yearly",page:"02",name:"Calendar Dashboard · Yearly",hidden:true},{key:"brands",page:"03",name:"Brands & Collabs"},{key:"trips",page:"04",name:"Trips"}].concat(GROUPS.map(g=>({key:g.key,page:g.page,name:g.title})));
 const IC_CAROUSEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3" width="13.5" height="13.5" rx="3.2" fill="currentColor" opacity=".55"/><rect x="3" y="7.5" width="13.5" height="13.5" rx="3.2" fill="currentColor"/></svg>';
 const IC_PHOTO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="4.5"/><circle cx="9" cy="9.5" r="1.8" fill="currentColor" stroke="none"/><path d="M4 17.5l4.6-4.6a1.6 1.6 0 0 1 2.2 0L16 18M14 15.5l1.8-1.8a1.6 1.6 0 0 1 2.2 0L20.5 16"/></svg>';
 const IC_REEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" fill="currentColor"/></svg>';
@@ -1861,7 +1911,7 @@ async function connect(){
     if(!window.claude||typeof window.claude.use!=="function")throw new Error("no runtime");
     db=await window.claude.use("db");
   }catch(e){db=null;}
-  if(!db){mode="offline";stories=loadStoriesLocal();try{feed=normFeed(JSON.parse(localStorage.getItem(FEEDKEY)||"null"));}catch(e){}try{brands=normBrands(JSON.parse(localStorage.getItem(BRKEY)||"null"));}catch(e){}try{library=normLib(JSON.parse(localStorage.getItem(LIBKEY)||"null"));}catch(e){}try{const gd=JSON.parse(localStorage.getItem(GKEY)||"null");goals=normGoals(gd&&gd.targets);goalSince=gd&&gd.since||"";}catch(e){}try{igroups=normIg(JSON.parse(localStorage.getItem(IGKEY)||"null"));}catch(e){}try{const no=JSON.parse(localStorage.getItem(NKEY)||"null");const o=no&&!Array.isArray(no)?no.order:no;applyNavOrder(migrateNav(o,no&&no.v));}catch(e){}rows=loadLocal();try{followers=normFollowers(JSON.parse(localStorage.getItem(FKEY)||"null"));}catch(e){}setSync();refreshNotice();renderAll();return;}
+  if(!db){mode="offline";stories=loadStoriesLocal();try{trips=normTrips(JSON.parse(localStorage.getItem(TRIPKEY)||"null"));}catch(e){}try{feed=normFeed(JSON.parse(localStorage.getItem(FEEDKEY)||"null"));}catch(e){}try{brands=normBrands(JSON.parse(localStorage.getItem(BRKEY)||"null"));}catch(e){}try{library=normLib(JSON.parse(localStorage.getItem(LIBKEY)||"null"));}catch(e){}try{const gd=JSON.parse(localStorage.getItem(GKEY)||"null");goals=normGoals(gd&&gd.targets);goalSince=gd&&gd.since||"";}catch(e){}try{igroups=normIg(JSON.parse(localStorage.getItem(IGKEY)||"null"));}catch(e){}try{const no=JSON.parse(localStorage.getItem(NKEY)||"null");const o=no&&!Array.isArray(no)?no.order:no;applyNavOrder(migrateNav(o,no&&no.v));}catch(e){}rows=loadLocal();try{followers=normFollowers(JSON.parse(localStorage.getItem(FKEY)||"null"));}catch(e){}setSync();refreshNotice();renderAll();return;}
   try{assets=await window.claude.use("assets");}catch(e){assets=null;}
   loadTimer=setTimeout(()=>{if(!loaded){stalled=true;refreshNotice();}},10000);
   db.collection("stories").onSnapshot(snap=>{stories=snap.docs.map(d=>Object.assign({},d.data()||{},{id:d.id})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||""));scheduleRender();if(sideMode==="stories"&&!isEditing())renderSide();},()=>{});
@@ -1870,9 +1920,10 @@ async function connect(){
   db.doc("settings/brands").onSnapshot(snap=>{if(brDirty)return;const d=snap.exists?snap.data():null;brands=normBrands(d&&d.items);if(!isEditing()){if(current==="brands")render();if(sideMode==="brand")renderSide();}},()=>{});
   db.doc("settings/layout").onSnapshot(snap=>{if(layDirty)return;const d=snap.exists?snap.data():null;if(d&&d.orders&&typeof d.orders==="object"){layout=d.orders;try{localStorage.setItem(LAYKEY,JSON.stringify(layout));}catch(e){}applyOrders();}},()=>{});
   db.doc("settings/feed").onSnapshot(snap=>{if(feedDirty||fdDrag)return;feed=normFeed(snap.exists?snap.data():null);if(current==="production"&&prodSub==="feed")renderFeed();if(sideMode==="feeddraft")renderSide();},()=>{});
+  db.doc("settings/trips").onSnapshot(snap=>{if(tripDirty)return;const d=snap.exists?snap.data():null;trips=normTrips(d&&d.items);if(current==="trips"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tripsBody")))renderTrips();},()=>{});
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
-  db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=2)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:2}).catch(()=>{});scheduleRender();}},()=>{});
+  db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=3)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:3}).catch(()=>{});scheduleRender();}},()=>{});
   db.doc("settings/followers").onSnapshot(snap=>{if(folDirty||folInflight)return;followers=normFollowers(snap.exists?snap.data():null);scheduleRender();},()=>{});
   db.collection("tasks").onSnapshot(onSnap,err=>{
     clearTimeout(loadTimer);
@@ -2300,7 +2351,8 @@ let navOrder=VIEWS.filter(v=>!v.hidden).map(v=>v.key);
 function orderedViews(){return navOrder.map(k=>VIEWS.find(v=>v.key===k)).filter(v=>v&&!v.hidden).concat(VIEWS.filter(v=>!v.hidden&&!navOrder.includes(v.key)));}
 const navKey=k=>k==="yearly"?"dashboard":k;
 function pageNum(k){return pad(orderedViews().findIndex(v=>v.key===navKey(k))+1);}
-function migrateNav(o,v){if(!Array.isArray(o))return o;if(v>=2)return o.filter(k=>k!=="yearly");return ["production"].concat(o.filter(k=>k!=="production"&&k!=="yearly"));}
+function migrateNav(o,v){if(!Array.isArray(o))return o;let r=v>=2?o.filter(k=>k!=="yearly"):["production"].concat(o.filter(k=>k!=="production"&&k!=="yearly"));
+  if(!(v>=3)&&!r.includes("trips")){const i=r.indexOf("brands");r=i>=0?r.slice(0,i+1).concat(["trips"],r.slice(i+1)):r.concat(["trips"]);}return r;}
 function renderNav(){
   const nav=$("pages");const sl=nav.scrollLeft;
   nav.innerHTML=orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}" draggable="false"><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
@@ -2308,14 +2360,14 @@ function renderNav(){
   $("menuList").innerHTML=`<p class="menu-h">All pages</p>`+orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}"${v.key===navKey(current)?' aria-current="page"':""}><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
   nav.querySelectorAll("a").forEach(a=>{if(a.dataset.view===navKey(current))a.setAttribute("aria-current","page");});
   GROUPS.forEach(g=>{g.page=pageNum(g.key);});
-  ["yearly","dashboard","production","brands"].forEach(k=>{const ey=document.querySelector("#view-"+k+" .page-head .eyebrow");if(ey)ey.textContent=ey.textContent.replace(/^Page \d+/,"Page "+pageNum(k));});
+  ["yearly","dashboard","production","brands","trips"].forEach(k=>{const ey=document.querySelector("#view-"+k+" .page-head .eyebrow");if(ey)ey.textContent=ey.textContent.replace(/^Page \d+/,"Page "+pageNum(k));});
 }
 function applyNavOrder(o){if(!Array.isArray(o))return;const clean=o.filter((k,i)=>VIEWS.some(v=>v.key===k)&&o.indexOf(k)===i);if(!clean.length)return;navOrder=clean;renderNav();}
 async function setNavOrder(o){
   applyNavOrder(o);render();
-  if(mode!=="live"){try{localStorage.setItem(NKEY,JSON.stringify({order:navOrder,v:2}));}catch(e){}return;}
+  if(mode!=="live"){try{localStorage.setItem(NKEY,JSON.stringify({order:navOrder,v:3}));}catch(e){}return;}
   if(readOnly)return;
-  try{await db.doc("settings/nav").set({order:navOrder,v:2});}catch(e){notice(`<span class="grow">The new tab order didn't save. Check your connection and try again.</span>`);}
+  try{await db.doc("settings/nav").set({order:navOrder,v:3});}catch(e){notice(`<span class="grow">The new tab order didn't save. Check your connection and try again.</span>`);}
 }
 renderNav();
 function setUpg(open){const p=$("upgPop"),b=$("upgBtn");if(!p||!b)return;p.hidden=!open;b.setAttribute("aria-expanded",String(open));}
@@ -2358,7 +2410,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-jumpidea]"
 function show(view){
   let sub=null;if(view&&view.indexOf("/")>0){const p=view.split("/");view=p[0];sub=p[1]||null;}
   if(!VIEWS.some(v=>v.key===view)){view="production";sub=null;if(!location.hash)try{history.replaceState(null,"","#production");}catch(e){}}
-  igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&sub==="feed"?"feed":null;if(!prodSub)feedArrange=false;
+  igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&sub==="feed"?"feed":null;tripSub=view==="trips"?sub:null;if(!prodSub)feedArrange=false;
   current=view;
   document.querySelectorAll(".view").forEach(s=>{s.hidden=s.id!=="view-"+view;});
   document.querySelectorAll("[data-calsub]").forEach(a=>{if(a.dataset.calsub===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
@@ -2372,6 +2424,7 @@ function render(){requestAnimationFrame(applyFolds);drills={};
   else if(current==="production"){const f=prodSub==="feed";$("prodFeed").hidden=!f;$("prodMain").hidden=f;document.querySelectorAll("[data-psub]").forEach(a=>{if((a.dataset.psub||null)===(prodSub||null)||(a.dataset.psub===""&&!prodSub))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});if(f)renderFeed();else renderProduction();}
   else if(current==="yearly")renderYearly();
   else if(current==="brands")renderBrands();
+  else if(current==="trips")renderTrips();
   else renderGroup(current);
 }
 window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
@@ -2781,7 +2834,7 @@ function renderYearAnalytics(){
       <div class="block"><h3>By content group <span>${c.total} post${c.total===1?"":"s"}</span></h3><div class="bars">${grp}</div></div>
     </div>`;
   applyYTab();
-  $("yaBody").innerHTML=yTab==="content"?leaderboardHTML(c)+`<div class="ya-grid ya-grid2">${bestDayHTML(c.list)}${speedHTML(R.cur[0],R.cur[1])}</div>`+bars4
+  $("yaBody").innerHTML=yTab==="content"?leaderboardHTML(c)+hashtagHTML(c)+`<div class="ya-grid ya-grid2">${bestDayHTML(c.list)}${speedHTML(R.cur[0],R.cur[1])}</div>`+bars4
     :yTab==="audience"?folChartHTML(R)+goalsTrendHTML(R)
     :yTab==="instagram"?svfHTML(R)+storiesYearHTML(R)
     :tiles+chart;
@@ -2798,6 +2851,9 @@ $("yaBody").addEventListener("click",e=>{
   const lb=e.target.closest("[data-lbby]");if(lb){lbBy=lb.dataset.lbby;renderYearAnalytics();return;}
   const ls=e.target.closest("[data-lbsort]");if(ls){const k=ls.dataset.lbsort;lbSort=lbSort.k===k?{k,dir:-lbSort.dir}:{k,dir:-1};renderYearAnalytics();const f=$("yaBody").querySelector(`[data-lbsort="${k}"]`);if(f)f.focus({preventScroll:true});return;}
   if(e.target.closest("[data-lball]")){lbAll=!lbAll;renderYearAnalytics();return;}
+  const hs=e.target.closest("[data-htsort]");if(hs){htSort=hs.dataset.htsort;renderYearAnalytics();return;}
+  if(e.target.closest("[data-htall]")){htAll=!htAll;renderYearAnalytics();return;}
+  const hv=e.target.closest("[data-htsave]");if(hv&&!readOnly){const txt=hv.dataset.htsave;if(!library.some(x=>x.type==="hashtags"&&x.text===txt)){library=library.concat([{id:"lb"+Date.now().toString(36),type:"hashtags",text:txt,plats:["IG"],groups:[],fav:true,uses:0,created:Date.now(),src:"",task:""}]);saveLib(0);}tvToast("Hashtag set saved to your 📚 Library (starred)");return;}
   const gp=e.target.closest("[data-gtplat]");if(gp){gtPlat=gp.dataset.gtplat;renderYearAnalytics();return;}
   const b=e.target.closest("[data-bestby]");if(!b)return;bestBy=b.dataset.bestby;renderYearAnalytics();const f=$("yaBody").querySelector(`[data-bestby="${bestBy}"]`);if(f)f.focus({preventScroll:true});});
 document.addEventListener("click",e=>{if(drawer.contains(e.target))return;const b=e.target.closest("[data-day]");if(b){openDayPanel(b.dataset.day);return;}
@@ -3724,6 +3780,10 @@ destRoot.addEventListener("keydown",e=>{
 /* library actions (task panel picker + manage view) */
 $("drawer").addEventListener("click",e=>{
   const t=e.target;
+  if(t.closest("[data-capdraft]")){capDraftOpen=!capDraftOpen;renderDrawer();if(capDraftOpen){const pk=$("capDrafts");if(pk)pk.scrollIntoView({block:"nearest"});}return;}
+  if(t.closest("[data-capshuffle]")){capSeed++;renderDrawer();return;}
+  const cu=t.closest("[data-capuse]");if(cu){const r=rows.find(x=>x.id===openId);if(!r||readOnly)return;const d=capDrafts(r)[+cu.dataset.capuse];if(!d)return;const cur=String(r.desc||"").trim();update(r.id,{desc:cur?cur+"\n\n"+d:d},0);capDraftOpen=false;renderDrawer();const ta=$("dDesc");if(ta)ta.scrollIntoView({block:"nearest"});return;}
+  const bt=t.closest("[data-besttime]");if(bt){const r=rows.find(x=>x.id===openId);if(!r||readOnly)return;const patch={};if(bt.dataset.besttime)patch.time=bt.dataset.besttime;if(bt.dataset.bestdate)patch.date=bt.dataset.bestdate;update(r.id,patch,0);render();renderDrawer();return;}
   if(t.closest("[data-libtoggle]")){libOpen=!libOpen;const sc=($("dScroll")||{}).scrollTop;renderDrawer();if(libOpen){const pk=$("libPick");if(pk)pk.scrollIntoView({block:"nearest"});}return;}
   const ty=t.closest("[data-libtype]");if(ty){libType=ty.dataset.libtype;renderDrawer();const b=drawer.querySelector(`[data-libtype="${libType}"]`);if(b)b.focus({preventScroll:true});return;}
   const mt=t.closest("[data-libmtype]");if(mt){libMType=mt.dataset.libmtype;renderSide();return;}
@@ -4270,6 +4330,177 @@ document.addEventListener("pointerup",tvDragEnd);document.addEventListener("poin
     if(dx>=90&&nextStatus(r))tvSetStatus(id,nextStatus(r),true);else if(dx<=-90)openTask(id);});
 })();
 
+/* ---------- best time to post (from your own published posts) ---------- */
+const DOW_FULL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const dowIdx=d=>{const q=parts(d);return (new Date(q.y,q.m,q.d).getDay()+6)%7;};
+function bestSlot(platform,dow){
+  let pub=rows.filter(r=>r.status==="Published"&&hasResults(r)&&r.date&&(!platform||r.platform===platform));
+  if(pub.length<3)pub=rows.filter(r=>r.status==="Published"&&hasResults(r)&&r.date);
+  if(pub.length<3)return null;
+  const score=l=>l.length?erOfList(l):null;
+  const days=DOW_M.map((l,i)=>({i,l:pub.filter(r=>dowIdx(r.date)===i)})).filter(x=>x.l.length).map(x=>Object.assign(x,{er:score(x.l)})).sort((a,b)=>(b.l.length>=2)-(a.l.length>=2)||b.er-a.er);
+  const timed=pub.filter(r=>r.time&&(dow==null||dowIdx(r.date)===dow));const timedAll=pub.filter(r=>r.time);
+  const pickHour=list=>HOURB.map(h=>({h,l:list.filter(r=>{const x=+r.time.slice(0,2);return x>=h.a&&x<h.b;})})).filter(x=>x.l.length).map(x=>Object.assign(x,{er:score(x.l)})).sort((a,b)=>(b.l.length>=2)-(a.l.length>=2)||b.er-a.er)[0]||null;
+  const hb=pickHour(timed.length>=2?timed:timedAll);
+  const mid=hb?pad(Math.min(23,hb.h.a+(hb.h.b-hb.h.a>3?2:1)))+":30":"";
+  return{day:days[0]?days[0].i:null,dayEr:days[0]?days[0].er:null,hour:hb?hb.h.l:"",time:mid,er:hb?hb.er:null,n:pub.length,plat:pub===null?"":platform};
+}
+function nextDow(i,from){let d=addDays(from||TODAY,1);for(let k=0;k<7;k++){if(dowIdx(d)===i)return d;d=addDays(d,1);}return d;}
+function bestTimeHintHTML(r){
+  if(readOnly||r.status==="Published")return "";
+  const b=bestSlot(r.platform,r.date?dowIdx(r.date):null);if(!b)return "";
+  const pl=platOf(r.platform);const who=pl?pl.short:"your posts";
+  if(r.date){if(!b.time||r.time===b.time)return "";
+    return `<div class="bt-hint">💡 Best time for ${esc(who)} on ${DOW_FULL[dowIdx(r.date)]}s: <b>${esc(b.hour)}</b>${b.er!=null?` · ${pctTxt(b.er)}`:""} <button type="button" class="inline-link" data-besttime="${b.time}">Use ${fmt12(b.time)}</button></div>`;}
+  if(b.day==null)return "";const d=nextDow(b.day);
+  return `<div class="bt-hint">💡 ${esc(who)} does best on <b>${DOW_FULL[b.day]}s</b>${b.hour?` around <b>${esc(b.hour)}</b>`:""}${b.dayEr!=null?` · ${pctTxt(b.dayEr)}`:""} <button type="button" class="inline-link" data-besttime="${b.time||""}" data-bestdate="${d}">Set ${fmtDow(d)} ${fmtDate(d)}${b.time?" "+fmt12(b.time):""}</button></div>`;
+}
+
+/* ---------- hashtag performance ---------- */
+const tagsOf=r=>Array.from(new Set((String(r.igCaption||r.desc||"").match(/#[\p{L}\p{N}_]+/gu)||[]).map(t=>t.toLowerCase())));
+function hashStats(list){const m={};list.filter(r=>r.status==="Published"&&hasResults(r)).forEach(r=>{tagsOf(r).forEach(t=>{const x=(m[t]=m[t]||{t,l:[]});x.l.push(r);});});
+  return Object.values(m).map(x=>Object.assign(x,{n:x.l.length,reach:x.l.reduce((s,r)=>s+num(r.metrics.reach),0)/x.l.length,er:erOfList(x.l)||0}));}
+let htSort="er",htAll=false;
+function hashtagHTML(c){
+  const st=hashStats(c.list);
+  if(!st.length)return `<div class="block ht-block"><h3>Hashtag performance <span>from posted captions</span></h3><p class="empty">Once published posts have captions with hashtags (Instagram sync adds them) and results, you'll see which tags go with your best reach and engagement.</p></div>`;
+  st.sort((a,b)=>((b.n>=2)-(a.n>=2))||(htSort==="n"?b.n-a.n:htSort==="reach"?b.reach-a.reach:b.er-a.er));
+  const shown=htAll?st:st.slice(0,15);const mx=Math.max(1e-9,...st.map(x=>x.er));
+  const th=(k,l)=>`<th class="r${htSort===k?" on":""}"><button type="button" class="lb-sort" data-htsort="${k}">${l}${htSort===k?" ▾":""}</button></th>`;
+  const top=st.filter(x=>x.n>=2).slice(0,10).map(x=>x.t);
+  return `<div class="block ht-block"><h3>Hashtag performance <span>${st.length} tags · ${c.wr.length} posts with results</span></h3>
+    <div class="tbl-wrap"><table class="lb"><thead><tr><th>Hashtag</th>${th("n","Posts")}${th("reach","Avg. reach")}${th("er","Engagement")}</tr></thead><tbody>
+    ${shown.map(x=>`<tr class="${x.n<2?"lb-thin":""}"${drill(x.t,x.l.map(r=>r.id))}><td><span class="cap-tag">${esc(x.t)}</span></td><td class="r">${x.n}</td><td class="r">${fmtCompact(Math.round(x.reach))}</td><td class="r"><span class="lb-er"><i style="width:${Math.round(x.er/mx*56)}px"></i>${pctTxt(x.er)}</span></td></tr>`).join("")}</tbody></table></div>
+    <p class="hint">Tap a hashtag to see its posts. Tags used once are faded and listed last.${st.length>15?` <button type="button" class="inline-link" data-htall>${htAll?"Show top 15":`Show all ${st.length}`}</button>`:""}${top.length>=3&&!readOnly?` <button type="button" class="inline-link" data-htsave="${esc(top.join(" "))}">📚 Save top ${top.length} as a hashtag set</button>`:""}</p></div>`;
+}
+
+/* ---------- caption assistant (drafts from your Library + your stats) ---------- */
+let capDraftOpen=false,capSeed=0;
+const BODY_T={"Travel Tips":["Save this for your {dest} trip 📌 {task}: here's what to know before you go.","{task}: the tip I wish I'd known before landing in {dest}.","Planning {dest}? {task} is the one thing I'd do first."],
+  "Editorial":["{task}. Some places stay with you, and {dest} is one of them.","Golden hour, slow mornings and {task}. This is {dest}.","{dest}, through my lens: {task}."],
+  "Trendy":["POV: {task} in {dest} ✨","Tell me you're in {dest} without telling me 👀 {task}","Not me finding {task} in {dest} 🙈"],
+  "Production Piece":["{task}: a little film from {dest} 🎬","Every frame from {dest}: {task}."],
+  "Lifestyle":["Days like this in {dest} 🤍 {task}","A little slice of my {dest} life: {task}."],
+  "_":["{task} in {dest} ✨","{dest} moments: {task}.","Here's {task}, straight from {dest}."]};
+const CTA_D=["Save this for later 📌","Send this to your travel buddy ✈️","Follow @blyssfultravels for more {dest} guides","Which one would you try first? Tell me below 👇"];
+function srcEr(x){const t=x.task&&rows.find(r=>r.id===x.task);return t&&hasResults(t)?erOf(t.metrics):0;}
+function capDrafts(r){
+  const dest=r.dest||groupOf(r.group).def||groupOf(r.group).name;const task=(r.task||"this").replace(/\s+$/,"");
+  const fill=t=>t.replace(/\{dest\}/g,dest).replace(/\{task\}/g,task);
+  const rank=type=>libSorted(type,r).map(x=>({x,s:(x.fav?1:0)+srcEr(x)*10+(x.plats.includes(r.platform)?.5:0)+(x.groups.includes(r.group)?.5:0)})).sort((a,b)=>b.s-a.s).map(z=>z.x.text);
+  const hooks=rank("hook"),caps=rank("caption").filter(t=>t.length<600),ctas=rank("cta").concat(CTA_D.map(fill));
+  const bodies=(BODY_T[r.pillar]||BODY_T._).map(fill).concat(caps);
+  const groupPosts=rows.filter(x=>x.group===r.group);
+  let tags=hashStats(groupPosts).filter(x=>x.n>=1).sort((a,b)=>b.er-a.er).slice(0,8).map(x=>x.t);
+  if(tags.length<4){const set=rank("hashtags")[0];if(set)tags=tags.concat(set.split(/\s+/).filter(t=>t.startsWith("#")));}
+  const dtag="#"+dest.toLowerCase().replace(/[^a-z0-9]/g,"");if(dtag.length>2&&!tags.includes(dtag))tags.unshift(dtag);
+  tags=Array.from(new Set(tags)).slice(0,12);
+  const pick=(arr,i)=>arr.length?arr[(i+capSeed)%arr.length]:"";
+  return [0,1,2].map(i=>{const hook=pick(hooks,i);let body=pick(bodies,i);if(hook&&body.startsWith(hook))body="";
+    return [hook,body,pick(ctas,i),tags.join(" ")].filter(Boolean).join("\n\n");}).filter((d,i,a)=>a.indexOf(d)===i);
+}
+function capDraftHTML(r){if(!capDraftOpen)return "";const ds=capDrafts(r);
+  const hooksN=library.filter(x=>x.type==="hook").length;
+  return `<div class="cd-pick" id="capDrafts"><div class="cd-head"><b>✨ Caption drafts</b><span class="muted">${hooksN?"Built from your Library's best hooks, CTAs and top hashtags":"Add hooks and CTAs to your 📚 Library to make these more you"}</span><button type="button" class="btn sm" data-capshuffle>↻ More ideas</button></div>
+    ${ds.map((d,i)=>`<div class="cd-item"><p>${esc(d)}</p><div class="cd-acts"><button type="button" class="btn sm primary" data-capuse="${i}"${readOnly?" disabled":""}>${String(r.desc||"").trim()?"Add below description":"Use this draft"}</button></div></div>`).join("")}
+  </div>`;}
+
+/* ---------- Trips ---------- */
+const TRIPKEY="blyssful-trips-local-v1";
+let trips=[],tripDirty=false,tripTimer=null,tripSub=null,tripPPW=3;
+function normTrips(a){if(!Array.isArray(a))return [];const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||"")?v:"";const ck=l=>Array.isArray(l)?l.filter(x=>x&&typeof x==="object").map(x=>({t:String(x.t||"").slice(0,160),done:!!x.done})).slice(0,80):[];
+  return a.filter(x=>x&&typeof x.id==="string").map(x=>{const days={};if(x.days&&typeof x.days==="object")Object.keys(x.days).forEach(k=>{if(dt(k)){const d=x.days[k]||{};days[k]={plan:String(d.plan||"").slice(0,2000),shots:ck(d.shots)};}});
+    return{id:x.id.slice(0,40),name:String(x.name||"").slice(0,120),dest:String(x.dest||"").slice(0,120),group:GROUPS.some(g=>g.key===x.group)?x.group:"",start:dt(x.start),end:dt(x.end),notes:String(x.notes||"").slice(0,4000),gear:ck(x.gear),days,ppw:Math.min(14,Math.max(1,Number(x.ppw)||3)),created:Number(x.created)||0};});}
+function saveTrips(delay){if(readOnly)return;tripDirty=true;clearTimeout(tripTimer);tripTimer=setTimeout(async()=>{
+  if(mode!=="live"){try{localStorage.setItem(TRIPKEY,JSON.stringify(trips));}catch(e){}tripDirty=false;return;}
+  try{await db.doc("settings/trips").set({items:JSON.parse(JSON.stringify(trips))});}catch(e){notice(`<span class="grow">A trip change didn't save. Check your connection and try again.</span>`);}
+  tripDirty=false;},delay==null?600:delay);}
+function tripEdit(id,fn,delay){trips=trips.map(x=>x.id===id?(()=>{const c=JSON.parse(JSON.stringify(x));fn(c);return c;})():x);saveTrips(delay);}
+function tripDays(t){const out=[];if(!t.start||!t.end||t.end<t.start)return out;for(let d=t.start;d<=t.end&&out.length<60;d=addDays(d,1))out.push(d);return out;}
+function tripState(t){if(!t.start)return{l:"No dates yet",c:"tr-none"};if(TODAY<t.start){const n=Math.round((new Date(t.start)-new Date(TODAY))/864e5);return{l:n===1?"Tomorrow":`In ${n} days`,c:"tr-soon"};}
+  if(t.end&&TODAY>t.end)return{l:"Trip ended",c:"tr-done"};const n=Math.round((new Date(TODAY)-new Date(t.start))/864e5)+1;return{l:`Day ${n}${t.end?" of "+tripDays(t).length:""}`,c:"tr-now"};}
+function tripShots(t){let d=0,n=0;Object.values(t.days).forEach(x=>x.shots.forEach(s=>{n++;if(s.done)d++;}));return{d,n};}
+function tripPosts(t){if(!t.group)return [];const end=t.end?addDays(t.end,45):"9999";return rows.filter(r=>r.group===t.group&&r.status&&((r.date&&r.date>=(t.start||"0000")&&r.date<=end)||(!r.date&&r.status!=="Published")));}
+function tripCardHTML(t){const st=tripState(t),sh=tripShots(t),ps=tripPosts(t);
+  return `<li class="tr-card"><a href="#trips/${t.id}" class="tr-open"><span class="tr-state ${st.c}">${st.l}</span><b>${esc(t.name||"Untitled trip")}</b>
+    <span class="tr-meta">${t.dest?"📍 "+esc(t.dest)+" · ":""}${t.start?fmtDate(t.start)+(t.end?" – "+fmtDate(t.end)+", "+parts(t.end).y:""):"Add dates"}</span>
+    <span class="tr-stats"><span>🎬 ${allShoots().filter(x=>t.start&&x.s.date>=t.start&&x.s.date<=(t.end||t.start)).length} shoot days</span><span>✓ ${sh.d}/${sh.n} shots</span><span>📅 ${ps.length} posts</span>${t.group?`<span class="tag">${esc(groupOf(t.group).name)}</span>`:""}</span></a></li>`;}
+function postPlan(t){
+  const cand=tripPosts(t).filter(r=>r.status!=="Published").sort((a,b)=>(a.date||"9")<(b.date||"9")?-1:(a.created||0)-(b.created||0));
+  const startD=t.end&&t.end>=TODAY?addDays(t.end,1):addDays(TODAY,1);const gap=7/(t.ppw||3);
+  return cand.map((r,i)=>{const d=addDays(startD,Math.round(i*gap));const b=bestSlot(r.platform,dowIdx(d));return{r,d,time:b&&b.time?b.time:r.time||""};});
+}
+function renderTrips(){
+  const box=$("tripsBody");if(!box)return;
+  const t=tripSub&&trips.find(x=>x.id===tripSub);
+  if(!t){const up=trips.slice().sort((a,b)=>(a.start||"9")<(b.start||"9")?-1:1);const cur=up.filter(x=>!x.end||x.end>=TODAY),past=up.filter(x=>x.end&&x.end<TODAY).reverse();
+    box.innerHTML=`<div class="tr-bar">${readOnly?"":`<button type="button" class="btn primary" id="tripNew">+ New trip</button>`}</div>
+      ${trips.length?`${cur.length?`<p class="eyebrow by-status">Upcoming &amp; current</p><ul class="tr-grid">${cur.map(tripCardHTML).join("")}</ul>`:""}${past.length?`<p class="eyebrow by-status">Past trips</p><ul class="tr-grid">${past.map(tripCardHTML).join("")}</ul>`:""}`
+      :`<section class="card br-empty"><h2>Plan your next trip</h2><p>Add a trip with its dates and destination to get a day-by-day plan with shoot days, a shot list for each day, a gear list, and a posting plan for after you're home.</p>${readOnly?"":`<button type="button" class="btn primary" id="tripNew2">+ Add your first trip</button>`}</section>`}`;return;}
+  const dis=readOnly?" disabled":"";const days=tripDays(t);const st=tripState(t);const sh=tripShots(t);
+  const shootsBy={};allShoots().forEach(x=>{(shootsBy[x.s.date]=shootsBy[x.s.date]||[]).push(x);});
+  const postsBy={};rows.forEach(r=>{if(r.date&&r.status)(postsBy[r.date]=postsBy[r.date]||[]).push(r);});
+  const plan=postPlan(t);
+  box.innerHTML=`<a href="#trips" class="tr-back">‹ All trips</a>
+  <section class="card tr-detail">
+    <div class="tr-top"><span class="tr-state ${st.c}">${st.l}</span><input class="tr-name" data-trf="name" value="${esc(t.name)}" placeholder="Trip name (e.g. SXM Spring Break)" aria-label="Trip name"${dis}></div>
+    <div class="tr-fields">
+      <label>Destination<input class="cell-in" data-trf="dest" value="${esc(t.dest)}" placeholder="e.g. Sint Maarten"${dis}></label>
+      <label>Content group<select class="pick neutral" data-trf="group"${dis}><option value="">Pick group</option>${GROUPS.map(g=>`<option value="${g.key}"${t.group===g.key?" selected":""}>${esc(g.name)}</option>`).join("")}</select></label>
+      <label>Start<input class="cell-in" type="date" data-trf="start" value="${esc(t.start)}"${dis}></label>
+      <label>End<input class="cell-in" type="date" data-trf="end" value="${esc(t.end)}" min="${esc(t.start)}"${dis}></label>
+    </div>
+    <label class="tr-notes">Notes<textarea class="d-desc" data-trf="notes" placeholder="Flights, hotel, collab contacts, must-film spots…"${dis}>${esc(t.notes)}</textarea></label>
+  </section>
+  <div class="tr-cols">
+    <section class="card tr-days"><h2 class="tr-h">Day by day <span>${days.length} day${days.length===1?"":"s"} · ${sh.d}/${sh.n} shots done</span></h2>
+      ${days.length?days.map((d,i)=>{const x=t.days[d]||{plan:"",shots:[]};const sd=shootsBy[d]||[],pd=postsBy[d]||[];
+        return `<div class="tr-day${d===TODAY?" today":""}"><div class="tr-dh"><b>Day ${i+1}</b><span>${fmtDow(d)}, ${fmtDate(d)}</span>${d===TODAY?`<span class="pill t-pink">Today</span>`:""}</div>
+          ${sd.map(s=>`<a class="chip shoot-chip" href="#${s.key}/${s.gid}"><span class="code">🎬</span><span class="t">${s.s.time?fmt12(s.s.time)+" ":""}${esc(s.name)}${s.s.loc?" · "+esc(s.s.loc):""}</span></a>`).join("")}
+          ${pd.map(r=>`<button type="button" class="chip p-${r.platform||"none"}" data-open="${r.id}"><span class="code">${esc(r.platform||"—")}</span><span class="t">${esc(r.task||"Untitled")}</span></button>`).join("")}
+          <textarea class="tr-plan" data-trday="${d}" rows="2" placeholder="Plan for the day: spots, timing, outfits…"${dis}>${esc(x.plan)}</textarea>
+          <ul class="tr-ck">${x.shots.map((s,j)=>`<li class="${s.done?"done":""}"><input type="checkbox" data-trshotck="${d}|${j}"${s.done?" checked":""} aria-label="Done"${dis}><input class="cell-in" data-trshot="${d}|${j}" value="${esc(s.t)}"${dis}><button type="button" class="del" data-trshotdel="${d}|${j}" aria-label="Remove shot"${dis}>&times;</button></li>`).join("")}</ul>
+          ${readOnly?"":`<form class="tr-add" data-trshotadd="${d}"><input class="cell-in" placeholder="Add a shot, then press Enter" aria-label="Add a shot for ${fmtDate(d)}"><button class="btn sm">Add</button></form>`}</div>`;}).join(""):`<p class="empty">Add start and end dates to get a day-by-day plan.</p>`}
+    </section>
+    <div class="tr-side">
+      <section class="card"><h2 class="tr-h">🎒 Gear <span>${t.gear.filter(g=>g.done).length}/${t.gear.length} packed</span></h2>
+        <ul class="tr-ck">${t.gear.map((g,j)=>`<li class="${g.done?"done":""}"><input type="checkbox" data-trgearck="${j}"${g.done?" checked":""} aria-label="Packed"${dis}><input class="cell-in" data-trgear="${j}" value="${esc(g.t)}"${dis}><button type="button" class="del" data-trgeardel="${j}" aria-label="Remove"${dis}>&times;</button></li>`).join("")}</ul>
+        ${readOnly?"":`<form class="tr-add" data-trgearadd><input class="cell-in" placeholder="Add gear (drone, ND filters, gimbal…)" aria-label="Add gear"><button class="btn sm">Add</button></form>`}
+        ${!t.gear.length&&!readOnly?`<button type="button" class="inline-link" data-trgearstart>Start with a travel creator kit</button>`:""}</section>
+      <section class="card"><h2 class="tr-h">📅 Posting plan <span>after you're home</span></h2>
+        ${!t.group?`<p class="empty">Pick a content group above to plan its posts.</p>`:plan.length?`
+        <div class="tr-ppw">Post <select class="pick neutral" data-trf="ppw"${dis}>${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${t.ppw===n?" selected":""}>${n}×</option>`).join("")}</select> a week, starting ${fmtDate(plan[0].d)}</div>
+        <ul class="tr-plan-list">${plan.map((x,i)=>`<li><button type="button" class="tr-pt" data-open="${x.r.id}"><span class="code-chip p-${x.r.platform||"none"}">${esc(x.r.platform||"—")}</span><span>${esc(x.r.task||"Untitled")}</span></button><span class="tr-pd">${x.r.date&&x.r.date!==x.d?`<s>${fmtDate(x.r.date)}</s> → `:""}<b>${fmtDow(x.d)} ${fmtDate(x.d)}</b>${x.time?" "+fmt12(x.time):""}</span>${readOnly?"":`<button type="button" class="btn sm" data-trapply="${i}">Set</button>`}</li>`).join("")}</ul>
+        ${readOnly?"":`<button type="button" class="btn sm primary" data-trapplyall>Set all ${plan.length} dates</button>`}<p class="hint">Times use your best-performing time for each platform. Unscheduled ${esc(groupOf(t.group).name)} tasks are spread out evenly after the trip.</p>`
+        :`<p class="empty">No unpublished ${esc(groupOf(t.group).name)} tasks to schedule yet. Add tasks on the ${esc(groupOf(t.group).name)} page and they'll show here.</p>`}</section>
+      ${readOnly?"":`<section class="card"><button type="button" class="btn sm danger" id="tripDel">Delete trip</button></section>`}
+    </div>
+  </div>`;
+}
+const TRIP_KIT=["Camera + 2 batteries","Drone + spare batteries","ND filters","Gimbal","Phone tripod","SD cards (2)","Power bank","Lens wipes","Waterproof phone pouch","Mic"];
+document.addEventListener("click",e=>{const box=e.target.closest("#tripsBody");if(!box)return;
+  if(e.target.closest("#tripNew")||e.target.closest("#tripNew2")){if(readOnly)return;const t=normTrips([{id:"tr"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),created:Date.now()}])[0];trips=trips.concat([t]);saveTrips(0);location.hash="trips/"+t.id;setTimeout(()=>{const n=document.querySelector(".tr-name");if(n)n.focus();},80);return;}
+  const t=tripSub&&trips.find(x=>x.id===tripSub);if(!t||readOnly)return;
+  const sd=e.target.closest("[data-trshotdel]");if(sd){const [d,j]=sd.dataset.trshotdel.split("|");tripEdit(t.id,x=>{x.days[d].shots.splice(+j,1);},0);renderTrips();return;}
+  const gd=e.target.closest("[data-trgeardel]");if(gd){tripEdit(t.id,x=>{x.gear.splice(+gd.dataset.trgeardel,1);},0);renderTrips();return;}
+  if(e.target.closest("[data-trgearstart]")){tripEdit(t.id,x=>{x.gear=TRIP_KIT.map(g=>({t:g,done:false}));},0);renderTrips();return;}
+  const ap=e.target.closest("[data-trapply]");if(ap){const x=postPlan(t)[+ap.dataset.trapply];if(x){update(x.r.id,Object.assign({date:x.d},x.time?{time:x.time}:{}),0);tvToast(`“${(x.r.task||"Task").slice(0,30)}” set for ${fmtDate(x.d)}`);render();}return;}
+  if(e.target.closest("[data-trapplyall]")){const p=postPlan(t);p.forEach(x=>update(x.r.id,Object.assign({date:x.d},x.time?{time:x.time}:{}),0));tvToast(`Scheduled ${p.length} post${p.length===1?"":"s"} after the trip`);render();return;}
+  const del=e.target.closest("#tripDel");if(del){if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="Tap again to delete";setTimeout(()=>{if(del.isConnected){del.classList.remove("armed");del.textContent="Delete trip";}},3500);return;}trips=trips.filter(x=>x.id!==t.id);saveTrips(0);location.hash="trips";return;}
+});
+document.addEventListener("submit",e=>{const f=e.target.closest("#tripsBody form");if(!f)return;e.preventDefault();const t=tripSub&&trips.find(x=>x.id===tripSub);if(!t||readOnly)return;const inp=f.querySelector("input");const v=(inp.value||"").trim();if(!v)return;
+  if(f.dataset.trshotadd){const d=f.dataset.trshotadd;tripEdit(t.id,x=>{x.days[d]=x.days[d]||{plan:"",shots:[]};x.days[d].shots.push({t:v,done:false});},0);renderTrips();const n=document.querySelector(`[data-trshotadd="${d}"] input`);if(n)n.focus();return;}
+  if(f.dataset.trgearadd!=null){tripEdit(t.id,x=>{x.gear.push({t:v,done:false});},0);renderTrips();const n=document.querySelector("[data-trgearadd] input");if(n)n.focus();}});
+document.addEventListener("input",e=>{if(!e.target.closest("#tripsBody"))return;const t=tripSub&&trips.find(x=>x.id===tripSub);if(!t||readOnly)return;const el=e.target;
+  const f=el.dataset.trf;if(f&&(el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&el.type!=="date"))){tripEdit(t.id,x=>{x[f]=el.value;},700);return;}
+  if(el.dataset.trday){const d=el.dataset.trday;tripEdit(t.id,x=>{x.days[d]=x.days[d]||{plan:"",shots:[]};x.days[d].plan=el.value;},700);return;}
+  if(el.dataset.trshot){const [d,j]=el.dataset.trshot.split("|");tripEdit(t.id,x=>{if(x.days[d]&&x.days[d].shots[+j])x.days[d].shots[+j].t=el.value;},700);return;}
+  if(el.dataset.trgear!=null){tripEdit(t.id,x=>{if(x.gear[+el.dataset.trgear])x.gear[+el.dataset.trgear].t=el.value;},700);}});
+document.addEventListener("change",e=>{if(!e.target.closest("#tripsBody"))return;const t=tripSub&&trips.find(x=>x.id===tripSub);if(!t||readOnly)return;const el=e.target;
+  const f=el.dataset.trf;if(f&&(el.tagName==="SELECT"||el.type==="date")){tripEdit(t.id,x=>{x[f]=f==="ppw"?+el.value:el.value;if(f==="group"&&!x.dest&&el.value)x.dest=groupOf(el.value).def||"";},0);renderTrips();return;}
+  if(el.dataset.trshotck){const [d,j]=el.dataset.trshotck.split("|");tripEdit(t.id,x=>{x.days[d].shots[+j].done=el.checked;},0);el.closest("li").classList.toggle("done",el.checked);return;}
+  if(el.dataset.trgearck!=null){tripEdit(t.id,x=>{x.gear[+el.dataset.trgearck].done=el.checked;},0);el.closest("li").classList.toggle("done",el.checked);}});
+
 let linkReturn=[];
 function renderDrawer(){
   const r=rows.find(x=>x.id===openId);
@@ -4296,7 +4527,7 @@ function renderDrawer(){
         </div>
         <dl class="d-fields">
           <div><dt><label for="dDate">Post date</label></dt><dd><input class="cell-in" type="date" id="dDate" data-f="date" value="${esc(r.date)}" min="2025-01-01" max="2028-12-31"${dis}></dd></div>
-          <div><dt><label for="dTime">Post time</label></dt><dd><input class="cell-in" type="time" id="dTime" data-f="time" value="${esc(r.time)}" style="width:146px"${dis}></dd></div>
+          <div><dt><label for="dTime">Post time</label></dt><dd><input class="cell-in" type="time" id="dTime" data-f="time" value="${esc(r.time)}" style="width:146px"${dis}>${bestTimeHintHTML(r)}</dd></div>
           <div><dt><label for="dStatus">Status</label></dt><dd><select class="pick ${statClass(r.status)}" id="dStatus" data-f="status"${dis}>${opts(STATUSES.map(x=>x.key),r.status,idea?"Ideation · pick to make it a task":"")}</select></dd></div>
           <div><dt><label for="dPlatform">Platform</label></dt><dd><select class="pick ${platClass(r.platform)}" id="dPlatform" data-f="platform"${dis}>${opts(platOpts,r.platform,"Pick platform")}</select></dd></div>
           <div><dt><label for="dPillar">Pillar</label></dt><dd><select class="pick ${neutral(r.pillar)}" id="dPillar" data-f="pillar"${dis}>${opts(PILLARS,r.pillar,"Pick pillar")}</select></dd></div>
@@ -4321,8 +4552,9 @@ function renderDrawer(){
       </section>`}
 
       <section class="d-sec">
-        <h3><label for="dDesc">Description</label><button type="button" class="btn sm lib-btn" data-libtoggle aria-expanded="${libOpen}">📚 Library</button></h3>
+        <h3><label for="dDesc">Description</label><span class="d-desc-btns"><button type="button" class="btn sm lib-btn" data-capdraft aria-expanded="${capDraftOpen}">✨ Draft caption</button><button type="button" class="btn sm lib-btn" data-libtoggle aria-expanded="${libOpen}">📚 Library</button></span></h3>
         <textarea class="d-desc" id="dDesc" data-f="desc" placeholder="Caption ideas, hook, shot list, hashtags, music, links…"${dis}>${esc(r.desc)}</textarea>
+        ${capDraftHTML(r)}
         ${libOpen?libPickerHTML(r):""}
         ${r.platform==="BL"?blogLinksHTML(r,dis):linkedFromHTML(r)}
       </section>
