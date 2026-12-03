@@ -1056,6 +1056,16 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .st-thumb{display:block;width:44px;height:44px;object-fit:cover;border-radius:8px;margin-bottom:4px}
 .st-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .st-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.st-row.st-selmode{grid-template-columns:24px 62px minmax(0,1fr) auto}
+.st-row.sel{background:#F7E8EF;border-color:#E7A9C4}
+.st-cb{display:grid;place-items:center}.st-cb input{width:18px;height:18px;accent-color:#8E2C5D}
+.st-bulk{position:sticky;bottom:0;z-index:5;margin-top:10px;background:var(--card);border:2px solid #8E2C5D;border-radius:14px;padding:12px;box-shadow:0 -8px 20px rgba(0,0,0,.08)}
+.st-bulk-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.st-bulk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st-bulk-grid label{display:grid;gap:3px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em;min-width:0}
+.st-bulk-grid .pick,.st-bulk-grid .cell-in{width:100%;max-width:none}
+.st-bulk-grid .st-aer{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);align-self:end;padding-bottom:6px}
+@media (max-width:640px){.st-bulk-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st-row.st-selmode{grid-template-columns:24px 52px minmax(0,1fr)}}
 .st-when{display:grid;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .st-when b{color:var(--ink);font-size:13px}
 .st-nums{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;min-width:0}
@@ -1610,7 +1620,7 @@ const EFFORTS=["Low","Medium","High"];
 const FORMATS=["Reel","Short video","Long-form video","Carousel","Photo","Collage","Story","Repost","Blog post","Multimedia","Live"];
 const PLAT_FORMATS={IG:["Reel","Photo","Carousel"],IGS:["Short video","Photo","Collage","Repost"],TT:["Short video","Long-form video","Photo","Carousel","Story","Live"],YTS:["Short video"],YT:["Short video","Long-form video"],BL:["Blog post","Multimedia"]};
 const fmtsFor=(pl,cur)=>{const l=PLAT_FORMATS[pl]||FORMATS;return cur&&!l.includes(cur)?l.concat([cur]):l;};
-const ASPECTS=[{v:"9:16",l:"9:16 (Portrait)"},{v:"4:5",l:"4:5 (Portrait)"},{v:"16:9",l:"16:9 (Landscape)"}];
+const ASPECTS=[{v:"4:5",l:"4:5 (Portrait)"},{v:"9:16",l:"9:16 (Portrait)"},{v:"1:1",l:"1:1 (Square)"},{v:"16:9",l:"16:9 (Landscape)"}];
 const GROUPS=[
   {key:"lifestyle",page:"04",name:"Lifestyle",def:""},
   {key:"sxm",page:"05",name:"SXM",def:"SXM"},
@@ -1874,9 +1884,13 @@ async function connect(){
 
 /* render only when nobody is typing, so focus never jumps */
 let needRender=false;
-function isEditing(){const a=document.activeElement;if(!a)return false;if(a.id==="monthSelect"||a.id==="yaQ"||a.id==="ytQ"||a.closest(".filters"))return false;return a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT";}
+const FINE_PTR=window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+const refocusOk=el=>!!el&&(FINE_PTR||!(el.tagName==="SELECT"||el.type==="date"||el.type==="time"));
+let lastTouchEdit=0;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea,label"))lastTouchEdit=Date.now();},true);
+function isEditing(){if(Date.now()-lastTouchEdit<900)return true;const a=document.activeElement;if(!a)return false;if(a.id==="monthSelect"||a.id==="yaQ"||a.id==="ytQ"||a.closest(".filters"))return false;return a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT";}
 function scheduleRender(){if(isEditing()){needRender=true;return;}needRender=false;renderAll();}
-document.addEventListener("focusout",()=>{setTimeout(()=>{if(needRender&&!isEditing()){needRender=false;renderAll();}},0);});
+let rrTimer=null;function retryRender(){clearTimeout(rrTimer);rrTimer=setTimeout(()=>{if(!needRender)return;if(isEditing()){retryRender();return;}needRender=false;renderAll();},350);}
+document.addEventListener("focusout",()=>{if(needRender)retryRender();});
 function renderAll(){render();if(openId)renderDrawer();else if(openDay)renderDayDrawer();else if(sideMode)renderSide();}
 
 function update(id,patch,delay){
@@ -2064,7 +2078,7 @@ function postsSideHTML(){
   <div class="d-scroll" id="dScroll">
     ${wr.length?`<p class="hint" style="margin:0 0 12px">${wr.length} with results · ${pctTxt(er)} engagement · ${fmtCompact(wr.reduce((s,r)=>s+(num(r.metrics.views)||num(r.metrics.reach)),0))} views</p>`:""}
     ${ts.length?`<section class="d-sec"><h3>Posts <span>${ts.length}</span></h3><ul class="dd-list">${ts.map(r=>taskRowHTML(r,"data-pickopen")).join("")}</ul><p class="hint">Tap a post to open and edit it. The back button returns you to this list.</p></section>`:""}
-    ${ss.length?`<section class="d-sec"><h3>Instagram Stories <span>${ss.length}</span></h3><ul class="st-list">${ss.slice(0,200).map(storyRowHTML).join("")}</ul></section>`:""}
+    ${ss.length?`<section class="d-sec"><h3>Instagram Stories <span>${ss.length}</span></h3><div class="st-acts" style="margin:0 0 8px">${stSelBtn()}</div><ul class="st-list">${ss.slice(0,200).map(storyRowHTML).join("")}</ul>${stBulkHTML(ss.slice(0,200))}</section>`:""}
     ${!ts.length&&!ss.length?`<p class="empty">Nothing here.</p>`:""}
   </div>`;
 }
@@ -3182,12 +3196,56 @@ function storiesRailHTML(y,m){
 }
 function storyRowHTML(s){
   const linked=s.taskId&&rows.some(r=>r.id===s.taskId);const u=safeUrl(s.link);
-  return `<li class="st-row"><div class="st-when">${s.image||s.thumbUrl?`<img class="st-thumb" src="${esc(s.image?imgSrc(s.image):s.thumbUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<b>${fmtDate(s.date)}</b><span>${esc(s.time||"")}</span></div>
+  return `<li class="st-row${stSelMode?" st-selmode":""}${stSel.has(s.id)?" sel":""}">${stSelMode?`<label class="st-cb"><input type="checkbox" data-stpick="${s.id}"${stSel.has(s.id)?" checked":""} aria-label="Select story from ${fmtDate(s.date)}"></label>`:""}<div class="st-when">${s.image||s.thumbUrl?`<img class="st-thumb" src="${esc(s.image?imgSrc(s.image):s.thumbUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<b>${fmtDate(s.date)}</b><span>${esc(s.time||"")}</span></div>
     <div class="st-nums"><span><b>${fmtNum(s.views)||0}</b> views</span><span><b>${fmtNum(s.inter)||0}</b> interactions</span><span class="muted">${num(s.likes)} likes · ${num(s.replies)} replies · ${num(s.shares)} shares${num(s.profile)?" · "+num(s.profile)+" profile":""}</span>${s.desc?`<span class="st-desc">${esc(s.desc)}</span>`:""}</div>
     <div class="st-act">${u?`<a class="post-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Open story">&#8599;</a>`:""}${linked?`<button class="btn sm" data-opentask="${s.taskId}">Open task</button>`:readOnly?"":`<button class="btn sm" data-mktask="${s.id}">Make task</button>`}</div></li>`;
 }
+let stSelMode=false,stSel=new Set(),stBulk={group:"",pillar:"",dest:"",format:"",aerial:false,status:"Published"},stMsg="";
+function storyTaskFields(s){return{task:s.desc?s.desc.slice(0,80):"IG Story · "+fmtDate(s.date),date:s.date,time:s.time||"",platform:"IGS",format:s.type==="Video"?"Short video":s.type==="Photo"?"Photo":"Short video",status:"Published",link:s.link||"",image:s.image||"",pipe:Object.assign({},PIPE_DONE),
+  metrics:{views:s.views||null,reach:s.reach||s.views||null,totalInter:s.inter||null,likes:s.likes||null,comments:s.replies||null,shares:s.shares||null,profile:s.profile||null,follows:s.follows||null}};}
+const stLinked=s=>!!(s.taskId&&rows.some(r=>r.id===s.taskId));
+function stSelBtn(){return readOnly?"":`<button type="button" class="btn sm${stSelMode?" primary":""}" data-stselmode>${stSelMode?"✓ Done selecting":"☐ Select stories"}</button>`;}
+function stBulkHTML(list){if(!stSelMode)return "";
+  const sel=list.filter(s=>stSel.has(s.id));const un=sel.filter(s=>!stLinked(s)).length,ln=sel.length-un;const B=stBulk;
+  return `<div class="st-bulk" role="region" aria-label="Edit selected stories">
+    <div class="st-bulk-top"><b>${sel.length} selected</b><span class="muted">${un} new · ${ln} already tasks</span>
+      <button type="button" class="inline-link" data-stselall="new">Select all new</button><button type="button" class="inline-link" data-stselall="all">Select all</button>${sel.length?`<button type="button" class="inline-link" data-stselall="none">Clear</button>`:""}</div>
+    <div class="st-bulk-grid">
+      <label>Content group<select class="pick neutral" data-stb="group"><option value="">${un?"Pick group":"Keep as is"}</option>${GROUPS.map(g=>`<option value="${g.key}"${B.group===g.key?" selected":""}>${esc(g.name)}</option>`).join("")}</select></label>
+      <label>Pillar<select class="pick neutral" data-stb="pillar"><option value="">Keep as is</option>${PILLARS.map(x=>`<option${B.pillar===x?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
+      <label>Platform Format<select class="pick neutral" data-stb="format"><option value="">Match the story</option>${PLAT_FORMATS.IGS.map(x=>`<option${B.format===x?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
+      <label>Destination<input class="cell-in" data-stb="dest" value="${esc(B.dest)}" placeholder="Keep as is"></label>
+      <label>Status<select class="pick neutral" data-stb="status">${STATUSES.map(x=>`<option${B.status===x.key?" selected":""}>${esc(x.key)}</option>`).join("")}</select></label>
+      <label class="st-aer"><input type="checkbox" data-stb="aerial"${B.aerial?" checked":""}> 🚁 Aerial</label>
+    </div>
+    <div class="st-acts">${un?`<button type="button" class="btn sm primary" data-stmake${B.group?"":" disabled"}>Make ${un} task${un===1?"":"s"}</button>`:""}${ln?`<button type="button" class="btn sm" data-stapply>Apply to ${ln} existing task${ln===1?"":"s"}</button>`:""}${!sel.length?`<span class="muted" style="font-size:12px">Tick stories above to edit them together.</span>`:""}${un&&!B.group?`<span class="muted" style="font-size:12px">Pick a content group to make tasks.</span>`:""}</div>
+    ${stMsg?`<p class="hint" style="margin:6px 0 0">✓ ${esc(stMsg)}</p>`:""}
+  </div>`;}
+function stBulkRun(make){
+  const sel=stories.filter(s=>stSel.has(s.id));const B=stBulk;let n=0;
+  sel.forEach(s=>{
+    if(!stLinked(s)){if(!make||!B.group)return;const f=storyTaskFields(s);
+      const r=newTask(B.group,Object.assign(f,{status:B.status||"Published",pillar:B.pillar||"",dest:B.dest||groupOf(B.group).def||"",aerial:!!B.aerial,format:B.format||f.format}));
+      s.taskId=r.id;saveStory(s);n++;}
+    else if(!make){const t=rows.find(r=>r.id===s.taskId);const patch={};if(B.group)patch.group=B.group;if(B.pillar)patch.pillar=B.pillar;if(B.dest)patch.dest=B.dest;if(B.format)patch.format=B.format;if(B.aerial)patch.aerial=true;if(B.status&&B.status!==t.status)patch.status=B.status;
+      if(Object.keys(patch).length){update(t.id,patch,0);n++;}}
+  });
+  stMsg=make?`Made ${n} task${n===1?"":"s"} from your stories.`:`Updated ${n} task${n===1?"":"s"}.`;stSel.clear();render();
+}
+function stRefresh(){if(sideMode)renderSide();else if(openDay)renderDayDrawer();}
+document.addEventListener("click",e=>{if(!drawer.contains(e.target))return;
+  if(e.target.closest("[data-stselmode]")){stSelMode=!stSelMode;stSel.clear();stMsg="";stRefresh();return;}
+  const sa=e.target.closest("[data-stselall]");if(sa){const vis=Array.from(drawer.querySelectorAll("[data-stpick]")).map(x=>x.dataset.stpick);stSel.clear();if(sa.dataset.stselall!=="none")vis.forEach(id=>{const s=stories.find(x=>x.id===id);if(s&&(sa.dataset.stselall==="all"||!stLinked(s)))stSel.add(id);});stMsg="";stRefresh();return;}
+  if(e.target.closest("[data-stmake]")){stBulkRun(true);stRefresh();return;}
+  if(e.target.closest("[data-stapply]")){stBulkRun(false);stRefresh();return;}
+});
+document.addEventListener("change",e=>{if(!drawer.contains(e.target))return;
+  const pk=e.target.closest("[data-stpick]");if(pk){if(pk.checked)stSel.add(pk.dataset.stpick);else stSel.delete(pk.dataset.stpick);stMsg="";stRefresh();const n=drawer.querySelector(`[data-stpick="${pk.dataset.stpick}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
+  const f=e.target.dataset&&e.target.dataset.stb;if(f){stBulk=Object.assign({},stBulk,{[f]:e.target.type==="checkbox"?e.target.checked:e.target.value});if(f!=="dest")stRefresh();}
+});
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.stb;if(f==="dest")stBulk=Object.assign({},stBulk,{dest:e.target.value});});
 function dayStoriesHTML(d){const l=stories.filter(s=>s.date===d).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);if(!l.length)return "";const t=storyStats(d,d);
-  return `<section class="d-sec"><h3>Instagram Stories <span>${l.length} · ${fmtNum(t.views)||0} views · ${fmtNum(t.inter)||0} interactions</span></h3><ul class="st-list">${l.map(storyRowHTML).join("")}</ul><p class="hint">Stories count toward the Stories totals. Make one a task only when you want to plan or track it on its own.</p></section>`;}
+  return `<section class="d-sec"><h3>Instagram Stories <span>${l.length} · ${fmtNum(t.views)||0} views · ${fmtNum(t.inter)||0} interactions</span></h3>${l.length>1||stSelMode?`<div class="st-acts" style="margin:0 0 8px">${stSelBtn()}</div>`:""}<ul class="st-list">${l.map(storyRowHTML).join("")}</ul>${stBulkHTML(l)}<p class="hint">Stories count toward the Stories totals. Make one a task only when you want to plan or track it on its own.</p></section>`;}
 function openSide(kind,arg){
   opener=document.activeElement;openId=null;openDay=null;dayReturn=null;sideMode=kind;sideArg=arg||null;
   drawer.hidden=false;scrim.hidden=false;document.body.classList.add("locked");renderSide();
@@ -3198,7 +3256,7 @@ function storiesListHTML(){
   const {a,b,label}=sideArg||{};const l=stories.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(y.date+(y.time||""))<(x.date+(x.time||""))?-1:1);const t=storyStats(a,b);
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>Stories · ${esc(label||"")}</span><span class="pill t-pink">${l.length}</span></div><button class="icon-btn" id="dClose" aria-label="Close stories">&times;</button></div>
     <div class="d-scroll" id="dScroll"><p class="st-sum"><b>${fmtNum(t.views)||0}</b> views · <b>${fmtNum(t.inter)||0}</b> interactions · ${fmtLong(a)} – ${fmtLong(b)}</p>
-    ${l.length?`<ul class="st-list">${l.slice(0,300).map(storyRowHTML).join("")}</ul>${l.length>300?`<p class="hint">Showing the newest 300. Pick a shorter period to see older ones.</p>`:""}`:`<p class="empty">No stories in this period.</p>`}</div>`;
+    ${l.length?`<div class="st-acts" style="margin:0 0 10px">${stSelBtn()}<span class="muted" style="font-size:12px;align-self:center">${l.filter(x=>!stLinked(x)).length} not made into tasks yet</span></div><ul class="st-list">${l.slice(0,300).map(storyRowHTML).join("")}</ul>${stBulkHTML(l.slice(0,300))}${l.length>300?`<p class="hint">Showing the newest 300. Pick a shorter period to see older ones.</p>`:""}`:`<p class="empty">No stories in this period.</p>`}</div>`;
 }
 const SF=[
   {k:"date",l:"Publish date/time",m:[/publish.*time/,/publish/,/creation_timestamp/,/taken_at/,/timestamp/,/date.*time/,/time/,/^date$/]},
@@ -3765,7 +3823,7 @@ destRoot.addEventListener("change",e=>{
   if(el.type==="checkbox")update(id,{[f]:el.checked},0);
   else if(el.tagName==="SELECT"||el.type==="date")update(id,{[f]:el.value},0);
   else return;
-  const keep=el.id;renderGroup(current);const again=$(keep);if(again)again.focus({preventScroll:true});
+  const keep=el.id;renderGroup(current);const again=$(keep);if(again&&refocusOk(again))again.focus({preventScroll:true});
 });
 /* Ideation: Tab or Enter in a filled idea moves to the idea below, opening a new blank one at the end */
 destRoot.addEventListener("keydown",e=>{
@@ -3854,7 +3912,7 @@ function openTask(id){
 }
 let justDup=null;
 function closeTask(){
-  justDup=null;openId=null;openDay=null;dayReturn=null;linkReturn=[];brReturn=null;postsReturn=null;sideMode=null;sideArg=null;libReturn=null;drawer.hidden=true;scrim.hidden=true;drawer.innerHTML="";document.body.classList.remove("locked");
+  justDup=null;openId=null;openDay=null;dayReturn=null;linkReturn=[];brReturn=null;postsReturn=null;stSelMode=false;stSel.clear();stMsg="";sideMode=null;sideArg=null;libReturn=null;drawer.hidden=true;scrim.hidden=true;drawer.innerHTML="";document.body.classList.remove("locked");
   render();
   if(opener&&opener.isConnected)opener.focus({preventScroll:true});
 }
@@ -3899,7 +3957,7 @@ drawer.addEventListener("input",e=>{const b=brCur();if(!b||readOnly)return;const
 });
 drawer.addEventListener("change",e=>{if(e.target.id==="ddGroup")dayAddGroup=e.target.value;});
 drawer.addEventListener("change",e=>{const b=brCur();if(!b||readOnly)return;const el=e.target;const f=el.dataset.bf;
-  if(f&&(el.tagName==="SELECT"||el.type==="date")){brEdit(b.id,x=>{x[f]=el.value;},0);renderSide();render();const a=$("bf-"+f);if(a)a.focus({preventScroll:true});return;}
+  if(f&&(el.tagName==="SELECT"||el.type==="date")){brEdit(b.id,x=>{x[f]=el.value;},0);renderSide();render();const a=$("bf-"+f);if(a&&refocusOk(a))a.focus({preventScroll:true});return;}
   if(f){render();return;}
   if(el.dataset.bdd!=null){const i=+el.dataset.bdd;brEdit(b.id,x=>{if(x.dels[i])x.dels[i].done=el.checked;},0);renderSide();render();return;}
   if(el.dataset.bdu!=null){const i=+el.dataset.bdu;brEdit(b.id,x=>{if(x.dels[i])x.dels[i].due=el.value;},0);render();return;}
@@ -4148,7 +4206,11 @@ function statusBoardHTML(page,list){
   const bulk=tvSelMode?`<div class="tv-bulk" role="region" aria-label="Bulk actions"><b>${tvSel.size} selected</b>
     <select class="pick neutral" data-tvbulk="status" aria-label="Move selected to status"${tvSel.size?"":" disabled"}><option value="">Move to…</option>${STATUSES.map(s=>`<option>${esc(s.key)}</option>`).join("")}</select>
     <select class="pick neutral" data-tvbulk="group" aria-label="Move selected to content group"${tvSel.size?"":" disabled"}><option value="">Group…</option>${GROUPS.map(g=>`<option value="${g.key}">${esc(g.name)}</option>`).join("")}</select>
+    <select class="pick neutral" data-tvbulk="pillar" aria-label="Set pillar for selected"${tvSel.size?"":" disabled"}><option value="">Pillar…</option>${PILLARS.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
+    <select class="pick neutral" data-tvbulk="aspect" aria-label="Set content format for selected"${tvSel.size?"":" disabled"}><option value="">Content format…</option>${ASPECTS.map(a=>`<option value="${a.v}">${esc(a.l)}</option>`).join("")}</select>
     <label class="tv-bdate">Date <input type="date" data-tvbulk="date" aria-label="Set date for selected"${tvSel.size?"":" disabled"}></label>
+    <label class="tv-bdate">Destination <input type="text" data-tvbulkdest placeholder="Type, then Set" aria-label="Set destination for selected"${tvSel.size?"":" disabled"}><button type="button" class="btn sm" data-tvbulkdestgo${tvSel.size?"":" disabled"}>Set</button></label>
+    <button type="button" class="btn sm" data-tvbulkaer${tvSel.size?"":" disabled"}>🚁 Mark Aerial</button>
     <button type="button" class="btn sm" data-tvselall>Select all</button><button type="button" class="btn sm" data-tvclear${tvSel.size?"":" disabled"}>Clear</button></div>`:"";
   return `<div class="tvb" data-tvpage="${esc(page)}">${smartHTML(list)}${bar}${body}${bulk}</div>`;
 }
@@ -4168,14 +4230,16 @@ document.addEventListener("click",e=>{
   const nx=e.target.closest("[data-tvnext]");if(nx){const r=rows.find(x=>x.id===nx.dataset.tvnext);if(r)tvSetStatus(r.id,nextStatus(r),true);return;}
   if(e.target.closest("[data-tvselall]")){box.querySelectorAll("[data-tvpick]").forEach(c=>tvSel.add(c.dataset.tvpick));tvRerender();return;}
   if(e.target.closest("[data-tvclear]")){tvSel.clear();tvRerender();return;}
+  if(e.target.closest("[data-tvbulkdestgo]")){const v=(box.querySelector("[data-tvbulkdest]")||{}).value||"";if(!v.trim()||!tvSel.size)return;const n=tvSel.size;tvSel.forEach(id=>update(id,{dest:v.trim()},0));tvToast(`Destination set to ${v.trim()} on ${n} task${n===1?"":"s"}`);tvSel.clear();tvRerender();return;}
+  if(e.target.closest("[data-tvbulkaer]")){const n=tvSel.size;tvSel.forEach(id=>update(id,{aerial:true},0));tvToast(`Marked ${n} task${n===1?"":"s"} as 🚁 Aerial`);tvSel.clear();tvRerender();return;}
   if(tvSelMode){const card=e.target.closest("[data-tvcard],[data-tvrow]");if(card&&!e.target.closest("input,select,label")&&e.target.closest("[data-open]")){e.preventDefault();e.stopImmediatePropagation();const id=card.dataset.tvcard||card.dataset.tvrow;if(tvSel.has(id))tvSel.delete(id);else tvSel.add(id);tvRerender();}}
 },true);
 document.addEventListener("change",e=>{
   const pk=e.target.closest("[data-tvpick]");if(pk){if(pk.checked)tvSel.add(pk.dataset.tvpick);else tvSel.delete(pk.dataset.tvpick);tvRerender();return;}
   const st=e.target.closest("[data-tvstatus]");if(st){tvSetStatus(st.dataset.tvstatus,st.value,true);return;}
   const bk=e.target.closest("[data-tvbulk]");if(bk&&bk.value&&tvSel.size&&!readOnly){const f=bk.dataset.tvbulk;const n=tvSel.size;
-    tvSel.forEach(id=>update(id,f==="status"?{status:bk.value}:f==="group"?{group:bk.value}:{date:bk.value},0));
-    tvToast(`Updated ${n} task${n===1?"":"s"}: ${f==="status"?"moved to "+bk.value:f==="group"?"moved to "+groupOf(bk.value).name:"date set to "+fmtDate(bk.value)}`);tvSel.clear();tvRerender();}
+    tvSel.forEach(id=>update(id,{[f]:bk.value},0));
+    tvToast(`Updated ${n} task${n===1?"":"s"}: ${f==="status"?"moved to "+bk.value:f==="group"?"moved to "+groupOf(bk.value).name:f==="date"?"date set to "+fmtDate(bk.value):f+" set to "+bk.value}`);tvSel.clear();tvRerender();}
 });
 /* board: drag a card to another status column */
 let tvDrag=null;
@@ -4347,7 +4411,7 @@ drawer.addEventListener("change",e=>{
   if(el.dataset.burl!=null){const u=safeUrl(el.value.trim());let a=el.parentNode.querySelector("a.btn");if(u){if(!a){a=document.createElement("a");a.className="btn sm";a.target="_blank";a.rel="noopener";a.textContent="Open";el.after(a);}a.href=u;}else if(a)a.remove();return;}
   if(f==="aerial"){update(r.id,{aerial:el.checked},0);renderDrawer();render();const a=$("dAerial");if(a)a.focus({preventScroll:true});return;}
   if(f==="sfx"){update(r.id,{sfx:el.checked},0);el.nextElementSibling.textContent=el.checked?"Yes":"No";render();return;}
-  if(f&&el.tagName==="SELECT"){update(r.id,{[f]:el.value},0);el.className="pick "+(f==="group"?"neutral":pickClass(f,el.value));render();if(f==="status"||f==="platform"||f==="format"||f==="aspect"){renderDrawer();const again=$(f==="status"?"dStatus":f==="platform"?"dPlatform":f==="aspect"?"dAspect":"dFormat");if(again)again.focus({preventScroll:true});}return;}
+  if(f&&el.tagName==="SELECT"){update(r.id,{[f]:el.value},0);el.className="pick "+(f==="group"?"neutral":pickClass(f,el.value));render();if(f==="status"||f==="platform"||f==="format"||f==="aspect"){renderDrawer();const again=$(f==="status"?"dStatus":f==="platform"?"dPlatform":f==="aspect"?"dAspect":"dFormat");if(again&&refocusOk(again))again.focus({preventScroll:true});}return;}
   if(f==="date"){update(r.id,{date:el.value},0);render();return;}
   const li=el.closest(".subs li");
   if(li&&el.type==="checkbox"){const i=+li.dataset.i;if(r.subtasks[i]){r.subtasks[i].done=el.checked;li.classList.toggle("done",el.checked);queueSave(r.id,0);refreshSubs(r);}}
