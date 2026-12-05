@@ -798,7 +798,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .tr-dh{display:flex;gap:8px;align-items:center;font-size:13px}.tr-dh span{color:var(--muted)}
 .tr-plan{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;background:#fff}
 .tr-ck{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.tr-ck li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.tr-ck li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.tr-used{font-size:11px;font-weight:700;color:#8E2C5D;background:#F7E8EF;border-radius:99px;padding:1px 7px;white-space:nowrap}
 .tr-ck li input[type=checkbox]{width:17px;height:17px;accent-color:#8E2C5D}
 .tr-ck li.done .cell-in{text-decoration:line-through;color:var(--muted)}
 .tr-add{display:flex;gap:6px;margin-top:4px}.tr-add .cell-in{flex:1;min-width:0}
@@ -832,6 +833,44 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .ac-list{display:grid}.ac-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .ac-rt{min-width:0;display:grid}.ac-rt small{font-size:11.5px;color:var(--muted)}.ac-rer{font-weight:700;color:var(--pub-fg);font-size:13px}
 @media (max-width:640px){.ac-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-row{grid-template-columns:44px minmax(0,1fr) auto}.ac-row .btn{grid-column:2/-1;justify-self:start}}
+.ew-open{margin:6px 0 0 30px}
+.ew-n{white-space:nowrap}.ew-drag{cursor:grab;color:#C9A0B6;font-size:12px;letter-spacing:-2px;margin-right:4px;touch-action:none;user-select:none;padding:6px 2px}
+.ew-dragging{background:#F7E8EF;opacity:.85}
+.ew-sel{width:100%;height:37px;border:0;background:transparent;font:inherit;font-size:12px;color:var(--muted);padding:0 4px;cursor:pointer}
+.ew-sel:focus{outline:none;background:#FDF6F9}
+.ew-sel.t-a-roll,.ew-chip.t-a-roll{color:#8E2C5D}.ew-sel.t-b-roll,.ew-chip.t-b-roll{color:#2F6F96}.ew-sel.t-drone,.ew-chip.t-drone{color:#2B6A33}.ew-sel.t-voiceover,.ew-chip.t-voiceover{color:#9A470A}.ew-sel.t-talking-head,.ew-chip.t-talking-head{color:#5E5A70}
+.ew-sel[class*=" t-"]{font-weight:700}
+.ew-stats{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.ew-stats b{color:var(--ink);font-size:15px}
+.ew-chip{font-style:normal;font-weight:700;font-size:11.5px;background:var(--wash);border-radius:99px;padding:2px 8px;margin-right:4px}
+.ew-tgt{font-size:12px;color:var(--muted)}
+.ew-pick{border:2px solid #E7A9C4;background:#FDF6F9;border-radius:14px;padding:12px;margin:0 0 12px}
+.ew-pick-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.ew-all{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.ew-shots{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px;max-height:300px;overflow:auto}
+.ew-shots li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.ew-shots li label{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;cursor:pointer;font-size:13px}
+.ew-shots li label input{grid-row:1/3;width:17px;height:17px;accent-color:#8E2C5D}
+.ew-shots li small{font-size:11px;color:var(--muted)}
+.ew-shots li.used{opacity:.55}
+.ew-sibs{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.ew-sibs li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
+.ew-sn{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ew-sn small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+
+.ew-title{margin:0 0 2px;font-size:20px;letter-spacing:-.01em}.ew-sub{margin:0 0 12px}
+.ew-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#FFFEFA}
+.ew-tbl{width:100%;min-width:576px;border-collapse:collapse;table-layout:fixed}
+.ew-tbl th{background:var(--wash);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 8px;border-bottom:2px solid #E7A9C4}
+.ew-tbl th{white-space:normal;line-height:1.25;vertical-align:bottom}
+.ew-tbl td{padding:0;border-bottom:1px solid #D9E3EE;height:38px}
+.ew-tbl td+td{border-left:1px solid #F1E3EA}
+.ew-tbl .ew-n,.ew-tbl th.ew-n{text-align:center;font-size:11px;color:#B07D98;font-variant-numeric:tabular-nums}
+.ew-tbl th.ew-ck,.ew-tbl td.ew-ck{text-align:center}
+.ew-ck input{width:17px;height:17px;accent-color:#8E2C5D}
+.ew-in{width:100%;height:37px;border:0;background:transparent;padding:0 8px;font:inherit;font-size:13.5px;color:var(--ink)}
+.ew-in::placeholder{color:#C9C2B5;font-style:italic}
+.ew-in:focus{outline:none;background:#FDF6F9;box-shadow:inset 0 -2px 0 #8E2C5D}
+.ew-tbl tr.done .ew-in{color:var(--muted);text-decoration:line-through}
 .subtabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:14px;padding:4px;margin:0 0 16px;width:max-content;max-width:100%;overflow-x:auto}
 .subtabs a{color:var(--on-bg);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap}
 .subtabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
@@ -1596,7 +1635,7 @@ async function importFile(text){
   dirty=true;await persist();COLS.forEach(notify);syncSoon();return{n,p,s:Object.keys(o.stories||{}).length};
 }
 async function exportFile(){
-  const o={app:"blyssful-content-backup",v:1,exported:new Date().toISOString(),tasks:D.tasks,stories:D.stories,settings:Object.fromEntries(Object.entries(D.settings).filter(([k])=>k!=="igconn")),photos:{}};
+  const o={app:"blyssful-content-backup",v:1,exported:new Date().toISOString(),tasks:D.tasks,stories:D.stories,settings:Object.fromEntries(Object.entries(D.settings).filter(([k])=>k!=="igconn"&&k!=="ttconn")),photos:{}};
   if(idb){for(const k of await ikeys(PH)){const v=await iget(PH,k);if(v&&v.blob)o.photos[k]={t:v.type||"image/jpeg",b:b64e(new Uint8Array(await v.blob.arrayBuffer()))};}}
   const blob=new Blob([JSON.stringify(o)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="content-planner-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
@@ -1858,7 +1897,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -1947,6 +1986,7 @@ async function connect(){
   db.doc("settings/feed").onSnapshot(snap=>{if(feedDirty||fdDrag)return;feed=normFeed(snap.exists?snap.data():null);if(current==="production"&&prodSub==="feed")renderFeed();if(sideMode==="feeddraft")renderSide();},()=>{});
   db.doc("settings/trips").onSnapshot(snap=>{if(tripDirty)return;const d=snap.exists?snap.data():null;trips=normTrips(d&&d.items);if(current==="trips"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tripsBody")))renderTrips();},()=>{});
   db.doc("settings/archive").onSnapshot(snap=>{if(arcDirty)return;arcCfg=normArc(snap.exists?snap.data():null);if(current==="production"&&prodSub==="archive"&&!isEditing())renderArchive();},()=>{});
+  {let ttFirst=true;db.doc("settings/ttconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ttConn=d&&d.relay?d:null;if(ttFirst){ttFirst=false;ttHandlePending();if(ttConn&&ttConn.at)setTimeout(()=>ttSync(false),4000);}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
   db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=3)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:3}).catch(()=>{});scheduleRender();}},()=>{});
@@ -1987,7 +2027,7 @@ function releaseImage(imgId,exceptId){if(!imgId||!assets)return;if(rows.some(x=>
 function duplicateTask(id,platform){
   const r=rows.find(x=>x.id===id);if(!r||readOnly)return null;
   return newTask(r.group,{task:r.task,date:r.date,pillar:r.pillar,dest:r.dest,platform:platform||"",format:r.format,effort:r.effort,sfx:r.sfx,aerial:r.aerial,time:r.time,aspect:r.aspect,igroup:r.igroup,pipe:{filmed:r.pipe.filmed,saved:r.pipe.saved,edited:false,caption:false},footLink:r.footLink,desc:r.desc,
-    subtasks:r.subtasks.map(x=>({t:x.t,done:false})),image:r.image,collab:r.collab,collabWith:r.collabWith,promo:r.promo,promoBrand:r.promoBrand,
+    subtasks:r.subtasks.map(x=>({t:x.t,done:false})),edit:{rows:ewRows(r).map(x=>Object.assign({},x,{done:false}))},image:r.image,collab:r.collab,collabWith:r.collabWith,promo:r.promo,promoBrand:r.promoBrand,
     status:r.status==="Published"?"Drafting":r.status,copiedFrom:r.id});
 }
 function removeTask(id){
@@ -2244,16 +2284,16 @@ function recapHTML(y,m,bare){
   </div>`;
 }
 let dashSync={busy:false,msg:""};
-function dashRecapHTML(y,m){const card=recapHTML(y,m,true);const ok=IG_LIVE&&igConn;
+function dashRecapHTML(y,m){const card=recapHTML(y,m,true);const ok=IG_LIVE&&(igConn||ttConn);const pend=(igConn?igpPending().length:0)+(ttConn?ttPending().length:0);
   return `<h2 class="socials-title"><span class="hl">Monthly Recap</span></h2><section class="card recap-card">${card||`<div class="recap-block"><p class="empty">The recap fills in once this month starts.</p></div>`}
-    <div class="recap-ig"><button type="button" class="btn sm" data-stimport>${ok?"Instagram sync":"Import IG Stories"}${ok&&igpPending().length?` · ${igpPending().length} to review`:""}</button>
-      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy?"Syncing…":"↻ Sync Instagram now"}</button>
+    <div class="recap-ig"><button type="button" class="btn sm" data-stimport>${ok?(ttConn?"Instagram & TikTok sync":"Instagram sync"):"Import IG Stories"}${ok&&pend?` · ${pend} to review`:""}</button>
+      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy||ttState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy||ttState.busy?"Syncing…":ttConn&&igConn?"↻ Sync Instagram & TikTok":ttConn?"↻ Sync TikTok now":"↻ Sync Instagram now"}</button>
       <span class="recap-msg" role="status">${esc(dashSync.msg||(!IG_LIVE?"Instagram sync works in your GitHub planner.":!igConn?"Connect Instagram in Import IG Stories to sync automatically.":""))}</span></div></section>`;}
 document.addEventListener("click",async e=>{if(!e.target.closest("#dashIgSync"))return;if(dashSync.busy)return;
   dashSync={busy:true,msg:"Checking stories, posts and followers…"};render();
   try{localStorage.removeItem(IG_LAST);}catch(x){}
-  await igPosts(true);await igSync(true);
-  dashSync={busy:false,msg:igState.err||postState.err||((igState.msg||"")+(postState.msg?" "+postState.msg:""))||"Synced."};render();});
+  if(igConn){await igPosts(true);await igSync(true);}if(ttConn)await ttSync(true);
+  dashSync={busy:false,msg:[igConn?(igState.err||postState.err||((igState.msg||"")+(postState.msg?" "+postState.msg:""))):"",ttConn?(ttState.err||ttState.msg):""].filter(Boolean).join(" ")||"Synced."};render();});
 function recapText(R){return `BlyssfulTravels · ${MN[R.m]} ${R.y} recap${R.soFar?" (so far)":""}
 • ${R.n} posts published
 • ${fmtCompact(R.views)} total views
@@ -3216,7 +3256,7 @@ function capToLibrary(r){const P=capParts(r.igCaption);const now=Date.now();let 
   if(added)saveLib(0);return added;}
 const capSaved=r=>{const P=capParts(r.igCaption);return !!P.body&&library.some(x=>x.type==="caption"&&x.text===P.body.trim());};
 function postedCapHTML(r){if(!r.igCaption)return "";const P=capParts(r.igCaption);const saved=capSaved(r);const inDesc=String(r.desc||"").includes(P.body.trim());
-  return `<section class="d-sec cap-sec"><h3>Posted caption <span>from Instagram</span></h3>
+  return `<section class="d-sec cap-sec"><h3>Posted caption <span>from ${r.platform==="TT"?"TikTok":"Instagram"}</span></h3>
     <div class="cap-box">${P.body?`<p class="cap-body">${esc(P.body)}</p>`:`<p class="empty">No caption text.</p>`}
     ${P.tags.length?`<div class="cap-tags">${P.tags.map(t=>`<span class="cap-tag">${esc(t)}</span>`).join("")}</div><p class="cap-n">${P.tags.length} hashtag${P.tags.length===1?"":"s"}</p>`:""}</div>
     ${readOnly?"":`<div class="st-acts">${saved?`<span class="cap-ok">✓ Saved to your 📚 Library</span>`:`<button type="button" class="btn sm primary" data-capsave>📚 Save hook, caption &amp; hashtags to Library</button>`}${inDesc?"":`<button type="button" class="btn sm" data-capdesc>Copy into description</button>`}</div>`}
@@ -3333,7 +3373,7 @@ function openSide(kind,arg){
   drawer.hidden=false;scrim.hidden=false;document.body.classList.add("locked");renderSide();
   const c=$("dClose");if(c)c.focus({preventScroll:true});
 }
-function renderSide(){const sc=($("dScroll")||{}).scrollTop||0;drawer.innerHTML=sideMode==="feeddraft"?feedDraftSideHTML():sideMode==="posts"?postsSideHTML():sideMode==="brand"?brandSideHTML():sideMode==="import"?importHTML():sideMode==="library"?libManageHTML():storiesListHTML();const n=$("dScroll");if(n)n.scrollTop=sc;}
+function renderSide(){const sc=($("dScroll")||{}).scrollTop||0;drawer.innerHTML=sideMode==="editwf"?ewHTML():sideMode==="feeddraft"?feedDraftSideHTML():sideMode==="posts"?postsSideHTML():sideMode==="brand"?brandSideHTML():sideMode==="import"?importHTML():sideMode==="library"?libManageHTML():storiesListHTML();const n=$("dScroll");if(n)n.scrollTop=sc;}
 function storiesListHTML(){
   const {a,b,label}=sideArg||{};const l=stories.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(y.date+(y.time||""))<(x.date+(x.time||""))?-1:1);const t=storyStats(a,b);
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>Stories · ${esc(label||"")}</span><span class="pill t-pink">${l.length}</span></div><button class="icon-btn" id="dClose" aria-label="Close stories">&times;</button></div>
@@ -3402,9 +3442,9 @@ function importHTML(){
       <button class="btn primary" id="stImport"${!b.out.length||imp.busy||readOnly?" disabled":""}>${imp.busy?`Importing… <span id="stProg">${imp.done||0}/${imp.total}</span>`:`Import ${b.out.length} stories`}</button></section>`;
   }
   const ds=stories.map(s=>s.date).sort();
-  return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>${igConn&&IG_LIVE?"Instagram sync":"Import Instagram Stories"}</span></div><button class="icon-btn" id="dClose" aria-label="Close import">&times;</button></div>
+  return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>${(igConn||ttConn)&&IG_LIVE?"Instagram & TikTok sync":"Import Instagram Stories"}</span></div><button class="icon-btn" id="dClose" aria-label="Close import">&times;</button></div>
   <div class="d-scroll" id="dScroll">
-    ${igSectionHTML()}${igpSectionHTML()}
+    ${igSectionHTML()}${igpSectionHTML()}${ttSectionHTML()}
     <section class="d-sec"><h3>1. Export from Meta <span>for older stories</span></h3><ol class="st-steps"><li>On a computer, open Meta Business Suite (business.facebook.com) and go to <b>Insights → Content</b>.</li><li>Filter the content type to <b>Stories</b> (Instagram) and set the date range you want.</li><li>Choose <b>Export data</b>, pick a CSV of the content-level data, and download it.</li></ol>
       <p class="hint">Do this about once a month so no stories are missed. Re-importing an overlapping file is safe: stories already here are updated, not doubled, and any you've made into tasks stay linked.</p></section>
     <section class="d-sec"><h3>2. Choose the file <span>${imp&&imp.name?esc(imp.name):""}</span></h3><button class="btn" id="stPick"${readOnly?" disabled":""}>Choose CSV or JSON file</button></section>
@@ -4487,7 +4527,7 @@ function renderTrips(){
           ${sd.map(s=>`<a class="chip shoot-chip" href="#${s.key}/${s.gid}"><span class="code">🎬</span><span class="t">${s.s.time?fmt12(s.s.time)+" ":""}${esc(s.name)}${s.s.loc?" · "+esc(s.s.loc):""}</span></a>`).join("")}
           ${pd.map(r=>`<button type="button" class="chip p-${r.platform||"none"}" data-open="${r.id}"><span class="code">${esc(r.platform||"—")}</span><span class="t">${esc(r.task||"Untitled")}</span></button>`).join("")}
           <textarea class="tr-plan" data-trday="${d}" rows="2" placeholder="Plan for the day: spots, timing, outfits…"${dis}>${esc(x.plan)}</textarea>
-          <ul class="tr-ck">${x.shots.map((s,j)=>`<li class="${s.done?"done":""}"><input type="checkbox" data-trshotck="${d}|${j}"${s.done?" checked":""} aria-label="Done"${dis}><input class="cell-in" data-trshot="${d}|${j}" value="${esc(s.t)}"${dis}><button type="button" class="del" data-trshotdel="${d}|${j}" aria-label="Remove shot"${dis}>&times;</button></li>`).join("")}</ul>
+          <ul class="tr-ck">${x.shots.map((s,j)=>`<li class="${s.done?"done":""}"><input type="checkbox" data-trshotck="${d}|${j}"${s.done?" checked":""} aria-label="Done"${dis}><input class="cell-in" data-trshot="${d}|${j}" value="${esc(s.t)}"${dis}>${(()=>{const k=t.id+"|"+d+"|"+j;const n=rows.filter(rr=>ewRows(rr).some(x=>x.src===k)).length;return n?`<span class="tr-used" title="Used in ${n} edit${n===1?"":"s"}">✂ ${n}</span>`:"";})()}<button type="button" class="del" data-trshotdel="${d}|${j}" aria-label="Remove shot"${dis}>&times;</button></li>`).join("")}</ul>
           ${readOnly?"":`<form class="tr-add" data-trshotadd="${d}"><input class="cell-in" placeholder="Add a shot, then press Enter" aria-label="Add a shot for ${fmtDate(d)}"><button class="btn sm">Add</button></form>`}</div>`;}).join(""):`<p class="empty">Add start and end dates to get a day-by-day plan.</p>`}
     </section>
     <div class="tr-side">
@@ -4600,6 +4640,212 @@ document.addEventListener("change",e=>{if(!e.target.closest("#prodArchive"))retu
   const f=el.dataset.arcf;if(f){arcState[f]=el.value;renderArchive();}});
 let arcQT=null;document.addEventListener("input",e=>{if(e.target.id!=="arcQ")return;arcState.q=e.target.value;clearTimeout(arcQT);arcQT=setTimeout(()=>{const pos=e.target.selectionStart;const list=$("arcList");renderArchive();const n=$("arcQ");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}},250);});
 
+/* ---------- TikTok sync (official Display API through your own Cloudflare relay) ---------- */
+const TTP_KEY="blyssful-tt-media-v1",TT_PENDING="blyssful-tt-pending",TT_RELAY="blyssful-tt-relay";
+let ttConn=null,ttState={busy:false,msg:"",err:""},ttGroup={};
+let ttp=(()=>{try{const v=JSON.parse(localStorage.getItem(TTP_KEY)||"null");if(v&&v.items)return v;}catch(e){}return{items:{},full:false,at:0};})();
+function ttpSave(){try{localStorage.setItem(TTP_KEY,JSON.stringify(ttp));}catch(e){}}
+/* the sign-in comes back as #ttauth=… ; keep it until the planner's data has loaded */
+function ttCapture(){const h=location.hash;if(h.indexOf("#ttauth=")!==0)return false;const v=h.slice(8);
+  try{if(v.indexOf("error:")===0)localStorage.setItem(TT_PENDING,JSON.stringify({error:decodeURIComponent(v.slice(6))}));
+    else{let s=v.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";localStorage.setItem(TT_PENDING,decodeURIComponent(escape(atob(s))));}}catch(e){}
+  try{history.replaceState(null,"","#production");}catch(e){location.hash="production";}return true;}
+ttCapture();
+window.addEventListener("hashchange",()=>{if(ttCapture()&&loaded)ttHandlePending();});
+async function ttPost(path,body){const c=ttConn;let r;try{r=await fetch(c.relay.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}catch(e){const x=new Error("relay");x.relay=true;throw x;}
+  let j=null;try{j=await r.json();}catch(e){}
+  const er=j&&j.error&&typeof j.error==="object"?j.error:null;
+  if(!r.ok||(er&&er.code&&er.code!=="ok")||(j&&typeof j.error==="string")){const x=new Error((er&&er.message)||(j&&j.message)||(j&&j.error)||("TikTok answered "+r.status));x.code=(er&&er.code)||(j&&j.error)||r.status;x.auth=r.status===401||/access_token|token/i.test(String(x.code));throw x;}
+  return j;}
+async function ttSaveConn(c){ttConn=c;if(mode==="live"&&!readOnly){try{await db.doc("settings/ttconn").set(c);}catch(e){}}}
+async function ttToken(){const c=ttConn;if(!c)throw new Error("Not connected");if(c.exp&&Date.now()<c.exp-5*60e3)return c.at;
+  if(!c.rt||(c.rexp&&Date.now()>c.rexp)){const x=new Error("Your TikTok sign-in expired. Tap Connect TikTok to sign in again.");x.auth=true;throw x;}
+  const j=await ttPost("/refresh",{rt:c.rt});await ttSaveConn(Object.assign({},c,{at:j.at,exp:j.exp,rt:j.rt||c.rt,rexp:j.rexp||c.rexp}));return j.at;}
+function ttErrText(e){if(e.relay)return "The planner couldn't reach your TikTok relay. Check the relay address (it ends in .workers.dev) and that the Worker is deployed.";
+  if(e.auth)return e.message&&/expired|sign in/i.test(e.message)?e.message:"TikTok needs you to sign in again. Tap Connect TikTok.";
+  return "TikTok said: "+(e.message||"something went wrong")+".";}
+async function ttHandlePending(){let p=null;try{p=JSON.parse(localStorage.getItem(TT_PENDING)||"null");}catch(e){}if(!p)return;try{localStorage.removeItem(TT_PENDING);}catch(e){}
+  if(p.error){ttState={busy:false,err:"TikTok sign-in didn't finish: "+p.error};return;}
+  let relay="";try{relay=localStorage.getItem(TT_RELAY)||"";}catch(e){}if(!relay&&ttConn)relay=ttConn.relay;
+  await ttSaveConn({relay,at:p.at,exp:p.exp,rt:p.rt,rexp:p.rexp,oid:p.oid||"",username:"",added:Date.now()});
+  ttState={busy:false,msg:"TikTok connected."};ttSync(true);}
+const ttFmt=v=>v.duration&&v.duration>=180?"Long-form video":"Short video";
+const ttLocal=v=>{const d=new Date((Number(v.create_time)||0)*1000);return isNaN(d)||!v.create_time?null:{date:ymd(d.getFullYear(),d.getMonth(),d.getDate()),time:pad(d.getHours())+":"+pad(d.getMinutes()),t:d.getTime()};};
+const ttVid=u=>{const m=String(u||"").match(/\/video\/(\d+)/);return m?m[1]:"";};
+function ttMetrics(v){const m={};const put=(k,x)=>{if(x!=null)m[k]=num(x);};put("views",v.view_count);put("likes",v.like_count);put("comments",v.comment_count);put("shares",v.share_count);return m;}
+function ttMatch(v){let r=rows.find(x=>x.ttId===v.id);if(r)return r;r=rows.find(x=>!x.ttId&&(ttVid(x.link)===v.id||(safeUrl(x.link)&&safeUrl(x.link)===safeUrl(v.share_url))));if(r)return r;
+  const L=ttLocal(v);if(!L)return null;const c=rows.filter(x=>x.platform==="TT"&&!x.ttId&&x.date===L.date);return c.length===1?c[0]:null;}
+function ttApply(v){const r=ttMatch(v);if(!r)return false;const L=ttLocal(v);const nm=Object.assign({},r.metrics,ttMetrics(v));const patch={};
+  if(r.ttId!==v.id)patch.ttId=v.id;if(!safeUrl(r.link)&&v.share_url)patch.link=safeUrl(v.share_url);if(L&&r.date!==L.date)patch.date=L.date;if(L&&!r.time)patch.time=L.time;
+  if(!r.format)patch.format=ttFmt(v);const cap=String(v.video_description||v.title||"").slice(0,2300);if(cap&&r.igCaption!==cap)patch.igCaption=cap;if(cap&&!String(r.desc||"").trim())patch.desc=cap;
+  if(JSON.stringify(nm)!==JSON.stringify(r.metrics))patch.metrics=nm;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
+  if(Object.keys(patch).length){update(r.id,patch,0);if(patch.status&&L){r.stAt=Object.assign({},r.stAt,{Published:L.t});queueSave(r.id,0);}}
+  if(!r.image&&v.cover_image_url&&!v.photo)ttQueueCover(r.id,v.id);return true;}
+function ttPending(){const skip=new Set((ttConn&&ttConn.skip)||[]);return Object.values(ttp.items).filter(v=>{const L=ttLocal(v);return L&&L.date>=IGP_SINCE&&!skip.has(v.id)&&!rows.some(r=>r.ttId===v.id);}).sort((a,b)=>b.create_time-a.create_time);}
+let ttCoverQ=[],ttCoverRun=false;
+function ttQueueCover(taskId,vid){if(!assets||ttCoverQ.some(q=>q.t===taskId))return;ttCoverQ.push({t:taskId,v:vid});ttCoverPump();}
+async function ttCoverPump(){if(ttCoverRun)return;ttCoverRun=true;
+  while(ttCoverQ.length){const q=ttCoverQ.shift();const r=rows.find(x=>x.id===q.t);const v=ttp.items[q.v];if(!r||r.image||!v||!v.cover_image_url||!ttConn)continue;
+    try{const res=await fetch(ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url));if(!res.ok)continue;const raw=await res.blob();let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
+      const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;const r2=rows.find(x=>x.id===q.t);if(r2&&!r2.image){update(q.t,{image:up.id},0);scheduleRender();}v.photo=1;}catch(e){}}
+  ttpSave();ttCoverRun=false;}
+async function ttSync(manual){
+  if(!ttConn||!ttConn.relay||!IG_LIVE||readOnly||ttState.busy)return;
+  if(!manual&&ttp.full&&Date.now()-(ttp.at||0)<IGP_EVERY)return;
+  ttState={busy:true,msg:ttp.full?"Refreshing TikTok…":"Importing your TikToks since Jan 2025…"};if(sideMode==="import")renderSide();
+  try{
+    let at=await ttToken();
+    try{const u=await ttPost("/user",{at});const d=(u&&u.data&&u.data.user)||{};if(num(d.follower_count))setFollower("TT",String(d.follower_count));if(num(d.likes_count))setFollower("TT_likes",String(d.likes_count));
+      if(d.username&&ttConn.username!==d.username)await ttSaveConn(Object.assign({},ttConn,{username:d.username}));}catch(e){if(e.auth||e.relay)throw e;}
+    const cut=ttp.full?addDays(TODAY,-30):IGP_SINCE;let cursor=0,more=true,pages=0;
+    while(more&&pages<40){pages++;at=await ttToken();const j=await ttPost("/videos",{at,cursor});const d=(j&&j.data)||{};let stop=false;
+      (d.videos||[]).forEach(v=>{const L=ttLocal(v);if(!L)return;if(L.date<cut){stop=true;return;}ttp.items[v.id]=Object.assign(ttp.items[v.id]||{},v);});
+      more=!!d.has_more&&!stop;cursor=d.cursor;}
+    ttp.full=true;ttp.at=Date.now();ttpSave();
+    let matched=0;Object.values(ttp.items).forEach(v=>{const L=ttLocal(v);if(L&&L.date>=IGP_SINCE&&ttApply(v))matched++;});
+    const pend=ttPending().length;ttState={busy:false,msg:`${Object.keys(ttp.items).length} TikToks found · ${matched} matched to your tasks${pend?` · ${pend} to review below`:""}.`};
+  }catch(e){ttpSave();ttState={busy:false,err:ttErrText(e)};}
+  scheduleRender();if(sideMode==="import")renderSide();
+}
+function ttAdd(v,group){const L=ttLocal(v);const cap=String(v.video_description||v.title||"");const first=cap.split("\n")[0].replace(/#\S+/g,"").trim();
+  const r=newTask(group,{task:first?first.slice(0,80):"TikTok · "+fmtDate(L.date),date:L.date,time:L.time,platform:"TT",format:ttFmt(v),aspect:"9:16",status:"Published",link:safeUrl(v.share_url),ttId:v.id,desc:cap,igCaption:cap.slice(0,2300),pipe:Object.assign({},PIPE_DONE),metrics:ttMetrics(v)});
+  r.stAt={Published:L.t};queueSave(r.id,0);ttQueueCover(r.id,v.id);return r;}
+async function ttSkip(ids){const c=Object.assign({},ttConn);c.skip=Array.from(new Set((c.skip||[]).concat(ids))).slice(-3000);await ttSaveConn(c);}
+function ttSectionHTML(){
+  if(!IG_LIVE)return `<section class="d-sec ig-conn"><h3>TikTok <span>GitHub planner only</span></h3><p class="hint" style="margin:0">TikTok sync works in your GitHub planner (alyspare.github.io/Content).</p></section>`;
+  const st=ttState.err?`<p class="pipe-note warn">⚠ ${esc(ttState.err)}</p>`:ttState.msg?`<p class="hint" style="margin:8px 0 0">${ttState.busy?"⏳ ":"✓ "}${esc(ttState.msg)}</p>`:"";
+  let relay="";try{relay=(ttConn&&ttConn.relay)||localStorage.getItem(TT_RELAY)||"";}catch(e){}
+  if(!ttConn||!ttConn.at)return `<section class="d-sec ig-conn tt-sec"><h3>TikTok <span>not connected</span></h3>
+    <p class="hint" style="margin:0 0 8px">Paste your relay address from Cloudflare (it looks like https://blyssful-tiktok.yourname.workers.dev), then sign in with TikTok.</p>
+    <div class="link-in"><input type="url" id="ttRelay" value="${esc(relay)}" placeholder="https://…workers.dev" autocomplete="off" spellcheck="false" aria-label="TikTok relay address"${readOnly?" disabled":""}><button class="btn primary" id="ttGo"${readOnly?" disabled":""}>Connect TikTok</button></div>${st}</section>`;
+  const pend=ttPending();const opt=g=>GROUPS.map(x=>`<option value="${x.key}"${x.key===g?" selected":""}>${esc(x.name)}</option>`).join("");const bulk=ttGroup._all||GROUPS[0].key;
+  return `<section class="d-sec ig-conn tt-sec"><h3>TikTok · connected <span>${ttConn.username?"@"+esc(ttConn.username):""}</span></h3>
+    <p class="hint" style="margin:0 0 8px">Videos, captions, views, likes, comments, shares and cover images sync, plus daily follower and like counts. Recent videos refresh every few hours when you open the planner.${ttp.at?` Last updated ${new Date(ttp.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`:""} TikTok doesn't share watch time or reach this way, so add those by hand if you want them.</p>
+    <div class="st-acts"><button class="btn sm primary" id="ttNow"${ttState.busy?" disabled":""}>${ttState.busy?"Working…":"Sync TikTok now"}</button><button class="btn sm danger" id="ttOff">Disconnect TikTok</button></div>${st}</section>
+  ${pend.length?`<section class="d-sec igp-rev"><h3>TikToks not in your planner <span>${pend.length} to review</span></h3>
+    <div class="igp-bulk"><label>Add all ${pend.length} to <select class="pick neutral" id="ttAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="ttAddAll">Add all</button></div>
+    <ul class="igp-list">${pend.slice(0,60).map(v=>{const L=ttLocal(v);const cap=String(v.video_description||v.title||"").split("\n")[0];const g=ttGroup[v.id]||bulk;
+      return `<li class="igp-item"><span class="igp-th">${v.cover_image_url&&ttConn?`<img src="${esc(ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url))}" alt="" loading="lazy" onerror="this.remove()">`:""}<i class="igp-ico">${IC_REEL}</i></span>
+        <span class="igp-txt"><b>${esc(cap.slice(0,70)||"TikTok video")}</b><small>${fmtDate(L.date)}, ${parts(L.date).y} · ${fmtCompact(num(v.view_count))} views · ${fmtCompact(num(v.like_count))} likes${v.share_url?` · <a href="${esc(safeUrl(v.share_url))}" target="_blank" rel="noopener">View</a>`:""}</small></span>
+        <span class="igp-acts"><select class="pick neutral" data-ttgroup="${v.id}" aria-label="Content group">${opt(g)}</select><button class="btn sm" data-ttadd="${v.id}">Add</button><button class="btn sm" data-ttskip="${v.id}">Skip</button></span></li>`;}).join("")}</ul></section>`:""}`;
+}
+$("drawer").addEventListener("click",e=>{
+  if(e.target.closest("#ttGo")){const v=(($("ttRelay")||{}).value||"").trim().replace(/\/$/,"");if(!/^https:\/\/[^\s/]+\.workers\.dev$/i.test(v)&&!/^https:\/\/[^\s/]+\.[a-z]{2,}$/i.test(v)){ttState={busy:false,err:"Paste the relay address from Cloudflare, like https://blyssful-tiktok.yourname.workers.dev"};renderSide();return;}
+    try{localStorage.setItem(TT_RELAY,v);}catch(x){}const back=location.origin+location.pathname;location.href=v+"/login?return="+encodeURIComponent(back);return;}
+  if(e.target.closest("#ttNow")){ttSync(true);return;}
+  const off=e.target.closest("#ttOff");if(off){if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="Tap again to disconnect";setTimeout(()=>{if(off.isConnected){off.classList.remove("armed");off.textContent="Disconnect TikTok";}},3500);return;}
+    const relay=ttConn&&ttConn.relay;ttConn=null;ttState={busy:false,msg:"Disconnected. Your TikTok sign-in was deleted; synced videos stay."};try{if(relay)localStorage.setItem(TT_RELAY,relay);}catch(x){}if(mode==="live")db.doc("settings/ttconn").delete().catch(()=>{});renderSide();return;}
+  const ad=e.target.closest("[data-ttadd]");if(ad){const v=ttp.items[ad.dataset.ttadd];if(v){const sel=drawer.querySelector(`[data-ttgroup="${v.id}"]`);ttAdd(v,sel?sel.value:GROUPS[0].key);render();renderSide();}return;}
+  const sk=e.target.closest("[data-ttskip]");if(sk){ttSkip([sk.dataset.ttskip]).then(()=>renderSide());return;}
+  if(e.target.closest("#ttAddAll")){const g=($("ttAllGroup")||{}).value||GROUPS[0].key;ttPending().forEach(v=>ttAdd(v,ttGroup[v.id]||g));render();renderSide();return;}
+});
+$("drawer").addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.ttgroup){ttGroup[e.target.dataset.ttgroup]=e.target.value;}if(e.target.id==="ttAllGroup")ttGroup._all=e.target.value;});
+
+/* ---------- Editing Workflow (per task): clip log for the edit ---------- */
+const EW_COLS=[{k:"f",l:"Filename",ph:"IMG_4821.MOV"},{k:"dest",l:"Destination",ph:""},{k:"clip",l:"Clip Frame / Clip Time",ph:"0:12–0:18"},{k:"loc",l:"File Location",ph:"Drive › SXM › Day 2"}];
+const EW_TYPES=[{v:"A-roll",l:"A-roll"},{v:"B-roll",l:"B-roll"},{v:"Drone",l:"🚁 Drone"},{v:"Voiceover",l:"Voiceover"},{v:"Talking head",l:"Talking head"}];
+const EW_TARGET={"IG|Reel":"Instagram Reels: often 15–30s (up to 3 min)","IG|Short video":"Instagram Reels: often 15–30s (up to 3 min)","IGS|":"Instagram Stories: 15s per frame (up to 60s)","TT|Short video":"TikTok: often 21–34s","TT|Long-form video":"TikTok long-form: 1–10 min","TT|":"TikTok: often 21–34s","YTS|":"YouTube Shorts: up to 3 min (often under 60s)","YT|Long-form video":"YouTube: often 8–15 min","YT|Short video":"YouTube Shorts: up to 3 min (often under 60s)","BL|":"Blog video: 1–3 min"};
+const ewRows=r=>(r.edit&&Array.isArray(r.edit.rows)?r.edit.rows:[]);
+const ewHas=x=>EW_COLS.some(c=>String(x[c.k]||"").trim())||!!x.type;
+const ewFilled=r=>ewRows(r).filter(ewHas).length;
+let ewShown=7,ewDrag=null;
+function ewSecs(t){t=String(t||"").trim();if(!t)return null;const p=t.split(":").map(Number);if(p.some(isNaN))return null;
+  if(p.length===4)return p[0]*3600+p[1]*60+p[2]+p[3]/30;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return p[0];}
+function ewDur(s){const m=String(s||"").split(/\s*(?:–|—|-|to)\s*/);if(m.length!==2)return null;const a=ewSecs(m[0]),b=ewSecs(m[1]);return a!=null&&b!=null&&b>a?b-a:null;}
+const fmtSecs=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):m)+":"+pad(x);};
+function ewTarget(r){return EW_TARGET[r.platform+"|"+(r.format||"")]||EW_TARGET[r.platform+"|"]||"";}
+function ewSiblings(r){return rows.filter(x=>x.id!==r.id&&!x.archived&&(x.copiedFrom===r.id||r.copiedFrom===x.id||(r.copiedFrom&&x.copiedFrom===r.copiedFrom)||(x.group===r.group&&x.platform!==r.platform&&(x.task||"").trim().toLowerCase()===(r.task||"").trim().toLowerCase()&&(r.task||"").trim())));}
+function ewStatsInner(r){const used=ewRows(r).filter(ewHas);const timed=used.map(x=>ewDur(x.clip)).filter(x=>x!=null);const total=timed.reduce((a,b)=>a+b,0);
+  const mix=EW_TYPES.map(t=>({t,n:used.filter(x=>x.type===t.v).length})).filter(x=>x.n);const tgt=ewTarget(r);
+  return `<span>⏱ <b>${timed.length?fmtSecs(total):"—"}</b> ${timed.length?`total from ${timed.length} clip${timed.length===1?"":"s"} with in–out times`:"add in–out times like 0:12–0:18 to see a total"}</span>${mix.length?`<span>${mix.map(x=>`<i class="ew-chip t-${slug(x.t.v)}">${esc(x.t.l)} ${x.n}</i>`).join("")}</span>`:""}${tgt?`<span class="ew-tgt">${esc(tgt)}</span>`:""}`;}
+let ewTrip={open:false,trip:"",day:"",all:false,pick:null};
+const ewGuessType=t=>/drone|aerial|🚁|birds?.?eye/i.test(t)?"Drone":/talk|intro|to camera|vlog|interview|selfie|walk-and-talk/i.test(t)?"Talking head":/voice ?over|\bvo\b|narrat/i.test(t)?"Voiceover":"B-roll";
+function ewTripDefault(r){const m=trips.filter(t=>t.group&&t.group===r.group).sort((a,b)=>(b.start||"")<(a.start||"")?-1:1);return (m[0]||trips.slice().sort((a,b)=>(b.start||"")<(a.start||"")?-1:1)[0]||{}).id||"";}
+function ewTripShots(t,day,all){const out=[];tripDays(t).forEach((d,i)=>{if(day&&d!==day)return;const x=t.days[d];if(!x)return;x.shots.forEach((s,j)=>{if(!s.t.trim())return;if(!all&&!s.done)return;out.push({key:t.id+"|"+d+"|"+j,d,di:i+1,j,t:s.t,done:s.done});});});return out;}
+function ewPickerHTML(r){if(!ewTrip.open)return "";
+  if(!trips.length)return `<div class="ew-pick"><b>＋ Add clips from a trip</b><p class="hint" style="margin:6px 0 0">You don't have any trips yet. Plan one on the Trips page and tick shots as you film them.</p><div class="st-acts"><button type="button" class="btn sm" data-ewtripclose>Close</button></div></div>`;
+  const t=trips.find(x=>x.id===ewTrip.trip)||trips.find(x=>x.id===ewTripDefault(r));if(!t)return "";
+  const have=new Set(ewRows(r).map(x=>x.src).filter(Boolean));const shots=ewTripShots(t,ewTrip.day,ewTrip.all);
+  if(!ewTrip.pick)ewTrip.pick=new Set(shots.filter(s=>!have.has(s.key)).map(s=>s.key));
+  const n=shots.filter(s=>ewTrip.pick.has(s.key)&&!have.has(s.key)).length;
+  return `<div class="ew-pick"><div class="ew-pick-top"><b>＋ Add clips from a trip</b>
+      <select class="pick neutral" data-ewtripf="trip" aria-label="Trip">${trips.map(x=>`<option value="${x.id}"${x.id===t.id?" selected":""}>${esc(x.name||"Untitled trip")}</option>`).join("")}</select>
+      <select class="pick neutral" data-ewtripf="day" aria-label="Day"><option value="">All days</option>${tripDays(t).map((d,i)=>`<option value="${d}"${ewTrip.day===d?" selected":""}>Day ${i+1} · ${fmtDate(d)}</option>`).join("")}</select>
+      <label class="ew-all"><input type="checkbox" data-ewtripf="all"${ewTrip.all?" checked":""}> Include shots not filmed yet</label></div>
+    ${shots.length?`<ul class="ew-shots">${shots.map(s=>{const used=have.has(s.key);return `<li class="${used?"used":""}"><label><input type="checkbox" data-ewshot="${esc(s.key)}"${used?" disabled checked":ewTrip.pick.has(s.key)?" checked":""}><span>${esc(s.t)}</span><small>Day ${s.di}${s.done?"":" · not filmed"}${used?" · already in this edit":""}</small></label><i class="ew-chip t-${slug(ewGuessType(s.t))}">${ewGuessType(s.t)==="Drone"?"🚁 Drone":ewGuessType(s.t)}</i></li>`;}).join("")}</ul>`
+      :`<p class="hint" style="margin:6px 0">${ewTrip.all?"No shots on this trip yet.":"No filmed shots yet. Tick shots on the trip page as you film them, or include shots not filmed yet."}</p>`}
+    <div class="st-acts"><button type="button" class="btn sm primary" data-ewtripadd${n?"":" disabled"}>Add ${n} clip${n===1?"":"s"}</button><button type="button" class="btn sm" data-ewtripclose>Cancel</button><a class="inline-link" href="#trips/${t.id}" data-ewtripgo>Open trip ›</a></div></div>`;}
+function ewHTML(){
+  const r=rows.find(x=>x.id===sideArg);if(!r)return `<div class="d-top"><div class="d-crumb"><span>Editing Workflow</span></div><button class="icon-btn" id="dClose" aria-label="Close">&times;</button></div><div class="d-scroll" id="dScroll"><p class="empty">This task was deleted.</p></div>`;
+  const list=ewRows(r);const n=Math.max(7,ewShown,list.length+1);const dis=readOnly?" disabled":"";const def=r.dest||groupOf(r.group).def||"";
+  let lastDest=def;
+  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};const ph=EW_COLS.map(c=>c.k==="dest"?(lastDest||"Destination"):c.ph);if(x.dest)lastDest=x.dest;
+    return `<tr data-ewrow="${i}"${x.done?' class="done"':""}><td class="ew-n"><span class="ew-drag" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span>${i+1}</span></td>
+      <td class="ew-ty"><select class="ew-sel${x.type?" t-"+slug(x.type):""}" data-ewtype="${i}" aria-label="Clip type ${i+1}"${dis}><option value="">Type</option>${EW_TYPES.map(t=>`<option value="${t.v}"${x.type===t.v?" selected":""}>${t.l}</option>`).join("")}</select></td>
+      ${EW_COLS.map((c,j)=>`<td><input class="ew-in" data-ew="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0||c.k==="dest"?esc(ph[j]):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off" spellcheck="false"${dis}></td>`).join("")}
+      <td class="ew-ck"><input type="checkbox" data-ewdone="${i}"${x.done?" checked":""} aria-label="Clip ${i+1} added to the edit"${dis}></td></tr>`;}).join("");
+  const used=list.filter(ewHas);const filled=used.length,done=used.filter(x=>x.done).length;const sibs=ewSiblings(r);
+  const others=PLATFORMS.filter(p=>p.code!==r.platform&&!sibs.some(s=>s.platform===p.code));
+  return `<div class="d-top"><div class="d-crumb"><button class="btn sm" id="ewBack">&#8249; Back to task</button><span>✂ Editing Workflow</span>${filled?`<span class="pill t-pink">${done}/${filled} in the edit</span>`:""}</div><button class="icon-btn" id="dClose" aria-label="Close">&times;</button></div>
+  <div class="d-scroll" id="dScroll">
+    <h2 class="ew-title">${esc(r.task||"Untitled")}</h2>
+    <p class="hint ew-sub">${esc([r.platform,r.format,r.aspect,def].filter(Boolean).join(" · "))}${safeUrl(r.footLink)?` · <a href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener">Footage folder ↗</a>`:""}</p>
+    <div class="ew-stats">${ewStatsInner(r)}</div>
+    ${readOnly?"":`<div class="st-acts" style="margin:0 0 10px"><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button></div>`}${ewPickerHTML(r)}
+    <div class="ew-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:22%"><col style="width:15%"><col style="width:16%"><col><col style="width:34px"></colgroup>
+      <thead><tr><th class="ew-n">#</th><th>Type</th>${EW_COLS.map(c=>`<th>${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Added to the edit">✓</th></tr></thead><tbody id="ewBody">${body}</tbody></table></div>
+    <p class="hint">Tab moves to the next box. Enter goes to the next line and adds a new one at the bottom. Drag ⋮⋮ to put clips in story order. Tick ✓ once a clip is in your edit.</p>
+    <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
+    ${readOnly?"":`<section class="d-sec ew-ver"><h3>Other platform versions <span>reuse this clip list</span></h3>
+      ${sibs.length?`<ul class="ew-sibs">${sibs.map(x=>{const k=ewFilled(x);return `<li><span class="code-chip p-${x.platform||"none"}">${esc(x.platform||"—")}</span><span class="ew-sn">${esc(x.task||"Untitled")}<small>${esc(x.format||"")}${k?` · ${k} clip${k===1?"":"s"} already`:" · no clips yet"}</small></span><button type="button" class="btn sm" data-ewsend="${x.id}">${k?"Replace with this list":"Send this list"}</button><button type="button" class="btn sm" data-ewgo="${x.id}">Open</button></li>`;}).join("")}</ul>`:`<p class="hint" style="margin:0 0 8px">No other versions of this task yet.</p>`}
+      ${others.length?`<div class="dd-add"><select class="pick neutral" id="ewNewPlat" aria-label="Platform for the new version">${others.map(p=>`<option value="${p.code}">${esc(p.name)}</option>`).join("")}</select><button type="button" class="btn sm" id="ewMakeVer">+ Make a version with this clip list</button></div>`:""}
+      <p class="hint" style="margin:6px 0 0">Copies are sent with ✓ ticks cleared, so each version can be edited to its own length.</p></section>`}
+  </div>`;
+}
+function ewSave(r,list,delay){while(list.length&&!ewHas(list[list.length-1])&&!list[list.length-1].done)list.pop();update(r.id,{edit:{rows:list}},delay);}
+function ewFocus(i,k){const n=drawer.querySelector(`[data-ew="${i}|${k||"f"}"]`);if(n){n.focus();n.scrollIntoView({block:"nearest"});}}
+const ewList=r=>ewRows(r).map(x=>Object.assign({},x));
+drawer.addEventListener("input",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;if(!el.dataset.ew)return;const r=rows.find(x=>x.id===sideArg);if(!r)return;
+  const [i,k]=el.dataset.ew.split("|");const list=ewList(r);while(list.length<=+i)list.push({});list[+i][k]=el.value.slice(0,300);ewSave(r,list,700);if(k==="clip"){const st=drawer.querySelector(".ew-stats");if(st)st.innerHTML=ewStatsInner(rows.find(x=>x.id===sideArg)||r);}});
+drawer.addEventListener("keydown",e=>{if(sideMode!=="editwf")return;const el=e.target;if(!el.dataset||!el.dataset.ew||e.key!=="Enter"||e.isComposing)return;e.preventDefault();
+  const r=rows.find(x=>x.id===sideArg);if(!r)return;const i=+el.dataset.ew.split("|")[0];const total=drawer.querySelectorAll("#ewBody tr").length;
+  if(i+1>=total){ewShown=total+1;renderSide();}ewFocus(i+1,"f");});
+drawer.addEventListener("change",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;const r=rows.find(x=>x.id===sideArg);if(!r)return;
+  if(el.dataset.ewdone!=null){const i=+el.dataset.ewdone;const list=ewList(r);while(list.length<=i)list.push({});list[i].done=el.checked;ewSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewdone="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
+  if(el.dataset.ewtype!=null){const i=+el.dataset.ewtype;const list=ewList(r);while(list.length<=i)list.push({});list[i].type=el.value;ewSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewtype="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
+  if(el.dataset.ewedited!=null){update(r.id,{pipe:Object.assign({},r.pipe,{edited:el.checked})},0);render();return;}
+  const tf=el.dataset.ewtripf;if(tf){ewTrip=Object.assign({},ewTrip,{[tf]:tf==="all"?el.checked:el.value,pick:tf==="all"?ewTrip.pick:null});if(tf==="trip")ewTrip.day="";renderSide();return;}
+  if(el.dataset.ewshot){if(!ewTrip.pick)ewTrip.pick=new Set();if(el.checked)ewTrip.pick.add(el.dataset.ewshot);else ewTrip.pick.delete(el.dataset.ewshot);const b=drawer.querySelector("[data-ewtripadd]");const n=drawer.querySelectorAll("[data-ewshot]:checked:not(:disabled)").length;if(b){b.disabled=!n;b.textContent=`Add ${n} clip${n===1?"":"s"}`;}return;}});
+drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.find(x=>x.id===sideArg);
+  if(e.target.closest("#ewBack")){const id=sideArg;sideMode=null;sideArg=null;ewShown=7;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
+  const go=e.target.closest("[data-ewgo]");if(go){ewShown=7;sideArg=go.dataset.ewgo;renderSide();return;}
+  if(!r||readOnly)return;
+  if(e.target.closest("[data-ewtrip]")){ewTrip=ewTrip.open?{open:false,trip:"",day:"",all:false,pick:null}:{open:true,trip:ewTripDefault(r),day:"",all:false,pick:null};renderSide();return;}
+  if(e.target.closest("[data-ewtripclose]")){ewTrip={open:false,trip:"",day:"",all:false,pick:null};renderSide();return;}
+  if(e.target.closest("[data-ewtripgo]")){ewTrip.open=false;closeTask();return;}
+  if(e.target.closest("[data-ewtripadd]")){const t=trips.find(x=>x.id===ewTrip.trip)||trips.find(x=>x.id===ewTripDefault(r));if(!t)return;const have=new Set(ewRows(r).map(x=>x.src).filter(Boolean));
+    const add=ewTripShots(t,ewTrip.day,ewTrip.all).filter(s=>ewTrip.pick&&ewTrip.pick.has(s.key)&&!have.has(s.key));if(!add.length)return;
+    const list=ewList(r).filter(ewHas);add.forEach(s=>list.push({f:s.t.slice(0,300),dest:t.dest||r.dest||"",clip:"",loc:`${t.name||"Trip"} › Day ${s.di}`.slice(0,300),type:ewGuessType(s.t),src:s.key,done:false}));
+    ewSave(r,list,0);ewTrip={open:false,trip:"",day:"",all:false,pick:null};tvToast(`Added ${add.length} clip${add.length===1?"":"s"} from ${t.name||"your trip"}`);renderSide();return;}
+  if(e.target.closest("#ewAdd")){ewShown=Math.max(7,drawer.querySelectorAll("#ewBody tr").length)+5;const i=drawer.querySelectorAll("#ewBody tr").length;renderSide();ewFocus(i,"f");return;}
+  const cp=e.target.closest("#ewCopy");if(cp){const txt=ewRows(r).filter(ewHas).map((x,i)=>`${i+1}. ${[x.type,x.f,x.dest,x.clip,x.loc].filter(Boolean).join(" · ")}${x.done?" ✓":""}`).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{cp.textContent="✓ Copied";},()=>{cp.textContent="Couldn't copy";});setTimeout(()=>{if(cp.isConnected)cp.textContent="Copy as list";},2000);return;}
+  const sd=e.target.closest("[data-ewsend]");if(sd){const t=rows.find(x=>x.id===sd.dataset.ewsend);if(!t)return;
+    if(ewFilled(t)&&!sd.classList.contains("armed")){sd.classList.add("armed");sd.textContent="Tap again to replace";setTimeout(()=>{if(sd.isConnected){sd.classList.remove("armed");sd.textContent="Replace with this list";}},3500);return;}
+    update(t.id,{edit:{rows:ewRows(r).filter(ewHas).map(x=>Object.assign({},x,{done:false}))}},0);tvToast(`Clip list sent to the ${t.platform||""} version`);renderSide();return;}
+  if(e.target.closest("#ewMakeVer")){const pl=($("ewNewPlat")||{}).value;if(!pl)return;const c=duplicateTask(r.id,pl);if(c){const fm=fmtsFor(pl,"");if(c.format&&!(PLAT_FORMATS[pl]||[]).includes(c.format))update(c.id,{format:fm.length===1?fm[0]:""},0);tvToast(`Made a ${platOf(pl).name} version with this clip list`);render();renderSide();}return;}
+});
+/* drag ⋮⋮ to reorder clips */
+drawer.addEventListener("pointerdown",e=>{if(sideMode!=="editwf"||readOnly)return;const h=e.target.closest(".ew-drag");if(!h)return;const tr=h.closest("tr");e.preventDefault();
+  ewDrag={tr,pid:e.pointerId,from:+tr.dataset.ewrow};tr.classList.add("ew-dragging");try{h.setPointerCapture(e.pointerId);}catch(x){}});
+drawer.addEventListener("pointermove",e=>{const d=ewDrag;if(!d||e.pointerId!==d.pid)return;e.preventDefault();const over=document.elementFromPoint(e.clientX,e.clientY);const t=over&&over.closest("#ewBody tr");
+  if(t&&t!==d.tr){const all=Array.from(t.parentNode.children);if(all.indexOf(d.tr)<all.indexOf(t))t.after(d.tr);else t.before(d.tr);}
+  const sc=$("dScroll");if(sc){const R=sc.getBoundingClientRect();if(e.clientY<R.top+50)sc.scrollTop-=10;else if(e.clientY>R.bottom-50)sc.scrollTop+=10;}});
+function ewDragEnd(e){const d=ewDrag;if(!d||(e&&e.pointerId!==d.pid))return;ewDrag=null;d.tr.classList.remove("ew-dragging");const r=rows.find(x=>x.id===sideArg);if(!r)return;
+  const order=Array.from(drawer.querySelectorAll("#ewBody tr")).map(t=>+t.dataset.ewrow);const old=ewList(r);const list=order.map(i=>old[i]||{});ewSave(r,list,0);renderSide();}
+drawer.addEventListener("pointerup",ewDragEnd);drawer.addEventListener("pointercancel",ewDragEnd);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");if(!b)return;e.preventDefault();ewShown=7;ewTrip={open:false,trip:"",day:"",all:false,pick:null};openSide("editwf",b.dataset.ewopen);setTimeout(()=>ewFocus(Math.min(ewFilled(rows.find(x=>x.id===b.dataset.ewopen)||{}),6),"f"),60);});
+
 let linkReturn=[];
 function renderDrawer(){
   const r=rows.find(x=>x.id===openId);
@@ -4647,7 +4893,7 @@ function renderDrawer(){
       ${idea?"":`<section class="d-sec pipe-sec">
         <h3>Footage &amp; editing <span>${pipeDone(r)} of 4 done</span></h3>
         ${pipeDone(r)===4&&r.status!=="Published"&&r.status!=="Scheduled"?`<p class="pipe-note ok">✓ Ready to schedule. Change the status to Scheduled when it's set to post.</p>`:pipeBlock(r)?`<p class="pipe-note warn">⚠ ${pipeBlock(r)}: this posts ${fmtDate(r.date)}.</p>`:""}
-        <ul class="pipe-list">${PIPE.map(x=>`<li class="${r.pipe[x.k]?"done":""}"><label><input type="checkbox" data-pipe="${x.k}"${r.pipe[x.k]?" checked":""}${dis}><span>${x.l}</span></label>${x.k==="saved"?`<div class="link-in pipe-link"><input type="url" inputmode="url" autocomplete="off" id="dFoot" data-f="footLink" value="${esc(r.footLink)}" placeholder="Link to the footage folder (Drive, iCloud, Dropbox)"${dis}>${safeUrl(r.footLink)?`<a class="btn sm" href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>`:""}</div>`:""}</li>`).join("")}</ul>
+        <ul class="pipe-list">${PIPE.map(x=>`<li class="${r.pipe[x.k]?"done":""}"><label><input type="checkbox" data-pipe="${x.k}"${r.pipe[x.k]?" checked":""}${dis}><span>${x.l}</span></label>${x.k==="saved"?`<div class="link-in pipe-link"><input type="url" inputmode="url" autocomplete="off" id="dFoot" data-f="footLink" value="${esc(r.footLink)}" placeholder="Link to the footage folder (Drive, iCloud, Dropbox)"${dis}>${safeUrl(r.footLink)?`<a class="btn sm" href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>`:""}</div>`:""}${x.k==="edited"?`<button type="button" class="btn sm ew-open" data-ewopen="${r.id}">✂ Editing Workflow${ewFilled(r)?` · ${ewFilled(r)} clip${ewFilled(r)===1?"":"s"}`:""}</button>`:""}</li>`).join("")}</ul>
       </section>`}
 
       <section class="d-sec">
