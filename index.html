@@ -1463,7 +1463,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
         <h1>Production <span class="hl">project</span> list</h1>
         <p class="sub">Every task from the destination pages, sorted into status sections by date. Change a status here or on its page and the task moves.</p>
       </div>
-      <nav class="subtabs" aria-label="Production views"><a href="#production" data-psub="">Production list</a><a href="#production/feed" data-psub="feed">📱 Feed preview</a><a href="#production/archive" data-psub="archive">🗄 Archive</a></nav>
+      <nav class="subtabs" aria-label="Production views"><a href="#production" data-psub="">Production list</a><a href="#production/feed" data-psub="feed">📱 Feed preview</a><a href="#production/archive" data-psub="archive">🗄 Archive</a><a href="#trips" data-psub="trips">🧳 Trips</a></nav>
       <div id="prodFeed" hidden></div>
       <div id="prodArchive" hidden></div>
       <div id="prodMain">
@@ -1481,10 +1481,11 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 
     <section id="view-trips" class="view" hidden>
       <div class="page-head">
-        <p class="eyebrow">Page 04 · Trips</p>
+        <p class="eyebrow">Production list · Trips</p>
         <h1>Trip <span class="hl">mode</span></h1>
         <p class="sub">Plan each trip day by day: shoot days, a shot list for every day, your gear, and a posting plan for after you're home.</p>
       </div>
+      <nav class="subtabs" aria-label="Production views"><a href="#production">Production list</a><a href="#production/feed">📱 Feed preview</a><a href="#production/archive">🗄 Archive</a><a href="#trips" aria-current="page">🧳 Trips</a></nav>
       <div id="tripsBody"></div>
     </section>
 
@@ -1894,7 +1895,7 @@ function metricsFor(platform,format){
   if(platform==="IG"&&IG_VIDEO.includes(format))set=set.slice(0,2).concat(["watchTime"],set.slice(2));
   return set.map(k=>Object.assign({},M[k],{l:(LABELS[platform]||{})[k]||M[k].l}));
 }
-const VIEWS=[{key:"production",page:"01",name:"Production List"},{key:"dashboard",page:"02",name:"Calendar Dashboard"},{key:"yearly",page:"02",name:"Calendar Dashboard · Yearly",hidden:true},{key:"brands",page:"03",name:"Brands & Collabs"},{key:"trips",page:"04",name:"Trips"}].concat(GROUPS.map(g=>({key:g.key,page:g.page,name:g.title})));
+const VIEWS=[{key:"production",page:"01",name:"Production List"},{key:"dashboard",page:"02",name:"Calendar Dashboard"},{key:"yearly",page:"02",name:"Calendar Dashboard · Yearly",hidden:true},{key:"brands",page:"03",name:"Brands & Collabs"},{key:"trips",page:"01",name:"Production List · Trips",hidden:true}].concat(GROUPS.map(g=>({key:g.key,page:g.page,name:g.title})));
 const IC_CAROUSEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3" width="13.5" height="13.5" rx="3.2" fill="currentColor" opacity=".55"/><rect x="3" y="7.5" width="13.5" height="13.5" rx="3.2" fill="currentColor"/></svg>';
 const IC_PHOTO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="4.5"/><circle cx="9" cy="9.5" r="1.8" fill="currentColor" stroke="none"/><path d="M4 17.5l4.6-4.6a1.6 1.6 0 0 1 2.2 0L16 18M14 15.5l1.8-1.8a1.6 1.6 0 0 1 2.2 0L20.5 16"/></svg>';
 const IC_REEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" fill="currentColor"/></svg>';
@@ -2101,7 +2102,7 @@ async function connect(){
   {let ttFirst=true;db.doc("settings/ttconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ttConn=d&&d.relay?d:null;if(ttFirst){ttFirst=false;ttHandlePending();if(ttConn&&ttConn.at)setTimeout(()=>ttSync(false),4000);}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
-  db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=3)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:3}).catch(()=>{});scheduleRender();}},()=>{});
+  db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=4)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:4}).catch(()=>{});scheduleRender();}},()=>{});
   db.doc("settings/followers").onSnapshot(snap=>{if(folDirty||folInflight)return;followers=normFollowers(snap.exists?snap.data():null);scheduleRender();},()=>{});
   db.collection("tasks").onSnapshot(onSnap,err=>{
     clearTimeout(loadTimer);
@@ -2527,10 +2528,10 @@ let current="dashboard";
 const NKEY="blyssful-nav-order-v1";
 let navOrder=VIEWS.filter(v=>!v.hidden).map(v=>v.key);
 function orderedViews(){return navOrder.map(k=>VIEWS.find(v=>v.key===k)).filter(v=>v&&!v.hidden).concat(VIEWS.filter(v=>!v.hidden&&!navOrder.includes(v.key)));}
-const navKey=k=>k==="yearly"?"dashboard":k;
+const navKey=k=>k==="yearly"?"dashboard":k==="trips"?"production":k;
 function pageNum(k){return pad(orderedViews().findIndex(v=>v.key===navKey(k))+1);}
 function migrateNav(o,v){if(!Array.isArray(o))return o;let r=v>=2?o.filter(k=>k!=="yearly"):["production"].concat(o.filter(k=>k!=="production"&&k!=="yearly"));
-  if(!(v>=3)&&!r.includes("trips")){const i=r.indexOf("brands");r=i>=0?r.slice(0,i+1).concat(["trips"],r.slice(i+1)):r.concat(["trips"]);}return r;}
+  if(!(v>=3)&&!r.includes("trips")){const i=r.indexOf("brands");r=i>=0?r.slice(0,i+1).concat(["trips"],r.slice(i+1)):r.concat(["trips"]);}if(!(v>=4))r=r.filter(k=>k!=="trips");return r;}
 function renderNav(){
   const nav=$("pages");const sl=nav.scrollLeft;
   nav.innerHTML=orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}" draggable="false"><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
@@ -2543,9 +2544,9 @@ function renderNav(){
 function applyNavOrder(o){if(!Array.isArray(o))return;const clean=o.filter((k,i)=>VIEWS.some(v=>v.key===k)&&o.indexOf(k)===i);if(!clean.length)return;navOrder=clean;renderNav();}
 async function setNavOrder(o){
   applyNavOrder(o);render();
-  if(mode!=="live"){try{localStorage.setItem(NKEY,JSON.stringify({order:navOrder,v:3}));}catch(e){}return;}
+  if(mode!=="live"){try{localStorage.setItem(NKEY,JSON.stringify({order:navOrder,v:4}));}catch(e){}return;}
   if(readOnly)return;
-  try{await db.doc("settings/nav").set({order:navOrder,v:3});}catch(e){notice(`<span class="grow">The new tab order didn't save. Check your connection and try again.</span>`);}
+  try{await db.doc("settings/nav").set({order:navOrder,v:4});}catch(e){notice(`<span class="grow">The new tab order didn't save. Check your connection and try again.</span>`);}
 }
 renderNav();
 function setUpg(open){const p=$("upgPop"),b=$("upgBtn");if(!p||!b)return;p.hidden=!open;b.setAttribute("aria-expanded",String(open));}
