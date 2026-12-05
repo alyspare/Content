@@ -581,7 +581,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--card);z-index:41;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.25)}
 .d-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .d-crumb{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:600;min-width:0;flex-wrap:wrap}
-.d-scroll{overflow-y:auto;padding:14px 20px 40px;display:grid;gap:24px;align-content:start;-webkit-overflow-scrolling:touch;flex:1}
+.d-scroll{overflow-y:auto;padding:14px 20px 40px;display:grid;gap:24px;align-content:start;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);-webkit-overflow-scrolling:touch;flex:1}
 .d-title{font:700 24px/1.2 var(--font-display);letter-spacing:-.02em;border:1px solid transparent;border-radius:10px;padding:6px 8px;resize:none;width:100%;background:transparent;color:var(--ink);overflow:hidden}
 .d-title:hover{border-color:var(--line)}
 .d-title:focus{outline:none;border-color:var(--sage-ink);background:#fff}
@@ -4806,11 +4806,11 @@ function ewHTML(){
     <h2 class="ew-title">${esc(r.task||"Untitled")}</h2>
     <p class="hint ew-sub">${esc([r.platform,r.format,r.aspect,def].filter(Boolean).join(" · "))}${safeUrl(r.footLink)?` · <a href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener">Footage folder ↗</a>`:""}</p>
     <div class="ew-stats">${ewStatsInner(r)}</div>
-    ${readOnly?"":`<div class="st-acts" style="margin:0 0 10px"><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button></div>`}${ewPickerHTML(r)}
     <div class="ew-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:22%"><col style="width:15%"><col style="width:16%"><col><col style="width:34px"></colgroup>
       <thead><tr><th class="ew-n">#</th><th>Type</th>${EW_COLS.map(c=>`<th>${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Added to the edit">✓</th></tr></thead><tbody id="ewBody">${body}</tbody></table></div>
     <p class="hint">Tab moves to the next box. Enter goes to the next line and adds a new one at the bottom. Drag ⋮⋮ to put clips in story order. Tick ✓ once a clip is in your edit.</p>
-    <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
+    <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
+    ${ewPickerHTML(r)}
     ${ewTyHTML(r,dis)}
     ${readOnly?"":`<section class="d-sec ew-ver"><h3>Other platform versions <span>reuse this clip list</span></h3>
       ${sibs.length?`<ul class="ew-sibs">${sibs.map(x=>{const k=ewFilled(x);return `<li><span class="code-chip p-${x.platform||"none"}">${esc(x.platform||"—")}</span><span class="ew-sn">${esc(x.task||"Untitled")}<small>${esc(x.format||"")}${k?` · ${k} clip${k===1?"":"s"} already`:" · no clips yet"}</small></span><button type="button" class="btn sm" data-ewsend="${x.id}">${k?"Replace with this list":"Send this list"}</button><button type="button" class="btn sm" data-ewgo="${x.id}">Open</button></li>`;}).join("")}</ul>`:`<p class="hint" style="margin:0 0 8px">No other versions of this task yet.</p>`}
