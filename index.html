@@ -580,6 +580,31 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.cl-bar .cl-q{flex:1 1 220px;max-width:340px;height:36px;background:#fff;border:1px solid var(--line)}
+.cl-sort{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:600;font-size:13px}
+.cl-files{display:grid;gap:12px}
+.cl-file{padding:0;overflow:hidden}
+.cl-fh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--wash);border-bottom:2px solid #E7A9C4}
+.cl-fh h3{margin:0;font-size:15px;overflow-wrap:anywhere}.cl-fh span{font-size:12px;color:var(--muted);white-space:nowrap}
+.cl-list{list-style:none;margin:0;padding:0}
+.cl-e{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 14px;border-bottom:1px solid #D9E3EE}
+.cl-e:last-child{border-bottom:0}.cl-e.on{background:#FDF6F9}
+.cl-ck{width:18px;height:18px;margin:3px 0 0;accent-color:#8E2C5D}
+.cl-main{display:grid;gap:6px;min-width:0}
+.cl-l1,.cl-l2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.cl-time{font-variant-numeric:tabular-nums;font-size:14px}
+.cl-l1 .cl-ty{width:auto;height:auto;padding:1px 7px;border-radius:6px;background:var(--wash);font-size:11.5px}
+.cl-tag{font-size:11.5px;background:var(--wash);border-radius:6px;padding:1px 7px}
+.cl-plats{display:inline-flex;flex-wrap:wrap;gap:4px}.cl-plats .code-chip{gap:4px}.cl-plats i{font-style:normal;font-weight:500;opacity:.85}
+.cl-loc{font-size:12px;color:var(--muted)}
+.cl-uses{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--muted)}
+.cl-use{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px 2px 3px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;max-width:100%}
+.cl-use:hover{background:var(--wash)}.cl-use small{color:var(--muted)}
+.cl-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cl-best{font-size:17px;font-weight:700}
+.cl-np{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#FCDDBE;color:#9A470A;white-space:nowrap}
+p.hint.cl-unnamed{color:#fff;opacity:.92;margin-top:10px}
+@media (max-width:640px){.cl-e{grid-template-columns:auto minmax(0,1fr)}.cl-side{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}.cl-bar .cl-q{max-width:none}.cl-sort{margin-left:0}}
 .fs-box{margin:8px 0 2px 28px}
 .fs-tbl{min-width:0}.fs-tbl th{font-size:10px}.fs-tbl td.fs-cp{text-align:center}
 .fs-tip{margin:6px 0 0;font-size:11.5px}
@@ -3913,6 +3938,7 @@ function igDetailHTML(key,g,ideas,gid){
 function renderGroup(key){
   const g=groupOf(key);
   if(key==="misc"&&igDetail==="destinations"){renderDestDir($("view-"+key),g);return;}
+  if(igDetail==="clips"){renderClipLib($("view-"+key),g,key);return;}
   const listAll=rows.filter(r=>inG(r,key)&&r.status&&!r.archived).sort(byDate);
   const list=key==="misc"?listAll.filter(destMatch):listAll;
   const ideas=rows.filter(r=>r.group===key&&!r.status);
@@ -3933,7 +3959,7 @@ function renderGroup(key){
       <h1><span class="hl">${esc(g.name)}</span>${g.plain?"":" Content"}</h1>
       <p class="sub">${esc(g.lead)} Type the task and pick the rest from the lists. Tap a column name to sort. Open a task to add its destination, photo, description, sub-tasks and results.</p>
     </div>
-    ${key==="misc"?destSubtabs(false)+destChipsHTML(listAll):""}
+    ${pageSubtabs(key,"list")}${key==="misc"?destChipsHTML(listAll):""}
     <div class="sumstrip">
       <div class="sum">Tasks <b>${list.length}</b></div><button class="sum jump" data-jump="tbl-${key}-ideation"><span class="dot" style="background:var(--accent-ink)"></span>Ideation <b>${ideas.length}</b></button>${sums}
       <div class="sum">Next post <b>${next?fmtDate(next.date):"—"}</b></div>
@@ -4747,7 +4773,9 @@ function destChipsHTML(all){const idx=destIndex(all);const ds=[...idx.values()].
   const chip=(t,v,l,n,cls)=>{const on=destF.t===t&&destF.v===v||(!t&&!destF.v);return `<button type="button" class="dstchip${cls?" "+cls:""}${on?" on":""}" data-destchip="${t}|${esc(v)}" aria-pressed="${on}">${esc(l)} <b>${n}</b></button>`;};
   if(!ds.length)return "";
   return `<div class="dstchips" role="group" aria-label="Filter by destination">${chip("","","All",all.length)}${ds.map(d=>chip("d",d.k,d.name,d.n)).join("")}${Object.keys(regs).sort().map(g=>chip("r",g,g,regs[g],"reg")).join("")}${none?chip("none","1","No destination",none,"reg"):""}</div>`;}
-function destSubtabs(dir){return `<nav class="subtabs dsubtabs" aria-label="Travel Misc views"><a href="#misc"${dir?"":' aria-current="page"'}>Planning List</a><a href="#misc/destinations"${dir?' aria-current="page"':""}>📍 Destinations</a></nav>`;}
+function pageSubtabs(key,on){const t=[["list","Planning List",`#${key}`]];if(key==="misc")t.push(["dest","📍 Destinations","#misc/destinations"]);t.push(["clips","🎞 Clip Library",`#${key}/clips`]);
+  return `<nav class="subtabs dsubtabs" aria-label="${esc(groupOf(key).name)} views">${t.map(([k,l,h])=>`<a href="${h}"${k===on?' aria-current="page"':""}>${l}</a>`).join("")}</nav>`;}
+function destSubtabs(dir){return pageSubtabs("misc",dir?"dest":"list");}
 function destStats(list,k){const ts=list.filter(r=>destKey(r.dest)===k);const pub=ts.filter(r=>r.status==="Published");const res=pub.filter(hasResults);
   const best=res.slice().sort((a,b)=>(erOf(b.metrics)||0)-(erOf(a.metrics)||0))[0]||null;
   const last=pub.map(r=>r.date).filter(Boolean).sort().pop()||"";const next=ts.filter(r=>r.status!=="Published"&&r.date&&r.date>=TODAY).map(r=>r.date).sort()[0]||"";
@@ -5155,19 +5183,19 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");
 const ewPop=document.createElement("div");ewPop.className="ew-pop";ewPop.setAttribute("role","listbox");ewPop.hidden=true;document.body.appendChild(ewPop);let ewPopFor=null,ewPopList=[];
 function ewPopHide(){ewPop.hidden=true;ewPopFor=null;}
 let ewPopCand=null;
-function ewPopShow(el,list){if(list){ewPopList=list;ewPopCand=el;}const q=el.value.trim().toLowerCase();const opts=ewPopList.map(p=>typeof p==="string"?{v:p}:p).filter(p=>!q||p.v.toLowerCase().includes(q));
+function ewPopShow(el,list){if(list){ewPopList=list;ewPopCand=el;}const q=el.value.trim().toLowerCase();if(!q&&el.dataset&&el.dataset.ew&&el.dataset.ew.endsWith("|f")){ewPopHide();return;}const opts=ewPopList.map(p=>typeof p==="string"?{v:p}:p).filter(p=>!q||p.v.toLowerCase().includes(q));
   if(!opts.length||(opts.length===1&&opts[0].v.toLowerCase()===q)){ewPopHide();return;}
   ewPopFor=el;ewPop.innerHTML=opts.slice(0,40).map(p=>`<button type="button" role="option" data-ewpick="${esc(p.v)}">${esc(p.v)}${p.s?`<small>${esc(p.s)}</small>`:""}</button>`).join("");ewPop.hidden=false;ewPopPlace();}
 function ewPopPlace(){const el=ewPopFor;if(!el||ewPop.hidden)return;if(!el.isConnected){ewPopHide();return;}const r=el.getBoundingClientRect();const vv=window.visualViewport;
   const vTop=vv?vv.offsetTop:0,vH=vv?vv.height:innerHeight,vW=vv?vv.width:innerWidth,vLeft=vv?vv.offsetLeft:0;const h=ewPop.offsetHeight,w=Math.max(r.width,180);
   let top=r.bottom+4;if(top+h>vTop+vH-8&&r.top-h-4>vTop+8)top=r.top-h-4;top=Math.max(vTop+8,Math.min(top,vTop+vH-h-8));
   const left=Math.max(vLeft+8,Math.min(r.left,vLeft+vW-w-8));ewPop.style.top=top+"px";ewPop.style.left=left+"px";ewPop.style.width=w+"px";}
-document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():null):el.id==="dDest"?destSugg(openId):ds.fs&&ds.fs.endsWith("|store")?storeSugg():ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
+document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():ds.ew&&ds.ew.endsWith("|f")?clipFileSugg(sideArg):null):el.id==="dDest"?destSugg(openId):ds.fs&&ds.fs.endsWith("|store")?storeSugg():ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
 document.addEventListener("focusout",e=>{if(e.target===ewPopFor)setTimeout(()=>{if(document.activeElement!==ewPopFor)ewPopHide();},150);});
 document.addEventListener("input",e=>{if(e.target===ewPopFor||e.target===ewPopCand)ewPopShow(e.target);});
 document.addEventListener("keydown",e=>{if(e.target===ewPopFor&&e.key==="Escape"&&!ewPop.hidden){e.stopPropagation();ewPopHide();}},true);
 ewPop.addEventListener("pointerdown",e=>e.preventDefault());
-ewPop.addEventListener("click",e=>{const b=e.target.closest("[data-ewpick]");const el=ewPopFor;if(!b||!el)return;el.value=b.dataset.ewpick;el.dispatchEvent(new Event("input",{bubbles:true}));ewPopHide();el.focus({preventScroll:true});});
+ewPop.addEventListener("click",e=>{const b=e.target.closest("[data-ewpick]");const el=ewPopFor;if(!b||!el)return;el.value=b.dataset.ewpick;el.dispatchEvent(new Event("input",{bubbles:true}));ewPopHide();if(el.dataset.ew&&el.dataset.ew.endsWith("|f")&&clipFillFrom(el))return;el.focus({preventScroll:true});});
 window.addEventListener("resize",ewPopPlace);if(window.visualViewport){visualViewport.addEventListener("resize",ewPopPlace);visualViewport.addEventListener("scroll",ewPopPlace);}
 document.addEventListener("scroll",ewPopPlace,true);
 /* ---------- Personal Planner bridge (same site: alyspare.github.io) ---------- */
@@ -5207,9 +5235,9 @@ document.addEventListener("click",e=>{
 let tc={metric:"er",dest:"",region:"",plat:"",type:"",shot:"",unused:false,sel:new Set(),n:24,make:null};
 const tcScore=(r,m)=>{const x=r.metrics||{};return m==="reach"?num(x.reach):m==="views"?num(x.views):erOf(x);};
 const tcFmt=(v,m)=>m==="er"?pctTxt(v):fmtCount(v);
-function tcAll(){const fileUse={};rows.forEach(r=>ewRows(r).forEach(x=>{const f=String(x.f||"").trim().toLowerCase();if(f){(fileUse[f]=fileUse[f]||new Set()).add(r.id);}}));
+function tcAll(){const fileUse={};rows.forEach(r=>ewRows(r).forEach(x=>{const f=clipKey(x);if(f){(fileUse[f]=fileUse[f]||new Set()).add(r.id);}}));
   const out=[];rows.filter(r=>r.status==="Published"&&hasResults(r)).forEach(r=>{const sc=tcScore(r,tc.metric);if(!(sc>0))return;
-    ewRows(r).forEach((x,i)=>{if(!ewHas(x))return;const f=String(x.f||"").trim().toLowerCase();const used=f&&fileUse[f]?[...fileUse[f]].filter(id=>id!==r.id).length:0;
+    ewRows(r).forEach((x,i)=>{if(!ewHas(x))return;const f=clipKey(x);const used=f&&fileUse[f]?[...fileUse[f]].filter(id=>id!==r.id).length:0;
       out.push({r,i,x,score:sc,key:r.id+"|"+i,dk:destKey(x.dest||r.dest),dn:x.dest||r.dest||"",used});});});
   return out.sort((a,b)=>b.score-a.score||a.i-b.i);}
 function tcFilter(all){return all.filter(c=>(!tc.dest||c.dk===tc.dest)&&(!tc.region||regionOf(c.dk)===tc.region)&&(!tc.plat||c.r.platform===tc.plat)&&(!tc.type||c.x.type===tc.type)&&(!tc.shot||String(c.x.shot||"").toLowerCase()===tc.shot.toLowerCase())&&(!tc.unused||!c.used));}
@@ -5306,6 +5334,102 @@ drawer.addEventListener("keydown",e=>{const el=e.target;if(!el.dataset||el.datas
   const total=drawer.querySelectorAll("#fsBody tr").length;if(+i+1>=total){fsShown=total+1;renderDrawer();}fsFocus(+i+1,"name");});
 drawer.addEventListener("click",e=>{const b=e.target.closest("[data-fscopy]");if(!b)return;const r=rows.find(x=>x.id===openId);if(!r)return;const x=fsList(r)[+b.dataset.fscopy];if(!x)return;const t=fsFull(x);
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast(`Copied ${t}`),()=>tvToast("Couldn't copy. Select the boxes and copy instead."));});
+/* ---------- Clip Library (per content page): every clip used, once per filename + clip time ---------- */
+const clipTimeKey=v=>String(v||"").toLowerCase().replace(/[\u2012-\u2015\u2212]/g,"-").replace(/\s+/g,"").replace(/^0+(?=\d)/,"");
+const clipFileKey=v=>String(v||"").trim().toLowerCase();
+const clipKey=x=>{const f=clipFileKey(x&&x.f);return f?f+"|"+clipTimeKey(x.clip):"";};
+let cl={q:"",type:"",shot:"",plat:"",unposted:false,sort:"used",sel:new Set(),make:null,n:60,page:""};
+const tDay=r=>r.date||(r.created?new Date(r.created).toISOString().slice(0,10):"");
+function clipEntries(key){const m=new Map();rows.filter(r=>key?inG(r,key):true).forEach(r=>ewRows(r).forEach((x,i)=>{const k=clipKey(x);if(!k)return;let e=m.get(k);
+    if(!e){e={k,fk:clipFileKey(x.f),f:String(x.f).trim(),clip:x.clip||"",type:"",shot:"",dest:"",loc:"",src:"",uses:[]};m.set(k,e);}
+    ["type","shot","dest","loc","src"].forEach(f=>{if(!e[f]&&x[f])e[f]=x[f];});if(!e.dest&&r.dest)e.dest=r.dest;e.uses.push({r,i});}));
+  m.forEach(e=>{const pub=e.uses.filter(u=>u.r.status==="Published");const res=pub.filter(u=>hasResults(u.r));e.best=res.length?Math.max(...res.map(u=>erOf(u.r.metrics)||0)):null;
+    e.posted=pub.length>0;e.tasks=[...new Set(e.uses.map(u=>u.r.id))].length;e.last=e.uses.map(u=>tDay(u.r)).sort().pop()||"";
+    const pf=new Map();e.uses.forEach(u=>{if(u.r.platform){const k=u.r.platform+"|"+(u.r.format||"");pf.set(k,{p:u.r.platform,f:u.r.format||""});}});e.plats=[...pf.values()];});
+  return [...m.values()];}
+function clipFileSugg(skipId){const c=new Map();rows.forEach(r=>{if(r.id===skipId)return;ewRows(r).forEach(x=>{const f=String(x.f||"").trim();if(!f)return;const k=f.toLowerCase();const o=c.get(k)||{v:f,n:0,t:new Set()};o.n++;if(x.clip)o.t.add(x.clip);c.set(k,o);});});
+  return [...c.values()].sort((a,b)=>b.n-a.n||a.v.localeCompare(b.v)).map(o=>({v:o.v,s:`used ${o.n}×${o.t.size?" · "+[...o.t].slice(0,3).join(", "):""}`}));}
+/* picking a known filename fills that row's empty boxes from the clip's last use */
+function clipFillFrom(el){if(sideMode!=="editwf")return false;const r=rows.find(x=>x.id===sideArg);if(!r)return false;const i=+el.dataset.ew.split("|")[0];const fk=clipFileKey(el.value);let src=null;
+  const rich=x=>["type","shot","loc","dest","clip"].filter(k=>x[k]).length;rows.forEach(o=>{if(o.id===r.id)return;ewRows(o).forEach(x=>{if(clipFileKey(x.f)===fk&&(!src||rich(x)>=rich(src)))src=x;});});if(!src)return false;
+  const list=ewList(r);while(list.length<=i)list.push({});const row=list[i];let n=0;["type","shot","loc","dest"].forEach(k=>{if(!row[k]&&src[k]){row[k]=src[k];n++;}});
+  if(!n)return false;ewSave(r,list,0);renderSide();ewFocus(i,"clip");return true;}
+function renderClipLib(sec,g,key){const y=window.scrollY;if(cl.page!==key){cl=Object.assign({},cl,{page:key,sel:new Set(),make:null,n:60});}
+  const all=clipEntries(key);const keys=new Set(all.map(e=>e.k));cl.sel.forEach(k=>{if(!keys.has(k))cl.sel.delete(k);});
+  const q=cl.q.trim().toLowerCase();
+  let list=all.filter(e=>(!q||[e.f,e.clip,e.dest,e.loc,e.shot,...e.uses.map(u=>u.r.task)].join(" ").toLowerCase().includes(q))&&(!cl.type||e.type===cl.type)&&(!cl.shot||String(e.shot).toLowerCase()===cl.shot.toLowerCase())&&(!cl.plat||e.plats.some(x=>x.p===cl.plat))&&(!cl.unposted||!e.posted));
+  const S={used:(a,b)=>b.tasks-a.tasks||b.last.localeCompare(a.last),new:(a,b)=>b.last.localeCompare(a.last),best:(a,b)=>(b.best??-1)-(a.best??-1),az:(a,b)=>a.f.localeCompare(b.f)||clipTimeKey(a.clip).localeCompare(clipTimeKey(b.clip))};
+  list.sort(S[cl.sort]||S.used);
+  /* keep parts of the same file together, in the order the file first appears */
+  const order=[];const byFile=new Map();list.forEach(e=>{if(!byFile.has(e.fk)){byFile.set(e.fk,[]);order.push(e.fk);}byFile.get(e.fk).push(e);});
+  const files=new Set(all.map(e=>e.fk)).size,multi=all.filter(e=>new Set(e.plats.map(x=>x.p)).size>1).length,unp=all.filter(e=>!e.posted).length;
+  const unnamed=rows.filter(r=>inG(r,key)).reduce((n,r)=>n+ewRows(r).filter(x=>ewHas(x)&&!clipFileKey(x.f)).length,0);
+  const dis=readOnly?" disabled":"";
+  const opt=(arr,cur,lab)=>`<option value="">${lab}</option>`+arr.map(([v,l])=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l)}</option>`).join("");
+  const ty=EW_TYPES.filter(t=>all.some(e=>e.type===t.v)).map(t=>[t.v,t.l]);const sh=[...new Set(all.map(e=>String(e.shot||"").trim()).filter(Boolean))].sort().map(v=>[v,v]);
+  const pl=PLATFORMS.filter(p=>all.some(e=>e.plats.some(x=>x.p===p.code))).map(p=>[p.code,p.name]);
+  const entry=e=>{const on=cl.sel.has(e.k);const t=EW_TYPES.find(x=>x.v===e.type);const trip=e.src?trips.find(x=>e.src.startsWith(x.id+"|")):null;
+    const uses=[...new Map(e.uses.map(u=>[u.r.id,u.r])).values()].sort((a,b)=>tDay(a).localeCompare(tDay(b)));
+    return `<li class="cl-e${on?" on":""}">${readOnly?"":`<input type="checkbox" class="cl-ck" data-clsel="${esc(e.k)}"${on?" checked":""} aria-label="Select ${esc(e.f)} ${esc(e.clip)}">`}
+      <div class="cl-main"><div class="cl-l1"><b class="cl-time">${e.clip?esc(e.clip):"Whole clip"}</b>${t?`<span class="ew-sel t-${slug(t.v)} cl-ty">${t.l}</span>`:""}${e.shot?`<span class="cl-tag">${esc(e.shot)}</span>`:""}${e.dest?`<span class="cl-tag">📍 ${esc(e.dest)}</span>`:""}
+        <span class="cl-plats">${e.plats.map(x=>`<span class="code-chip p-${x.p}">${esc(x.p)}${x.f?` <i>${esc(x.f)}</i>`:""}</span>`).join("")}</span></div>
+        <div class="cl-l2">${e.loc?`<span class="cl-loc" title="File location">🗂 ${esc(e.loc)}</span>`:""}${trip?`<span class="cl-loc">🧳 ${esc(trip.name||"Trip")}</span>`:""}
+          <span class="cl-uses">Used in ${uses.map(r=>`<button type="button" class="cl-use" data-open="${r.id}" title="${esc((r.status||"Ideation")+(r.date?" · "+fmtDate(r.date):""))}"><span class="st s-${slug(r.status||"ideation")}">${esc((STATUSES.find(s=>s.key===r.status)||{letter:"I"}).letter)}</span>${esc(r.task||"Untitled")}${r.date?` <small>${fmtDate(r.date)}</small>`:""}</button>`).join("")}</span></div></div>
+      <div class="cl-side">${e.best!=null?`<span class="cl-best" title="Best engagement among posts that used it">${pctTxt(e.best)}</span>`:e.posted?"":`<span class="cl-np">Not posted yet</span>`}
+        ${e.loc?`<button type="button" class="ew-ntb" data-clcopy="${esc(e.loc)}" title="Copy file location" aria-label="Copy file location">⧉</button>`:""}</div></li>`;};
+  const fileCard=fk=>{const es=byFile.get(fk);const name=es[0].f;const nAll=all.filter(e=>e.fk===fk).length;
+    return `<section class="card cl-file"><header class="cl-fh"><h3>🎞 ${esc(name)}</h3><span>${nAll>1?`${nAll} parts used`:"1 part used"} · ${new Set(all.filter(e=>e.fk===fk).flatMap(e=>e.uses.map(u=>u.r.id))).size} task${new Set(all.filter(e=>e.fk===fk).flatMap(e=>e.uses.map(u=>u.r.id))).size===1?"":"s"}</span></header><ul class="cl-list">${es.map(entry).join("")}</ul></section>`;};
+  const selN=cl.sel.size;const selE=all.filter(e=>cl.sel.has(e.k));
+  const make=cl.make?`<section class="card tc-make" id="clMake"><h2>＋ New content task from ${selN} clip${selN===1?"":"s"}</h2>
+    <div class="ew-newf"><input class="cell-in" id="clName" value="${esc(cl.make.name)}" placeholder="New task name" maxlength="200" aria-label="New task name">
+      <select class="pick neutral" data-clmk="group" aria-label="Content group">${GROUPS.map(x=>`<option value="${x.key}"${x.key===cl.make.group?" selected":""}>${esc(x.name)}</option>`).join("")}</select>
+      <select class="pick neutral" data-clmk="platform" aria-label="Platform"><option value="">No platform yet</option>${PLATFORMS.map(x=>`<option value="${x.code}"${x.code===cl.make.platform?" selected":""}>${esc(x.name)}</option>`).join("")}</select>
+      <select class="pick neutral" data-clmk="status" aria-label="Status">${[["","Ideation"],["Idea","Idea"],["Drafting","Drafting"],["In Progress","In Progress"]].map(([v,l])=>`<option value="${v}"${v===cl.make.status?" selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="st-acts"><button type="button" class="btn sm primary" data-clgo="stay">Create task</button><button type="button" class="btn sm" data-clgo="open">Create &amp; open it</button><button type="button" class="btn sm" data-clmakex>Cancel</button></div></section>`:"";
+  sec.innerHTML=`<div class="page-head"><p class="eyebrow">Page ${g.page} · Content group</p><h1><span class="hl">${esc(g.name)}</span> Clip Library</h1><p class="sub">Every clip used in ${esc(g.name)} tasks, from their ✂ Editing Workflows. A clip with the same filename and clip time is listed once and tagged with every platform it was used on.</p></div>
+    ${pageSubtabs(key,"clips")}
+    <div class="sumstrip"><div class="sum">Clips <b>${all.length}</b></div><div class="sum">Files <b>${files}</b></div><div class="sum">On 2+ platforms <b>${multi}</b></div><div class="sum">Not posted yet <b>${unp}</b></div></div>
+    <div class="tc-bar cl-bar"><input class="cell-in cl-q" data-clq value="${esc(cl.q)}" placeholder="Search filename, task, place…" aria-label="Search clips">
+      <select class="pick neutral" data-clf="type" aria-label="Clip type">${opt(ty,cl.type,"Clip type")}</select><select class="pick neutral" data-clf="shot" aria-label="Shot type">${opt(sh,cl.shot,"Shot type")}</select>
+      <select class="pick neutral" data-clf="plat" aria-label="Platform used">${opt(pl,cl.plat,"Any platform")}</select>
+      <label class="tc-tog"><input type="checkbox" data-clunp${cl.unposted?" checked":""}><span>Not posted yet</span></label>
+      <label class="cl-sort">Sort <select class="pick neutral" data-clsort>${[["used","Most used"],["new","Newest"],["best","Best result"],["az","A–Z"]].map(([v,l])=>`<option value="${v}"${cl.sort===v?" selected":""}>${l}</option>`).join("")}</select></label></div>
+    ${make}
+    ${!all.length?`<section class="card br-empty"><h2>No clips logged yet</h2><p>Open a ${esc(g.name)} task, tap <b>✂ Editing Workflow</b> under Edited, and log the clips you used (filename and clip time at least). They'll be listed here.</p></section>`
+      :!list.length?`<p class="tp-empty" style="background:var(--card)">No clips match these filters.</p>`
+      :`<div class="cl-files">${order.slice(0,cl.n).map(fileCard).join("")}</div>${order.length>cl.n?`<div style="text-align:center;margin-top:14px"><button type="button" class="btn" data-clmore>Show more files (${order.length-cl.n})</button></div>`:""}`}
+    ${unnamed?`<p class="hint cl-unnamed">${unnamed} logged clip${unnamed===1?" has":"s have"} no filename yet, so ${unnamed===1?"it isn't":"they aren't"} listed.</p>`:""}
+    ${selN&&!cl.make?`<div class="tc-selbar" role="region" aria-label="Selected clips"><b>${selN} clip${selN===1?"":"s"} selected</b><span style="margin-left:auto"></span><button type="button" class="btn sm" data-clclear>Clear</button>${selN>1?`<button type="button" class="btn sm" data-clmerge${dis} title="Rename the others to match the first one you ticked">These are the same clip</button>`:""}<button type="button" class="btn sm tc-go" data-clmake${dis}>↗ New task from these clips</button></div>`:""}`;
+  window.scrollTo(0,y);}
+function clRefresh(){if(GROUPS.some(x=>x.key===current)&&igDetail==="clips")renderGroup(current);}
+function clMergeSel(){const all=clipEntries(cl.page);const sel=[...cl.sel].map(k=>all.find(e=>e.k===k)).filter(Boolean);if(sel.length<2||readOnly)return;const tgt=sel[0];const from=new Set(sel.slice(1).map(e=>e.k));
+  const prev=[];rows.forEach(r=>{const list=ewRows(r);if(!list.some(x=>from.has(clipKey(x))))return;prev.push([r.id,JSON.parse(JSON.stringify(r.edit))]);
+    update(r.id,{edit:Object.assign({},r.edit,{rows:list.map(x=>from.has(clipKey(x))?Object.assign({},x,{f:tgt.f,clip:tgt.clip}):x)})},0);});
+  cl.sel=new Set([tgt.k]);tvUndo=()=>{prev.forEach(([id,ed])=>update(id,{edit:ed},0));render();};tvToast(`Merged into ${tgt.f}${tgt.clip?" · "+tgt.clip:""} (${prev.length} task${prev.length===1?"":"s"} updated)`,true);render();}
+function clCreate(openIt){const all=clipEntries(cl.page);const pick=all.filter(e=>cl.sel.has(e.k));if(!pick.length||readOnly)return;const m=cl.make;const nm=($("clName")||{}).value;
+  const name=String(nm==null?m.name:nm).trim().slice(0,200)||`${groupOf(cl.page).name} clip remix`;
+  const clips=pick.map(e=>{const rich=x=>["type","shot","loc","dest"].filter(k=>x[k]).length;const best=e.uses.map(u=>ewRows(u.r)[u.i]).sort((a,b)=>rich(b)-rich(a))[0]||{};return Object.assign({},best,{f:e.f,clip:e.clip,type:best.type||e.type,shot:best.shot||e.shot,dest:best.dest||e.dest,loc:best.loc||e.loc,done:false});});
+  const ds=[...new Set(pick.map(e=>e.dest).filter(Boolean))];const extra={task:name,platform:m.platform,status:m.status,edit:{rows:clips}};if(ds.length===1)extra.dest=ds[0];
+  if(m.platform){const fm=fmtsFor(m.platform,"");if(fm.length===1)extra.format=fm[0];}
+  const t=newTask(m.group||cl.page,extra);cl.make=null;cl.sel.clear();tvUndo=()=>{removeTask(t.id);render();};
+  tvToast(`Made “${name}” in ${groupOf(t.group).name} with ${clips.length} clip${clips.length===1?"":"s"}`,true);if(openIt)openTask(t.id);render();}
+document.addEventListener("click",e=>{const pg=e.target.closest(".view");if(!pg||!GROUPS.some(x=>"view-"+x.key===pg.id)||igDetail!=="clips")return;
+  const cp=e.target.closest("[data-clcopy]");if(cp){const t=cp.dataset.clcopy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast(`Copied ${t}`),()=>tvToast("Couldn't copy."));return;}
+  if(e.target.closest("[data-clmore]")){cl.n+=60;clRefresh();return;}
+  if(e.target.closest("[data-clclear]")){cl.sel.clear();clRefresh();return;}
+  if(e.target.closest("[data-clmerge]")){clMergeSel();return;}
+  if(e.target.closest("[data-clmake]")){cl.make={name:"",group:cl.page,platform:"",status:"Idea"};clRefresh();const b=$("clMake");if(b)b.scrollIntoView({block:"nearest",behavior:"smooth"});const n=$("clName");if(n&&FINE_PTR)n.focus({preventScroll:true});return;}
+  if(e.target.closest("[data-clmakex]")){cl.make=null;clRefresh();return;}
+  const go=e.target.closest("[data-clgo]");if(go&&cl.make){clCreate(go.dataset.clgo==="open");return;}});
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||igDetail!=="clips"||!el.closest||!el.closest(".view"))return;
+  if(el.dataset.clsel!=null){if(el.checked)cl.sel.add(el.dataset.clsel);else cl.sel.delete(el.dataset.clsel);const nm=$("clName");if(cl.make&&nm)cl.make.name=nm.value;clRefresh();return;}
+  if(el.dataset.clf){cl[el.dataset.clf]=el.value;cl.n=60;clRefresh();return;}
+  if(el.dataset.clunp!=null){cl.unposted=el.checked;clRefresh();return;}
+  if(el.dataset.clsort!=null){cl.sort=el.value;clRefresh();return;}
+  if(el.dataset.clmk&&cl.make){cl.make[el.dataset.clmk]=el.value;const nm=$("clName");if(nm)cl.make.name=nm.value;return;}});
+let clQTimer=null;
+document.addEventListener("input",e=>{const el=e.target;if(el.id==="clName"&&cl.make){cl.make.name=el.value;return;}if(!el.dataset||el.dataset.clq==null)return;cl.q=el.value;clearTimeout(clQTimer);
+  clQTimer=setTimeout(()=>{const pos=el.selectionStart;clRefresh();const n=document.querySelector("[data-clq]");if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos);}catch(x){}}},250);});
 let linkReturn=[];
 function renderDrawer(){ewFullSync();
   const r=rows.find(x=>x.id===openId);
