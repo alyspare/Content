@@ -580,6 +580,14 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.fs-box{margin:8px 0 2px 28px}
+.fs-tbl{min-width:0}.fs-tbl th{font-size:10px}.fs-tbl td.fs-cp{text-align:center}
+.fs-tip{margin:6px 0 0;font-size:11.5px}
+@media (max-width:640px){.fs-box{margin-left:0}.fs-tbl,.fs-tbl thead,.fs-tbl tbody{display:block}.fs-tbl colgroup{display:none}
+  .fs-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px;grid-template-areas:"nm nm cp" "st pa pa"}
+  .fs-tbl th,.fs-tbl td{display:flex;align-items:center;min-width:0;border-left:0}
+  .fs-tbl th:nth-child(1),.fs-tbl td:nth-child(1){grid-area:nm}.fs-tbl th:nth-child(2),.fs-tbl td:nth-child(2){grid-area:st}.fs-tbl th:nth-child(3),.fs-tbl td:nth-child(3){grid-area:pa;border-left:1px solid #F1E3EA}.fs-tbl th:nth-child(4),.fs-tbl td:nth-child(4){grid-area:cp;justify-content:center}
+  .fs-tbl td{height:40px;border-bottom:1px dashed #F1E3EA}.fs-tbl td:nth-child(2),.fs-tbl td:nth-child(3){border-bottom:1px solid #D9E3EE}.fs-tbl th{padding:6px}}
 .tc-head{color:var(--on-bg);margin:4px 0 14px}.tc-h{margin:0;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em}.tc-sub{margin:6px 0 0;max-width:70ch;font-weight:500;font-size:14px}
 .tc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .tc-bar .seg{background:var(--card)}
@@ -2036,7 +2044,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&GROUPS.some(g=>g.key===k)))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&GROUPS.some(g=>g.key===k)))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -2166,7 +2174,7 @@ function newTask(groupKey,extra){
 function releaseImage(imgId,exceptId){if(!imgId||!assets)return;if(rows.some(x=>x.id!==exceptId&&x.image===imgId)||stories.some(x=>x.image===imgId)||feed.drafts.some(x=>x.image===imgId)||feed.avatar===imgId)return;assets.delete(imgId).catch(()=>{});}
 function duplicateTask(id,platform){
   const r=rows.find(x=>x.id===id);if(!r||readOnly)return null;
-  return newTask(r.group,{task:r.task,date:r.date,pillar:r.pillar,dest:r.dest,platform:platform||"",format:r.format,effort:r.effort,sfx:r.sfx,aerial:r.aerial,time:r.time,aspect:r.aspect,igroup:r.igroup,pipe:{filmed:r.pipe.filmed,saved:r.pipe.saved,edited:false,caption:false},footLink:r.footLink,desc:r.desc,
+  return newTask(r.group,{task:r.task,date:r.date,pillar:r.pillar,dest:r.dest,platform:platform||"",format:r.format,effort:r.effort,sfx:r.sfx,aerial:r.aerial,time:r.time,aspect:r.aspect,igroup:r.igroup,pipe:{filmed:r.pipe.filmed,saved:r.pipe.saved,edited:false,caption:false},footLink:r.footLink,saved:(r.saved||[]).map(x=>Object.assign({},x)),desc:r.desc,
     subtasks:r.subtasks.map(x=>({t:x.t,done:false})),edit:{rows:ewRows(r).map(x=>Object.assign({},x,{done:false})),typo:ewTypo(r).map(x=>Object.assign({},x)),music:ewMusic(r).map(x=>Object.assign({},x))},image:r.image,collab:r.collab,collabWith:r.collabWith,promo:r.promo,promoBrand:r.promoBrand,
     status:r.status==="Published"?"Drafting":r.status,copiedFrom:r.id});
 }
@@ -4183,7 +4191,7 @@ function openTask(id){
 }
 let justDup=null;
 function closeTask(){
-  drawer.classList.remove("full");ewPopHide();
+  drawer.classList.remove("full");ewPopHide();fsShown=2;
   justDup=null;openId=null;openDay=null;dayReturn=null;linkReturn=[];brReturn=null;postsReturn=null;stSelMode=false;stSel.clear();stMsg="";sideMode=null;sideArg=null;libReturn=null;drawer.hidden=true;scrim.hidden=true;drawer.innerHTML="";document.body.classList.remove("locked");
   render();
   if(opener&&opener.isConnected)opener.focus({preventScroll:true});
@@ -5154,7 +5162,7 @@ function ewPopPlace(){const el=ewPopFor;if(!el||ewPop.hidden)return;if(!el.isCon
   const vTop=vv?vv.offsetTop:0,vH=vv?vv.height:innerHeight,vW=vv?vv.width:innerWidth,vLeft=vv?vv.offsetLeft:0;const h=ewPop.offsetHeight,w=Math.max(r.width,180);
   let top=r.bottom+4;if(top+h>vTop+vH-8&&r.top-h-4>vTop+8)top=r.top-h-4;top=Math.max(vTop+8,Math.min(top,vTop+vH-h-8));
   const left=Math.max(vLeft+8,Math.min(r.left,vLeft+vW-w-8));ewPop.style.top=top+"px";ewPop.style.left=left+"px";ewPop.style.width=w+"px";}
-document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():null):el.id==="dDest"?destSugg(openId):ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
+document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():null):el.id==="dDest"?destSugg(openId):ds.fs&&ds.fs.endsWith("|store")?storeSugg():ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
 document.addEventListener("focusout",e=>{if(e.target===ewPopFor)setTimeout(()=>{if(document.activeElement!==ewPopFor)ewPopHide();},150);});
 document.addEventListener("input",e=>{if(e.target===ewPopFor||e.target===ewPopCand)ewPopShow(e.target);});
 document.addEventListener("keydown",e=>{if(e.target===ewPopFor&&e.key==="Escape"&&!ewPop.hidden){e.stopPropagation();ewPopHide();}},true);
@@ -5263,6 +5271,41 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.closest||!el.clo
   if(el.dataset.tcunused!=null){tc.unused=el.checked;tc.n=24;renderClips();return;}
   if(el.dataset.tcmk&&tc.make){tc.make[el.dataset.tcmk]=el.value;const nm=$("tcName");if(nm)tc.make.name=nm.value;return;}});
 document.addEventListener("input",e=>{if(e.target.id==="tcName"&&tc.make)tc.make.name=e.target.value;});
+/* ---------- Footage saved: where the produced file lives (drive + sub-folders) ---------- */
+let fsShown=2;
+const FS_STORES=["1TB","4TB","Phone","Laptop","Google Drive","iCloud","Dropbox"];
+const fsList=r=>Array.isArray(r.saved)?r.saved:[];
+const fsHas=x=>!!(x&&(String(x.name||"").trim()||String(x.store||"").trim()||String(x.path||"").trim()));
+function storeSugg(){const c={};rows.forEach(r=>fsList(r).forEach(x=>{const v=String(x.store||"").trim();if(v)c[v]=(c[v]||0)+1;}));
+  const used=Object.keys(c).sort((a,b)=>c[b]-c[a]).map(v=>({v,s:`used on ${c[v]} task${c[v]===1?"":"s"}`}));return used.concat(FS_STORES.filter(v=>!c[v]).map(v=>({v})));}
+const fsFull=x=>{const st=String(x.store||"").trim(),p=String(x.path||"").trim().replace(/[\\/]+$/,""),n=String(x.name||"").trim();const drive=x.drive||(/^[A-Za-z]:$/.test(st)?st.toUpperCase():"");
+  return [drive,p,n].filter(Boolean).join("\\");};
+function fsHTML(r,dis){const list=fsList(r);const n=Math.max(fsShown,list.length+(readOnly?0:1),1);
+  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td><input class="ew-in" data-fs="${i}|name" value="${esc(x.name||"")}" placeholder="${i===0?"Misc. Mix Drone Footage.mp4":""}" aria-label="Produced content filename ${i+1}" autocomplete="off"${dis}></td>
+    <td><input class="ew-in" data-fs="${i}|store" value="${esc(x.store||"")}" placeholder="${i===0?"4TB":""}" aria-label="Storage location ${i+1}" autocomplete="off" spellcheck="false" aria-haspopup="listbox"${dis}></td>
+    <td><input class="ew-in" data-fs="${i}|path" value="${esc(x.path||"")}" placeholder="${i===0?"Travel\\2024\\Holbox\\Exports":""}" aria-label="Sub-folders ${i+1}" autocomplete="off" spellcheck="false"${dis}></td>
+    <td class="fs-cp">${fsHas(x)&&(x.path||x.name)?`<button type="button" class="ew-ntb" data-fscopy="${i}" title="Copy the path to paste into File Explorer" aria-label="Copy path ${i+1}">⧉</button>`:""}</td></tr>`;}).join("");
+  return `<div class="fs-box"><div class="ew-wrap"><table class="ew-tbl ew-tbl2 fs-tbl"><colgroup><col><col style="width:22%"><col style="width:34%"><col style="width:38px"></colgroup>
+    <thead><tr><th>Produced content filename</th><th>Storage location</th><th>Sub-folders</th><th aria-label="Copy"></th></tr></thead><tbody id="fsBody">${body}</tbody></table></div>
+    <p class="hint fs-tip">Tip: in File Explorer, hold <b>Shift</b>, right-click the file and pick <b>Copy as path</b>, then paste it into any box here. It fills in the drive, sub-folders and filename. ⧉ copies the path back so you can paste it into File Explorer's address bar.</p></div>`;}
+function fsSave(r,list,delay){while(list.length&&!fsHas(list[list.length-1]))list.pop();update(r.id,{saved:list},delay);}
+function fsFocus(i,k){const el=drawer.querySelector(`[data-fs="${i}|${k}"]`);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
+function fsParse(t){t=String(t||"").trim().replace(/^["']|["']$/g,"");if(!/[\\/]/.test(t)||t.length<3)return null;let store="",rest=t;
+  let m=t.match(/^([A-Za-z]):[\\/]?(.*)$/);if(m){store=m[1].toUpperCase()+":";rest=m[2];}
+  else if((m=t.match(/^\/Volumes\/([^/]+)\/?(.*)$/))){store=m[1];rest=m[2];}
+  else if((m=t.match(/^\\\\([^\\]+\\[^\\]+)\\?(.*)$/))){store="\\\\"+m[1];rest=m[2];}
+  const seg=rest.split(/[\\/]+/).filter(Boolean);let name="";if(seg.length&&/\.[A-Za-z0-9]{2,5}$/.test(seg[seg.length-1]))name=seg.pop();
+  return {store,path:seg.join("\\"),name};}
+drawer.addEventListener("input",e=>{const el=e.target;if(!el.dataset||el.dataset.fs==null||sideMode||readOnly)return;const r=rows.find(x=>x.id===openId);if(!r)return;
+  const [i,k]=el.dataset.fs.split("|");const list=fsList(r).map(x=>Object.assign({},x));while(list.length<=+i)list.push({name:"",store:"",path:""});list[+i][k]=el.value.slice(0,k==="path"?400:200);fsSave(r,list,700);});
+drawer.addEventListener("paste",e=>{const el=e.target;if(!el.dataset||el.dataset.fs==null||sideMode||readOnly)return;const t=(e.clipboardData||window.clipboardData).getData("text");const p=fsParse(t);if(!p)return;
+  e.preventDefault();const r=rows.find(x=>x.id===openId);if(!r)return;const i=+el.dataset.fs.split("|")[0];const list=fsList(r).map(x=>Object.assign({},x));while(list.length<=i)list.push({name:"",store:"",path:""});
+  const x=list[i];if(p.name)x.name=p.name;if(/^[A-Z]:$/.test(p.store)){x.drive=p.store;let known="";rows.forEach(rr=>fsList(rr).forEach(y=>{if(!known&&y.drive===p.store&&y.store&&!/^[A-Za-z]:$/.test(y.store))known=y.store;}));x.store=known||p.store;}else if(p.store){x.store=p.store;x.drive="";}x.path=p.path;fsSave(r,list,0);fsShown=Math.max(fsShown,list.length+1);renderDrawer();fsFocus(i,"path");
+  tvToast(`Filled in ${[p.store&&"the drive",p.path&&"sub-folders",p.name&&"filename"].filter(Boolean).join(", ")} from the path`);});
+drawer.addEventListener("keydown",e=>{const el=e.target;if(!el.dataset||el.dataset.fs==null||e.key!=="Enter"||e.isComposing)return;e.preventDefault();const [i,k]=el.dataset.fs.split("|");
+  const total=drawer.querySelectorAll("#fsBody tr").length;if(+i+1>=total){fsShown=total+1;renderDrawer();}fsFocus(+i+1,"name");});
+drawer.addEventListener("click",e=>{const b=e.target.closest("[data-fscopy]");if(!b)return;const r=rows.find(x=>x.id===openId);if(!r)return;const x=fsList(r)[+b.dataset.fscopy];if(!x)return;const t=fsFull(x);
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast(`Copied ${t}`),()=>tvToast("Couldn't copy. Select the boxes and copy instead."));});
 let linkReturn=[];
 function renderDrawer(){ewFullSync();
   const r=rows.find(x=>x.id===openId);
@@ -5311,7 +5354,7 @@ function renderDrawer(){ewFullSync();
       ${idea?"":`<section class="d-sec pipe-sec">
         <h3>Footage &amp; editing <span>${pipeDone(r)} of 4 done</span></h3>
         ${pipeDone(r)===4&&r.status!=="Published"&&r.status!=="Scheduled"?`<p class="pipe-note ok">✓ Ready to schedule. Change the status to Scheduled when it's set to post.</p>`:pipeBlock(r)?`<p class="pipe-note warn">⚠ ${pipeBlock(r)}: this posts ${fmtDate(r.date)}.</p>`:""}
-        <ul class="pipe-list">${PIPE.map(x=>`<li class="${r.pipe[x.k]?"done":""}"><label><input type="checkbox" data-pipe="${x.k}"${r.pipe[x.k]?" checked":""}${dis}><span>${x.l}</span></label>${x.k==="saved"?`<div class="link-in pipe-link"><input type="url" inputmode="url" autocomplete="off" id="dFoot" data-f="footLink" value="${esc(r.footLink)}" placeholder="Link to the footage folder (Drive, iCloud, Dropbox)"${dis}>${safeUrl(r.footLink)?`<a class="btn sm" href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>`:""}</div>`:""}${x.k==="edited"?`<button type="button" class="btn sm ew-open" data-ewopen="${r.id}">✂ Editing Workflow${ewFilled(r)?` · ${ewFilled(r)} clip${ewFilled(r)===1?"":"s"}`:""}</button>`:""}</li>`).join("")}</ul>
+        <ul class="pipe-list">${PIPE.map(x=>`<li class="${r.pipe[x.k]?"done":""}"><label><input type="checkbox" data-pipe="${x.k}"${r.pipe[x.k]?" checked":""}${dis}><span>${x.l}</span></label>${x.k==="saved"?`<div class="link-in pipe-link"><input type="url" inputmode="url" autocomplete="off" id="dFoot" data-f="footLink" value="${esc(r.footLink)}" placeholder="Link to the footage folder (Drive, iCloud, Dropbox)"${dis}>${safeUrl(r.footLink)?`<a class="btn sm" href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>`:""}</div>${fsHTML(r,dis)}`:""}${x.k==="edited"?`<button type="button" class="btn sm ew-open" data-ewopen="${r.id}">✂ Editing Workflow${ewFilled(r)?` · ${ewFilled(r)} clip${ewFilled(r)===1?"":"s"}`:""}</button>`:""}</li>`).join("")}</ul>
       </section>`}
 
       <section class="d-sec">
