@@ -873,6 +873,12 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .ew-tbl tr.done .ew-in{color:var(--muted);text-decoration:line-through}
 .ew-ty-sec{margin-top:18px}.ew-ty-sec h3 span{font-weight:500}
 .ew-tbl2{min-width:0}
+.ew-topbtns{display:flex;gap:6px;align-items:center}
+.ew-pop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(20,30,10,.22);padding:4px;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ew-pop button{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer}
+.ew-pop button:hover,.ew-pop button:focus-visible{background:#FDF6F9;color:#8E2C5D;outline:none}
+@media (min-width:641px){.drawer.full{width:100%;box-shadow:none}.drawer.full .d-top,.drawer.full .d-scroll{padding-left:max(24px,calc((100% - 1180px)/2));padding-right:max(24px,calc((100% - 1180px)/2))}}
+@media (max-width:640px){.ew-fs{display:none}}
 .subtabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:14px;padding:4px;margin:0 0 16px;width:max-content;max-width:100%;overflow-x:auto}
 .subtabs a{color:var(--on-bg);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap}
 .subtabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
@@ -3375,7 +3381,7 @@ function openSide(kind,arg){
   drawer.hidden=false;scrim.hidden=false;document.body.classList.add("locked");renderSide();
   const c=$("dClose");if(c)c.focus({preventScroll:true});
 }
-function renderSide(){const sc=($("dScroll")||{}).scrollTop||0;drawer.innerHTML=sideMode==="editwf"?ewHTML():sideMode==="feeddraft"?feedDraftSideHTML():sideMode==="posts"?postsSideHTML():sideMode==="brand"?brandSideHTML():sideMode==="import"?importHTML():sideMode==="library"?libManageHTML():storiesListHTML();const n=$("dScroll");if(n)n.scrollTop=sc;}
+function renderSide(){ewPopHide();ewFullSync();const sc=($("dScroll")||{}).scrollTop||0;drawer.innerHTML=sideMode==="editwf"?ewHTML():sideMode==="feeddraft"?feedDraftSideHTML():sideMode==="posts"?postsSideHTML():sideMode==="brand"?brandSideHTML():sideMode==="import"?importHTML():sideMode==="library"?libManageHTML():storiesListHTML();const n=$("dScroll");if(n)n.scrollTop=sc;}
 function storiesListHTML(){
   const {a,b,label}=sideArg||{};const l=stories.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(y.date+(y.time||""))<(x.date+(x.time||""))?-1:1);const t=storyStats(a,b);
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>Stories · ${esc(label||"")}</span><span class="pill t-pink">${l.length}</span></div><button class="icon-btn" id="dClose" aria-label="Close stories">&times;</button></div>
@@ -4040,6 +4046,7 @@ function openTask(id){
 }
 let justDup=null;
 function closeTask(){
+  drawer.classList.remove("full");ewPopHide();
   justDup=null;openId=null;openDay=null;dayReturn=null;linkReturn=[];brReturn=null;postsReturn=null;stSelMode=false;stSel.clear();stMsg="";sideMode=null;sideArg=null;libReturn=null;drawer.hidden=true;scrim.hidden=true;drawer.innerHTML="";document.body.classList.remove("locked");
   render();
   if(opener&&opener.isConnected)opener.focus({preventScroll:true});
@@ -4752,17 +4759,18 @@ const ewHas=x=>EW_COLS.some(c=>String(x[c.k]||"").trim())||!!x.type;
 const ewFilled=r=>ewRows(r).filter(ewHas).length;
 let ewShown=7,ewDrag=null,ewTyShown=7;
 const EW_TY_COLS=[{k:"t",l:"Text | Copy",ph:"“Day 2 in Grand Case” title card"},{k:"plat",l:"Creative Platform",ph:"Canva"}];
-const EW_TY_PLATS=["Canva","CapCut","Adobe Express","Photoshop","Illustrator","Lightroom","Procreate","Figma","Edits (IG)","VN","Splice","Unfold"];
+const EW_TY_PLATS=["Figma","Illustrator","Lightroom","Photoshop","Premiere Pro","Premiere Rush","SCRL"];
+let ewFull=false;try{ewFull=localStorage.getItem("ewFull")==="1";}catch(x){}
+function ewFullSync(){drawer.classList.toggle("full",sideMode==="editwf"&&ewFull);}
 const ewTypo=r=>(r.edit&&Array.isArray(r.edit.typo)?r.edit.typo:[]);
 const ewTyHas=x=>!!(x&&(String(x.t||"").trim()||String(x.plat||"").trim()));
 function ewTySave(r,list,delay){while(list.length&&!ewTyHas(list[list.length-1]))list.pop();update(r.id,{edit:Object.assign({},r.edit,{rows:ewRows(r),typo:list})},delay);}
 function ewTyFocus(i,k){const n=drawer.querySelector(`[data-ewt="${i}|${k||"t"}"]`);if(n){n.focus();n.scrollIntoView({block:"nearest"});}}
 function ewTyHTML(r,dis){const list=ewTypo(r);const n=Math.max(7,ewTyShown,list.length+1);const cnt=list.filter(ewTyHas).length;
-  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>${EW_TY_COLS.map(c=>`<td><input class="ew-in" data-ewt="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0?esc(c.ph):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off"${c.k==="plat"?' list="ewTyPlats"':' spellcheck="true"'}${dis}></td>`).join("")}</tr>`;}).join("");
+  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>${EW_TY_COLS.map(c=>`<td><input class="ew-in" data-ewt="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0?esc(c.ph):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off"${c.k==="plat"?' autocorrect="off" autocapitalize="off" spellcheck="false" aria-haspopup="listbox"':' spellcheck="true"'}${dis}></td>`).join("")}</tr>`;}).join("");
   return `<section class="d-sec ew-ty-sec"><h3>Typography | Creative <span>${cnt?`${cnt} piece${cnt===1?"":"s"}`:"text, titles & graphics for this post"}</span></h3>
     <div class="ew-wrap"><table class="ew-tbl ew-tbl2"><colgroup><col style="width:40px"><col><col style="width:34%"></colgroup>
       <thead><tr><th class="ew-n">#</th>${EW_TY_COLS.map(c=>`<th>${esc(c.l)}</th>`).join("")}</tr></thead><tbody id="ewTyBody">${body}</tbody></table></div>
-    <datalist id="ewTyPlats">${EW_TY_PLATS.map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
     ${readOnly?"":`<div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm" id="ewTyAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewTyCopy">Copy as list</button></div>`}</section>`;}
 function ewSecs(t){t=String(t||"").trim();if(!t)return null;const p=t.split(":").map(Number);if(p.some(isNaN))return null;
   if(p.length===4)return p[0]*3600+p[1]*60+p[2]+p[3]/30;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return p[0];}
@@ -4801,7 +4809,7 @@ function ewHTML(){
       <td class="ew-ck"><input type="checkbox" data-ewdone="${i}"${x.done?" checked":""} aria-label="Clip ${i+1} added to the edit"${dis}></td></tr>`;}).join("");
   const used=list.filter(ewHas);const filled=used.length,done=used.filter(x=>x.done).length;const sibs=ewSiblings(r);
   const others=PLATFORMS.filter(p=>p.code!==r.platform&&!sibs.some(s=>s.platform===p.code));
-  return `<div class="d-top"><div class="d-crumb"><button class="btn sm" id="ewBack">&#8249; Back to task</button><span>✂ Editing Workflow</span>${filled?`<span class="pill t-pink">${done}/${filled} in the edit</span>`:""}</div><button class="icon-btn" id="dClose" aria-label="Close">&times;</button></div>
+  return `<div class="d-top"><div class="d-crumb"><button class="btn sm" id="ewBack">&#8249; Back to task</button><span>✂ Editing Workflow</span>${filled?`<span class="pill t-pink">${done}/${filled} in the edit</span>`:""}</div><div class="ew-topbtns"><button type="button" class="icon-btn ew-fs" id="ewFull" aria-pressed="${ewFull}" aria-label="${ewFull?"Exit full screen":"Full screen"}" title="${ewFull?"Exit full screen":"Full screen"}">${ewFull?"⤡":"⤢"}</button><button class="icon-btn" id="dClose" aria-label="Close">&times;</button></div></div>
   <div class="d-scroll" id="dScroll">
     <h2 class="ew-title">${esc(r.task||"Untitled")}</h2>
     <p class="hint ew-sub">${esc([r.platform,r.format,r.aspect,def].filter(Boolean).join(" · "))}${safeUrl(r.footLink)?` · <a href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener">Footage folder ↗</a>`:""}</p>
@@ -4836,7 +4844,8 @@ drawer.addEventListener("change",e=>{if(sideMode!=="editwf"||readOnly)return;con
   const tf=el.dataset.ewtripf;if(tf){ewTrip=Object.assign({},ewTrip,{[tf]:tf==="all"?el.checked:el.value,pick:tf==="all"?ewTrip.pick:null});if(tf==="trip")ewTrip.day="";renderSide();return;}
   if(el.dataset.ewshot){if(!ewTrip.pick)ewTrip.pick=new Set();if(el.checked)ewTrip.pick.add(el.dataset.ewshot);else ewTrip.pick.delete(el.dataset.ewshot);const b=drawer.querySelector("[data-ewtripadd]");const n=drawer.querySelectorAll("[data-ewshot]:checked:not(:disabled)").length;if(b){b.disabled=!n;b.textContent=`Add ${n} clip${n===1?"":"s"}`;}return;}});
 drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.find(x=>x.id===sideArg);
-  if(e.target.closest("#ewBack")){const id=sideArg;sideMode=null;sideArg=null;ewShown=7;ewTyShown=7;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
+  if(e.target.closest("#ewFull")){ewFull=!ewFull;try{localStorage.setItem("ewFull",ewFull?"1":"0");}catch(x){}renderSide();const b=$("ewFull");if(b)b.focus({preventScroll:true});return;}
+  if(e.target.closest("#ewBack")){drawer.classList.remove("full");ewPopHide();const id=sideArg;sideMode=null;sideArg=null;ewShown=7;ewTyShown=7;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
   const go=e.target.closest("[data-ewgo]");if(go){ewShown=7;ewTyShown=7;sideArg=go.dataset.ewgo;renderSide();return;}
   if(!r||readOnly)return;
   if(e.target.closest("[data-ewtrip]")){ewTrip=ewTrip.open?{open:false,trip:"",day:"",all:false,pick:null}:{open:true,trip:ewTripDefault(r),day:"",all:false,pick:null};renderSide();return;}
@@ -4868,8 +4877,26 @@ function ewDragEnd(e){const d=ewDrag;if(!d||(e&&e.pointerId!==d.pid))return;ewDr
 drawer.addEventListener("pointerup",ewDragEnd);drawer.addEventListener("pointercancel",ewDragEnd);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");if(!b)return;e.preventDefault();ewShown=7;ewTyShown=7;ewTrip={open:false,trip:"",day:"",all:false,pick:null};openSide("editwf",b.dataset.ewopen);setTimeout(()=>ewFocus(Math.min(ewFilled(rows.find(x=>x.id===b.dataset.ewopen)||{}),6),"f"),60);});
 
+/* Creative Platform suggestions: own popover (iPad's datalist jumps off-screen) */
+const ewPop=document.createElement("div");ewPop.className="ew-pop";ewPop.setAttribute("role","listbox");ewPop.hidden=true;document.body.appendChild(ewPop);let ewPopFor=null;
+function ewPopHide(){ewPop.hidden=true;ewPopFor=null;}
+function ewPopShow(el){const q=el.value.trim().toLowerCase();const opts=EW_TY_PLATS.filter(p=>!q||p.toLowerCase().includes(q));
+  if(!opts.length||(opts.length===1&&opts[0].toLowerCase()===q)){ewPopHide();return;}
+  ewPopFor=el;ewPop.innerHTML=opts.map(p=>`<button type="button" role="option" data-ewpick="${esc(p)}">${esc(p)}</button>`).join("");ewPop.hidden=false;ewPopPlace();}
+function ewPopPlace(){const el=ewPopFor;if(!el||ewPop.hidden)return;if(!el.isConnected){ewPopHide();return;}const r=el.getBoundingClientRect();const vv=window.visualViewport;
+  const vTop=vv?vv.offsetTop:0,vH=vv?vv.height:innerHeight,vW=vv?vv.width:innerWidth,vLeft=vv?vv.offsetLeft:0;const h=ewPop.offsetHeight,w=Math.max(r.width,180);
+  let top=r.bottom+4;if(top+h>vTop+vH-8&&r.top-h-4>vTop+8)top=r.top-h-4;top=Math.max(vTop+8,Math.min(top,vTop+vH-h-8));
+  const left=Math.max(vLeft+8,Math.min(r.left,vLeft+vW-w-8));ewPop.style.top=top+"px";ewPop.style.left=left+"px";ewPop.style.width=w+"px";}
+document.addEventListener("focusin",e=>{const el=e.target;if(sideMode==="editwf"&&!readOnly&&el.dataset&&el.dataset.ewt&&el.dataset.ewt.endsWith("|plat"))ewPopShow(el);else if(el!==ewPopFor&&!ewPop.contains(el))ewPopHide();});
+document.addEventListener("focusout",e=>{if(e.target===ewPopFor)setTimeout(()=>{if(document.activeElement!==ewPopFor)ewPopHide();},150);});
+document.addEventListener("input",e=>{if(e.target===ewPopFor)ewPopShow(e.target);});
+document.addEventListener("keydown",e=>{if(e.target===ewPopFor&&e.key==="Escape"&&!ewPop.hidden){e.stopPropagation();ewPopHide();}},true);
+ewPop.addEventListener("pointerdown",e=>e.preventDefault());
+ewPop.addEventListener("click",e=>{const b=e.target.closest("[data-ewpick]");const el=ewPopFor;if(!b||!el)return;el.value=b.dataset.ewpick;el.dispatchEvent(new Event("input",{bubbles:true}));ewPopHide();el.focus({preventScroll:true});});
+window.addEventListener("resize",ewPopPlace);if(window.visualViewport){visualViewport.addEventListener("resize",ewPopPlace);visualViewport.addEventListener("scroll",ewPopPlace);}
+document.addEventListener("scroll",ewPopPlace,true);
 let linkReturn=[];
-function renderDrawer(){
+function renderDrawer(){ewFullSync();
   const r=rows.find(x=>x.id===openId);
   if(!r){closeTask();return;}
   const g=groupOf(r.group);const idea=!r.status;const st=statOf(r.status);const s=subStats(r);const dis=readOnly?" disabled":"";
