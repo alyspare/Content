@@ -871,6 +871,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .ew-in::placeholder{color:#C9C2B5;font-style:italic}
 .ew-in:focus{outline:none;background:#FDF6F9;box-shadow:inset 0 -2px 0 #8E2C5D}
 .ew-tbl tr.done .ew-in{color:var(--muted);text-decoration:line-through}
+.ew-ty-sec{margin-top:18px}.ew-ty-sec h3 span{font-weight:500}
+.ew-tbl2{min-width:0}
 .subtabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:14px;padding:4px;margin:0 0 16px;width:max-content;max-width:100%;overflow-x:auto}
 .subtabs a{color:var(--on-bg);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap}
 .subtabs a[aria-current="page"]{background:var(--card);color:var(--ink)}
@@ -1897,7 +1899,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -2027,7 +2029,7 @@ function releaseImage(imgId,exceptId){if(!imgId||!assets)return;if(rows.some(x=>
 function duplicateTask(id,platform){
   const r=rows.find(x=>x.id===id);if(!r||readOnly)return null;
   return newTask(r.group,{task:r.task,date:r.date,pillar:r.pillar,dest:r.dest,platform:platform||"",format:r.format,effort:r.effort,sfx:r.sfx,aerial:r.aerial,time:r.time,aspect:r.aspect,igroup:r.igroup,pipe:{filmed:r.pipe.filmed,saved:r.pipe.saved,edited:false,caption:false},footLink:r.footLink,desc:r.desc,
-    subtasks:r.subtasks.map(x=>({t:x.t,done:false})),edit:{rows:ewRows(r).map(x=>Object.assign({},x,{done:false}))},image:r.image,collab:r.collab,collabWith:r.collabWith,promo:r.promo,promoBrand:r.promoBrand,
+    subtasks:r.subtasks.map(x=>({t:x.t,done:false})),edit:{rows:ewRows(r).map(x=>Object.assign({},x,{done:false})),typo:ewTypo(r).map(x=>Object.assign({},x))},image:r.image,collab:r.collab,collabWith:r.collabWith,promo:r.promo,promoBrand:r.promoBrand,
     status:r.status==="Published"?"Drafting":r.status,copiedFrom:r.id});
 }
 function removeTask(id){
@@ -4748,7 +4750,20 @@ const EW_TARGET={"IG|Reel":"Instagram Reels: often 15–30s (up to 3 min)","IG|S
 const ewRows=r=>(r.edit&&Array.isArray(r.edit.rows)?r.edit.rows:[]);
 const ewHas=x=>EW_COLS.some(c=>String(x[c.k]||"").trim())||!!x.type;
 const ewFilled=r=>ewRows(r).filter(ewHas).length;
-let ewShown=7,ewDrag=null;
+let ewShown=7,ewDrag=null,ewTyShown=7;
+const EW_TY_COLS=[{k:"t",l:"Text | Copy",ph:"“Day 2 in Grand Case” title card"},{k:"plat",l:"Creative Platform",ph:"Canva"}];
+const EW_TY_PLATS=["Canva","CapCut","Adobe Express","Photoshop","Illustrator","Lightroom","Procreate","Figma","Edits (IG)","VN","Splice","Unfold"];
+const ewTypo=r=>(r.edit&&Array.isArray(r.edit.typo)?r.edit.typo:[]);
+const ewTyHas=x=>!!(x&&(String(x.t||"").trim()||String(x.plat||"").trim()));
+function ewTySave(r,list,delay){while(list.length&&!ewTyHas(list[list.length-1]))list.pop();update(r.id,{edit:Object.assign({},r.edit,{rows:ewRows(r),typo:list})},delay);}
+function ewTyFocus(i,k){const n=drawer.querySelector(`[data-ewt="${i}|${k||"t"}"]`);if(n){n.focus();n.scrollIntoView({block:"nearest"});}}
+function ewTyHTML(r,dis){const list=ewTypo(r);const n=Math.max(7,ewTyShown,list.length+1);const cnt=list.filter(ewTyHas).length;
+  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>${EW_TY_COLS.map(c=>`<td><input class="ew-in" data-ewt="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0?esc(c.ph):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off"${c.k==="plat"?' list="ewTyPlats"':' spellcheck="true"'}${dis}></td>`).join("")}</tr>`;}).join("");
+  return `<section class="d-sec ew-ty-sec"><h3>Typography | Creative <span>${cnt?`${cnt} piece${cnt===1?"":"s"}`:"text, titles & graphics for this post"}</span></h3>
+    <div class="ew-wrap"><table class="ew-tbl ew-tbl2"><colgroup><col style="width:40px"><col><col style="width:34%"></colgroup>
+      <thead><tr><th class="ew-n">#</th>${EW_TY_COLS.map(c=>`<th>${esc(c.l)}</th>`).join("")}</tr></thead><tbody id="ewTyBody">${body}</tbody></table></div>
+    <datalist id="ewTyPlats">${EW_TY_PLATS.map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
+    ${readOnly?"":`<div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm" id="ewTyAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewTyCopy">Copy as list</button></div>`}</section>`;}
 function ewSecs(t){t=String(t||"").trim();if(!t)return null;const p=t.split(":").map(Number);if(p.some(isNaN))return null;
   if(p.length===4)return p[0]*3600+p[1]*60+p[2]+p[3]/30;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return p[0];}
 function ewDur(s){const m=String(s||"").split(/\s*(?:–|—|-|to)\s*/);if(m.length!==2)return null;const a=ewSecs(m[0]),b=ewSecs(m[1]);return a!=null&&b!=null&&b>a?b-a:null;}
@@ -4796,18 +4811,22 @@ function ewHTML(){
       <thead><tr><th class="ew-n">#</th><th>Type</th>${EW_COLS.map(c=>`<th>${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Added to the edit">✓</th></tr></thead><tbody id="ewBody">${body}</tbody></table></div>
     <p class="hint">Tab moves to the next box. Enter goes to the next line and adds a new one at the bottom. Drag ⋮⋮ to put clips in story order. Tick ✓ once a clip is in your edit.</p>
     <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
+    ${ewTyHTML(r,dis)}
     ${readOnly?"":`<section class="d-sec ew-ver"><h3>Other platform versions <span>reuse this clip list</span></h3>
       ${sibs.length?`<ul class="ew-sibs">${sibs.map(x=>{const k=ewFilled(x);return `<li><span class="code-chip p-${x.platform||"none"}">${esc(x.platform||"—")}</span><span class="ew-sn">${esc(x.task||"Untitled")}<small>${esc(x.format||"")}${k?` · ${k} clip${k===1?"":"s"} already`:" · no clips yet"}</small></span><button type="button" class="btn sm" data-ewsend="${x.id}">${k?"Replace with this list":"Send this list"}</button><button type="button" class="btn sm" data-ewgo="${x.id}">Open</button></li>`;}).join("")}</ul>`:`<p class="hint" style="margin:0 0 8px">No other versions of this task yet.</p>`}
       ${others.length?`<div class="dd-add"><select class="pick neutral" id="ewNewPlat" aria-label="Platform for the new version">${others.map(p=>`<option value="${p.code}">${esc(p.name)}</option>`).join("")}</select><button type="button" class="btn sm" id="ewMakeVer">+ Make a version with this clip list</button></div>`:""}
       <p class="hint" style="margin:6px 0 0">Copies are sent with ✓ ticks cleared, so each version can be edited to its own length.</p></section>`}
   </div>`;
 }
-function ewSave(r,list,delay){while(list.length&&!ewHas(list[list.length-1])&&!list[list.length-1].done)list.pop();update(r.id,{edit:{rows:list}},delay);}
+function ewSave(r,list,delay){while(list.length&&!ewHas(list[list.length-1])&&!list[list.length-1].done)list.pop();update(r.id,{edit:Object.assign({},r.edit,{rows:list})},delay);}
 function ewFocus(i,k){const n=drawer.querySelector(`[data-ew="${i}|${k||"f"}"]`);if(n){n.focus();n.scrollIntoView({block:"nearest"});}}
 const ewList=r=>ewRows(r).map(x=>Object.assign({},x));
-drawer.addEventListener("input",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;if(!el.dataset.ew)return;const r=rows.find(x=>x.id===sideArg);if(!r)return;
+drawer.addEventListener("input",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;if(el.dataset.ewt){const r=rows.find(x=>x.id===sideArg);if(!r)return;const [i,k]=el.dataset.ewt.split("|");const list=ewTypo(r).map(x=>Object.assign({},x));while(list.length<=+i)list.push({t:"",plat:""});list[+i][k]=el.value.slice(0,k==="t"?500:120);ewTySave(r,list,700);return;}
+  if(!el.dataset.ew)return;const r=rows.find(x=>x.id===sideArg);if(!r)return;
   const [i,k]=el.dataset.ew.split("|");const list=ewList(r);while(list.length<=+i)list.push({});list[+i][k]=el.value.slice(0,300);ewSave(r,list,700);if(k==="clip"){const st=drawer.querySelector(".ew-stats");if(st)st.innerHTML=ewStatsInner(rows.find(x=>x.id===sideArg)||r);}});
-drawer.addEventListener("keydown",e=>{if(sideMode!=="editwf")return;const el=e.target;if(!el.dataset||!el.dataset.ew||e.key!=="Enter"||e.isComposing)return;e.preventDefault();
+drawer.addEventListener("keydown",e=>{if(sideMode!=="editwf")return;const el=e.target;
+  if(el.dataset&&el.dataset.ewt&&e.key==="Enter"&&!e.isComposing){e.preventDefault();const i=+el.dataset.ewt.split("|")[0];const total=drawer.querySelectorAll("#ewTyBody tr").length;if(i+1>=total){ewTyShown=total+1;renderSide();}ewTyFocus(i+1,"t");return;}
+  if(!el.dataset||!el.dataset.ew||e.key!=="Enter"||e.isComposing)return;e.preventDefault();
   const r=rows.find(x=>x.id===sideArg);if(!r)return;const i=+el.dataset.ew.split("|")[0];const total=drawer.querySelectorAll("#ewBody tr").length;
   if(i+1>=total){ewShown=total+1;renderSide();}ewFocus(i+1,"f");});
 drawer.addEventListener("change",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;const r=rows.find(x=>x.id===sideArg);if(!r)return;
@@ -4817,8 +4836,8 @@ drawer.addEventListener("change",e=>{if(sideMode!=="editwf"||readOnly)return;con
   const tf=el.dataset.ewtripf;if(tf){ewTrip=Object.assign({},ewTrip,{[tf]:tf==="all"?el.checked:el.value,pick:tf==="all"?ewTrip.pick:null});if(tf==="trip")ewTrip.day="";renderSide();return;}
   if(el.dataset.ewshot){if(!ewTrip.pick)ewTrip.pick=new Set();if(el.checked)ewTrip.pick.add(el.dataset.ewshot);else ewTrip.pick.delete(el.dataset.ewshot);const b=drawer.querySelector("[data-ewtripadd]");const n=drawer.querySelectorAll("[data-ewshot]:checked:not(:disabled)").length;if(b){b.disabled=!n;b.textContent=`Add ${n} clip${n===1?"":"s"}`;}return;}});
 drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.find(x=>x.id===sideArg);
-  if(e.target.closest("#ewBack")){const id=sideArg;sideMode=null;sideArg=null;ewShown=7;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
-  const go=e.target.closest("[data-ewgo]");if(go){ewShown=7;sideArg=go.dataset.ewgo;renderSide();return;}
+  if(e.target.closest("#ewBack")){const id=sideArg;sideMode=null;sideArg=null;ewShown=7;ewTyShown=7;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
+  const go=e.target.closest("[data-ewgo]");if(go){ewShown=7;ewTyShown=7;sideArg=go.dataset.ewgo;renderSide();return;}
   if(!r||readOnly)return;
   if(e.target.closest("[data-ewtrip]")){ewTrip=ewTrip.open?{open:false,trip:"",day:"",all:false,pick:null}:{open:true,trip:ewTripDefault(r),day:"",all:false,pick:null};renderSide();return;}
   if(e.target.closest("[data-ewtripclose]")){ewTrip={open:false,trip:"",day:"",all:false,pick:null};renderSide();return;}
@@ -4827,12 +4846,15 @@ drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.f
     const add=ewTripShots(t,ewTrip.day,ewTrip.all).filter(s=>ewTrip.pick&&ewTrip.pick.has(s.key)&&!have.has(s.key));if(!add.length)return;
     const list=ewList(r).filter(ewHas);add.forEach(s=>list.push({f:s.t.slice(0,300),dest:t.dest||r.dest||"",clip:"",loc:`${t.name||"Trip"} › Day ${s.di}`.slice(0,300),type:ewGuessType(s.t),src:s.key,done:false}));
     ewSave(r,list,0);ewTrip={open:false,trip:"",day:"",all:false,pick:null};tvToast(`Added ${add.length} clip${add.length===1?"":"s"} from ${t.name||"your trip"}`);renderSide();return;}
+  if(e.target.closest("#ewTyAdd")){const i=drawer.querySelectorAll("#ewTyBody tr").length;ewTyShown=Math.max(7,i)+5;renderSide();ewTyFocus(i,"t");return;}
+  const tc=e.target.closest("#ewTyCopy");if(tc){const txt=ewTypo(r).filter(ewTyHas).map((x,i)=>`${i+1}. ${[x.t,x.plat&&`(${x.plat})`].filter(Boolean).join(" ")}`).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{tc.textContent="✓ Copied";},()=>{tc.textContent="Couldn't copy";});setTimeout(()=>{if(tc.isConnected)tc.textContent="Copy as list";},2000);return;}
   if(e.target.closest("#ewAdd")){ewShown=Math.max(7,drawer.querySelectorAll("#ewBody tr").length)+5;const i=drawer.querySelectorAll("#ewBody tr").length;renderSide();ewFocus(i,"f");return;}
   const cp=e.target.closest("#ewCopy");if(cp){const txt=ewRows(r).filter(ewHas).map((x,i)=>`${i+1}. ${[x.type,x.f,x.dest,x.clip,x.loc].filter(Boolean).join(" · ")}${x.done?" ✓":""}`).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{cp.textContent="✓ Copied";},()=>{cp.textContent="Couldn't copy";});setTimeout(()=>{if(cp.isConnected)cp.textContent="Copy as list";},2000);return;}
   const sd=e.target.closest("[data-ewsend]");if(sd){const t=rows.find(x=>x.id===sd.dataset.ewsend);if(!t)return;
     if(ewFilled(t)&&!sd.classList.contains("armed")){sd.classList.add("armed");sd.textContent="Tap again to replace";setTimeout(()=>{if(sd.isConnected){sd.classList.remove("armed");sd.textContent="Replace with this list";}},3500);return;}
-    update(t.id,{edit:{rows:ewRows(r).filter(ewHas).map(x=>Object.assign({},x,{done:false}))}},0);tvToast(`Clip list sent to the ${t.platform||""} version`);renderSide();return;}
+    update(t.id,{edit:Object.assign({},t.edit,{rows:ewRows(r).filter(ewHas).map(x=>Object.assign({},x,{done:false}))})},0);tvToast(`Clip list sent to the ${t.platform||""} version`);renderSide();return;}
   if(e.target.closest("#ewMakeVer")){const pl=($("ewNewPlat")||{}).value;if(!pl)return;const c=duplicateTask(r.id,pl);if(c){const fm=fmtsFor(pl,"");if(c.format&&!(PLAT_FORMATS[pl]||[]).includes(c.format))update(c.id,{format:fm.length===1?fm[0]:""},0);tvToast(`Made a ${platOf(pl).name} version with this clip list`);render();renderSide();}return;}
 });
 /* drag ⋮⋮ to reorder clips */
@@ -4844,7 +4866,7 @@ drawer.addEventListener("pointermove",e=>{const d=ewDrag;if(!d||e.pointerId!==d.
 function ewDragEnd(e){const d=ewDrag;if(!d||(e&&e.pointerId!==d.pid))return;ewDrag=null;d.tr.classList.remove("ew-dragging");const r=rows.find(x=>x.id===sideArg);if(!r)return;
   const order=Array.from(drawer.querySelectorAll("#ewBody tr")).map(t=>+t.dataset.ewrow);const old=ewList(r);const list=order.map(i=>old[i]||{});ewSave(r,list,0);renderSide();}
 drawer.addEventListener("pointerup",ewDragEnd);drawer.addEventListener("pointercancel",ewDragEnd);
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");if(!b)return;e.preventDefault();ewShown=7;ewTrip={open:false,trip:"",day:"",all:false,pick:null};openSide("editwf",b.dataset.ewopen);setTimeout(()=>ewFocus(Math.min(ewFilled(rows.find(x=>x.id===b.dataset.ewopen)||{}),6),"f"),60);});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");if(!b)return;e.preventDefault();ewShown=7;ewTyShown=7;ewTrip={open:false,trip:"",day:"",all:false,pick:null};openSide("editwf",b.dataset.ewopen);setTimeout(()=>ewFocus(Math.min(ewFilled(rows.find(x=>x.id===b.dataset.ewopen)||{}),6),"f"),60);});
 
 let linkReturn=[];
 function renderDrawer(){
