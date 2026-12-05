@@ -873,6 +873,8 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .ew-tbl tr.done .ew-in{color:var(--muted);text-decoration:line-through}
 .ew-ty-sec{margin-top:18px}.ew-ty-sec h3 span{font-weight:500}
 .ew-tbl2{min-width:0}
+.ew-sel.t-instrumental{color:#2F6F96}.ew-sel.t-non-instrumental{color:#8E2C5D}
+.ew-tbl3 .ew-sel{font-size:12.5px}
 .ew-topbtns{display:flex;gap:6px;align-items:center}
 .ew-pop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(20,30,10,.22);padding:4px;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ew-pop button{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer}
@@ -904,6 +906,13 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
   .ew-tbl2 .ew-in{padding:0 6px}
   .d-scroll .ew-tbl2 th{padding:8px 6px}
   .ew-stats{gap:6px 12px;margin:0}
+  .ew-tbl3{display:block}.ew-tbl3 colgroup{display:none}.ew-tbl3 thead,.ew-tbl3 tbody{display:block}
+  .ew-tbl3 tr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n nm nm" "n ar kd"}
+  .ew-tbl3 th,.ew-tbl3 td{display:flex;align-items:center;min-width:0;border-left:0}
+  .ew-tbl3 .ew-n{grid-area:n;justify-content:center;border-right:1px solid #F1E3EA}.ew-tbl3 .ew-m-n{grid-area:nm}.ew-tbl3 .ew-m-a{grid-area:ar}.ew-tbl3 .ew-m-k{grid-area:kd;border-left:1px solid #F1E3EA}
+  .ew-tbl3 td{height:40px;border-bottom:1px dashed #F1E3EA}.ew-tbl3 td.ew-n,.ew-tbl3 td.ew-m-a,.ew-tbl3 td.ew-m-k{border-bottom:1px solid #D9E3EE}.ew-tbl3 td.ew-n{height:auto}
+  .ew-tbl3 th{padding:6px;font-size:9.5px;border-bottom:0}.ew-tbl3 th.ew-n,.ew-tbl3 th.ew-m-a,.ew-tbl3 th.ew-m-k{border-bottom:2px solid #E7A9C4}
+  .ew-tbl3 .ew-in{height:39px}.ew-tbl3 .ew-sel{height:39px;font-size:14px !important}
   .d-scroll:has(> .ew-title){gap:12px;padding-top:10px}
   .d-scroll:has(> .ew-title) .ew-sub{margin:0}
   .d-scroll:has(> .ew-title) > .hint{margin:0;font-size:12px}
@@ -1934,7 +1943,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -2064,7 +2073,7 @@ function releaseImage(imgId,exceptId){if(!imgId||!assets)return;if(rows.some(x=>
 function duplicateTask(id,platform){
   const r=rows.find(x=>x.id===id);if(!r||readOnly)return null;
   return newTask(r.group,{task:r.task,date:r.date,pillar:r.pillar,dest:r.dest,platform:platform||"",format:r.format,effort:r.effort,sfx:r.sfx,aerial:r.aerial,time:r.time,aspect:r.aspect,igroup:r.igroup,pipe:{filmed:r.pipe.filmed,saved:r.pipe.saved,edited:false,caption:false},footLink:r.footLink,desc:r.desc,
-    subtasks:r.subtasks.map(x=>({t:x.t,done:false})),edit:{rows:ewRows(r).map(x=>Object.assign({},x,{done:false})),typo:ewTypo(r).map(x=>Object.assign({},x))},image:r.image,collab:r.collab,collabWith:r.collabWith,promo:r.promo,promoBrand:r.promoBrand,
+    subtasks:r.subtasks.map(x=>({t:x.t,done:false})),edit:{rows:ewRows(r).map(x=>Object.assign({},x,{done:false})),typo:ewTypo(r).map(x=>Object.assign({},x)),music:ewMusic(r).map(x=>Object.assign({},x))},image:r.image,collab:r.collab,collabWith:r.collabWith,promo:r.promo,promoBrand:r.promoBrand,
     status:r.status==="Published"?"Drafting":r.status,copiedFrom:r.id});
 }
 function removeTask(id){
@@ -4786,7 +4795,7 @@ const EW_TARGET={"IG|Reel":"Instagram Reels: often 15–30s (up to 3 min)","IG|S
 const ewRows=r=>(r.edit&&Array.isArray(r.edit.rows)?r.edit.rows:[]);
 const ewHas=x=>EW_COLS.some(c=>String(x[c.k]||"").trim())||!!x.type;
 const ewFilled=r=>ewRows(r).filter(ewHas).length;
-let ewShown=7,ewDrag=null,ewTyShown=7;
+let ewShown=7,ewDrag=null,ewTyShown=7,ewMuShown=7;
 const EW_TY_COLS=[{k:"t",l:"Text | Copy",ph:"“Day 2 in Grand Case” title card"},{k:"plat",l:"Creative Platform",ph:"Photoshop"}];
 const EW_SHOTS=["Still","Top-down","Pan left","Pan right","Pan up","Pan down","Tilt up","Tilt down","Push in","Pull out","Tracking","Orbit","Reveal","Handheld","POV","Slow-mo","Time-lapse","Hyperlapse","Close-up","Wide"];
 const EW_TY_PLATS=["Figma","Illustrator","Lightroom","Photoshop","Premiere Pro","Premiere Rush","SCRL"];
@@ -4796,6 +4805,20 @@ const ewTypo=r=>(r.edit&&Array.isArray(r.edit.typo)?r.edit.typo:[]);
 const ewTyHas=x=>!!(x&&(String(x.t||"").trim()||String(x.plat||"").trim()));
 function ewTySave(r,list,delay){while(list.length&&!ewTyHas(list[list.length-1]))list.pop();update(r.id,{edit:Object.assign({},r.edit,{rows:ewRows(r),typo:list})},delay);}
 function ewTyFocus(i,k){const n=drawer.querySelector(`[data-ewt="${i}|${k||"t"}"]`);if(n){n.focus();n.scrollIntoView({block:"nearest"});}}
+const EW_MU_KINDS=["Instrumental","Non-Instrumental"];
+const ewMusic=r=>(r.edit&&Array.isArray(r.edit.music)?r.edit.music:[]);
+const ewMuHas=x=>!!(x&&(String(x.n||"").trim()||String(x.a||"").trim()||x.kind));
+function ewMuSave(r,list,delay){while(list.length&&!ewMuHas(list[list.length-1]))list.pop();update(r.id,{edit:Object.assign({},r.edit,{rows:ewRows(r),music:list})},delay);}
+function ewMuFocus(i,k){const n=drawer.querySelector(`[data-ewm="${i}|${k||"n"}"]`);if(n){n.focus();n.scrollIntoView({block:"nearest"});}}
+function ewMuHTML(r,dis){const list=ewMusic(r);const n=Math.max(7,ewMuShown,list.length+1);const cnt=list.filter(ewMuHas).length;
+  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>
+    <td class="ew-m-n"><input class="ew-in" data-ewm="${i}|n" value="${esc(x.n||"")}" placeholder="${i===0?"Golden Hour":""}" aria-label="Track name ${i+1}" autocomplete="off"${dis}></td>
+    <td class="ew-m-a"><input class="ew-in" data-ewm="${i}|a" value="${esc(x.a||"")}" placeholder="${i===0?"JVKE":""}" aria-label="Artist ${i+1}" autocomplete="off"${dis}></td>
+    <td class="ew-m-k"><select class="ew-sel${x.kind?" t-"+slug(x.kind):""}" data-ewmk="${i}" aria-label="Music track type ${i+1}"${dis}><option value="">Track type</option>${EW_MU_KINDS.map(k=>`<option${x.kind===k?" selected":""}>${k}</option>`).join("")}</select></td></tr>`;}).join("");
+  return `<section class="d-sec ew-ty-sec ew-mu-sec"><h3>♫ Music Track <span>${cnt?`${cnt} track${cnt===1?"":"s"}`:"songs & sounds for this post"}</span></h3>
+    <div class="ew-wrap"><table class="ew-tbl ew-tbl2 ew-tbl3"><colgroup><col style="width:40px"><col><col style="width:30%"><col style="width:150px"></colgroup>
+      <thead><tr><th class="ew-n">#</th><th class="ew-m-n">Track Name</th><th class="ew-m-a">Artist</th><th class="ew-m-k">Music Track Type</th></tr></thead><tbody id="ewMuBody">${body}</tbody></table></div>
+    ${readOnly?"":`<div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm" id="ewMuAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewMuCopy">Copy as list</button></div>`}</section>`;}
 function ewTyHTML(r,dis){const list=ewTypo(r);const n=Math.max(7,ewTyShown,list.length+1);const cnt=list.filter(ewTyHas).length;
   const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>${EW_TY_COLS.map(c=>`<td><input class="ew-in" data-ewt="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0?esc(c.ph):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off"${c.k==="plat"?' autocorrect="off" autocapitalize="off" spellcheck="false" aria-haspopup="listbox"':' spellcheck="true"'}${dis}></td>`).join("")}</tr>`;}).join("");
   return `<section class="d-sec ew-ty-sec"><h3>Typography | Creative <span>${cnt?`${cnt} piece${cnt===1?"":"s"}`:"text, titles & graphics for this post"}</span></h3>
@@ -4850,6 +4873,7 @@ function ewHTML(){
     <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
     ${ewPickerHTML(r)}
     ${ewTyHTML(r,dis)}
+    ${ewMuHTML(r,dis)}
     ${readOnly?"":`<section class="d-sec ew-ver"><h3>Other platform versions <span>reuse this clip list</span></h3>
       ${sibs.length?`<ul class="ew-sibs">${sibs.map(x=>{const k=ewFilled(x);return `<li><span class="code-chip p-${x.platform||"none"}">${esc(x.platform||"—")}</span><span class="ew-sn">${esc(x.task||"Untitled")}<small>${esc(x.format||"")}${k?` · ${k} clip${k===1?"":"s"} already`:" · no clips yet"}</small></span><button type="button" class="btn sm" data-ewsend="${x.id}">${k?"Replace with this list":"Send this list"}</button><button type="button" class="btn sm" data-ewgo="${x.id}">Open</button></li>`;}).join("")}</ul>`:`<p class="hint" style="margin:0 0 8px">No other versions of this task yet.</p>`}
       ${others.length?`<div class="dd-add"><select class="pick neutral" id="ewNewPlat" aria-label="Platform for the new version">${others.map(p=>`<option value="${p.code}">${esc(p.name)}</option>`).join("")}</select><button type="button" class="btn sm" id="ewMakeVer">+ Make a version with this clip list</button></div>`:""}
@@ -4859,24 +4883,27 @@ function ewHTML(){
 function ewSave(r,list,delay){while(list.length&&!ewHas(list[list.length-1])&&!list[list.length-1].done)list.pop();update(r.id,{edit:Object.assign({},r.edit,{rows:list})},delay);}
 function ewFocus(i,k){const n=drawer.querySelector(`[data-ew="${i}|${k||"f"}"]`);if(n){n.focus();n.scrollIntoView({block:"nearest"});}}
 const ewList=r=>ewRows(r).map(x=>Object.assign({},x));
-drawer.addEventListener("input",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;if(el.dataset.ewt){const r=rows.find(x=>x.id===sideArg);if(!r)return;const [i,k]=el.dataset.ewt.split("|");const list=ewTypo(r).map(x=>Object.assign({},x));while(list.length<=+i)list.push({t:"",plat:""});list[+i][k]=el.value.slice(0,k==="t"?500:120);ewTySave(r,list,700);return;}
+drawer.addEventListener("input",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;if(el.dataset.ewm){const r=rows.find(x=>x.id===sideArg);if(!r)return;const [i,k]=el.dataset.ewm.split("|");const list=ewMusic(r).map(x=>Object.assign({},x));while(list.length<=+i)list.push({n:"",a:"",kind:""});list[+i][k]=el.value.slice(0,k==="n"?300:200);ewMuSave(r,list,700);return;}
+  if(el.dataset.ewt){const r=rows.find(x=>x.id===sideArg);if(!r)return;const [i,k]=el.dataset.ewt.split("|");const list=ewTypo(r).map(x=>Object.assign({},x));while(list.length<=+i)list.push({t:"",plat:""});list[+i][k]=el.value.slice(0,k==="t"?500:120);ewTySave(r,list,700);return;}
   if(!el.dataset.ew)return;const r=rows.find(x=>x.id===sideArg);if(!r)return;
   const [i,k]=el.dataset.ew.split("|");const list=ewList(r);while(list.length<=+i)list.push({});list[+i][k]=el.value.slice(0,300);ewSave(r,list,700);if(k==="clip"){const st=drawer.querySelector(".ew-stats");if(st)st.innerHTML=ewStatsInner(rows.find(x=>x.id===sideArg)||r);}});
 drawer.addEventListener("keydown",e=>{if(sideMode!=="editwf")return;const el=e.target;
+  if(el.dataset&&el.dataset.ewm&&e.key==="Enter"&&!e.isComposing){e.preventDefault();const i=+el.dataset.ewm.split("|")[0];const total=drawer.querySelectorAll("#ewMuBody tr").length;if(i+1>=total){ewMuShown=total+1;renderSide();}ewMuFocus(i+1,"n");return;}
   if(el.dataset&&el.dataset.ewt&&e.key==="Enter"&&!e.isComposing){e.preventDefault();const i=+el.dataset.ewt.split("|")[0];const total=drawer.querySelectorAll("#ewTyBody tr").length;if(i+1>=total){ewTyShown=total+1;renderSide();}ewTyFocus(i+1,"t");return;}
   if(!el.dataset||!el.dataset.ew||e.key!=="Enter"||e.isComposing)return;e.preventDefault();
   const r=rows.find(x=>x.id===sideArg);if(!r)return;const i=+el.dataset.ew.split("|")[0];const total=drawer.querySelectorAll("#ewBody tr").length;
   if(i+1>=total){ewShown=total+1;renderSide();}ewFocus(i+1,"f");});
 drawer.addEventListener("change",e=>{if(sideMode!=="editwf"||readOnly)return;const el=e.target;const r=rows.find(x=>x.id===sideArg);if(!r)return;
   if(el.dataset.ewdone!=null){const i=+el.dataset.ewdone;const list=ewList(r);while(list.length<=i)list.push({});list[i].done=el.checked;ewSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewdone="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
+  if(el.dataset.ewmk!=null){const i=+el.dataset.ewmk;const list=ewMusic(r).map(x=>Object.assign({},x));while(list.length<=i)list.push({n:"",a:"",kind:""});list[i].kind=el.value;ewMuSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewmk="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
   if(el.dataset.ewtype!=null){const i=+el.dataset.ewtype;const list=ewList(r);while(list.length<=i)list.push({});list[i].type=el.value;ewSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewtype="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
   if(el.dataset.ewedited!=null){update(r.id,{pipe:Object.assign({},r.pipe,{edited:el.checked})},0);render();return;}
   const tf=el.dataset.ewtripf;if(tf){ewTrip=Object.assign({},ewTrip,{[tf]:tf==="all"?el.checked:el.value,pick:tf==="all"?ewTrip.pick:null});if(tf==="trip")ewTrip.day="";renderSide();return;}
   if(el.dataset.ewshot){if(!ewTrip.pick)ewTrip.pick=new Set();if(el.checked)ewTrip.pick.add(el.dataset.ewshot);else ewTrip.pick.delete(el.dataset.ewshot);const b=drawer.querySelector("[data-ewtripadd]");const n=drawer.querySelectorAll("[data-ewshot]:checked:not(:disabled)").length;if(b){b.disabled=!n;b.textContent=`Add ${n} clip${n===1?"":"s"}`;}return;}});
 drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.find(x=>x.id===sideArg);
   if(e.target.closest("#ewFull")){ewFull=!ewFull;try{localStorage.setItem("ewFull",ewFull?"1":"0");}catch(x){}renderSide();const b=$("ewFull");if(b)b.focus({preventScroll:true});return;}
-  if(e.target.closest("#ewBack")){drawer.classList.remove("full");ewPopHide();const id=sideArg;sideMode=null;sideArg=null;ewShown=7;ewTyShown=7;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
-  const go=e.target.closest("[data-ewgo]");if(go){ewShown=7;ewTyShown=7;sideArg=go.dataset.ewgo;renderSide();return;}
+  if(e.target.closest("#ewBack")){drawer.classList.remove("full");ewPopHide();const id=sideArg;sideMode=null;sideArg=null;ewShown=7;ewTyShown=7;ewMuShown=7;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
+  const go=e.target.closest("[data-ewgo]");if(go){ewShown=7;ewTyShown=7;ewMuShown=7;sideArg=go.dataset.ewgo;renderSide();return;}
   if(!r||readOnly)return;
   if(e.target.closest("[data-ewtrip]")){ewTrip=ewTrip.open?{open:false,trip:"",day:"",all:false,pick:null}:{open:true,trip:ewTripDefault(r),day:"",all:false,pick:null};renderSide();return;}
   if(e.target.closest("[data-ewtripclose]")){ewTrip={open:false,trip:"",day:"",all:false,pick:null};renderSide();return;}
@@ -4885,6 +4912,9 @@ drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.f
     const add=ewTripShots(t,ewTrip.day,ewTrip.all).filter(s=>ewTrip.pick&&ewTrip.pick.has(s.key)&&!have.has(s.key));if(!add.length)return;
     const list=ewList(r).filter(ewHas);add.forEach(s=>list.push({f:s.t.slice(0,300),dest:t.dest||r.dest||"",clip:"",loc:`${t.name||"Trip"} › Day ${s.di}`.slice(0,300),type:ewGuessType(s.t),src:s.key,done:false}));
     ewSave(r,list,0);ewTrip={open:false,trip:"",day:"",all:false,pick:null};tvToast(`Added ${add.length} clip${add.length===1?"":"s"} from ${t.name||"your trip"}`);renderSide();return;}
+  if(e.target.closest("#ewMuAdd")){const i=drawer.querySelectorAll("#ewMuBody tr").length;ewMuShown=Math.max(7,i)+5;renderSide();ewMuFocus(i,"n");return;}
+  const mc=e.target.closest("#ewMuCopy");if(mc){const txt=ewMusic(r).filter(ewMuHas).map((x,i)=>`${i+1}. ${[x.n,x.a].filter(Boolean).join(" — ")}${x.kind?` (${x.kind})`:""}`).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{mc.textContent="✓ Copied";},()=>{mc.textContent="Couldn't copy";});setTimeout(()=>{if(mc.isConnected)mc.textContent="Copy as list";},2000);return;}
   if(e.target.closest("#ewTyAdd")){const i=drawer.querySelectorAll("#ewTyBody tr").length;ewTyShown=Math.max(7,i)+5;renderSide();ewTyFocus(i,"t");return;}
   const tc=e.target.closest("#ewTyCopy");if(tc){const txt=ewTypo(r).filter(ewTyHas).map((x,i)=>`${i+1}. ${[x.t,x.plat&&`(${x.plat})`].filter(Boolean).join(" ")}`).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{tc.textContent="✓ Copied";},()=>{tc.textContent="Couldn't copy";});setTimeout(()=>{if(tc.isConnected)tc.textContent="Copy as list";},2000);return;}
@@ -4905,7 +4935,7 @@ drawer.addEventListener("pointermove",e=>{const d=ewDrag;if(!d||e.pointerId!==d.
 function ewDragEnd(e){const d=ewDrag;if(!d||(e&&e.pointerId!==d.pid))return;ewDrag=null;d.tr.classList.remove("ew-dragging");const r=rows.find(x=>x.id===sideArg);if(!r)return;
   const order=Array.from(drawer.querySelectorAll("#ewBody tr")).map(t=>+t.dataset.ewrow);const old=ewList(r);const list=order.map(i=>old[i]||{});ewSave(r,list,0);renderSide();}
 drawer.addEventListener("pointerup",ewDragEnd);drawer.addEventListener("pointercancel",ewDragEnd);
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");if(!b)return;e.preventDefault();ewShown=7;ewTyShown=7;ewTrip={open:false,trip:"",day:"",all:false,pick:null};openSide("editwf",b.dataset.ewopen);setTimeout(()=>ewFocus(Math.min(ewFilled(rows.find(x=>x.id===b.dataset.ewopen)||{}),6),"f"),60);});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");if(!b)return;e.preventDefault();ewShown=7;ewTyShown=7;ewMuShown=7;ewTrip={open:false,trip:"",day:"",all:false,pick:null};openSide("editwf",b.dataset.ewopen);setTimeout(()=>ewFocus(Math.min(ewFilled(rows.find(x=>x.id===b.dataset.ewopen)||{}),6),"f"),60);});
 
 /* Creative Platform suggestions: own popover (iPad's datalist jumps off-screen) */
 const ewPop=document.createElement("div");ewPop.className="ew-pop";ewPop.setAttribute("role","listbox");ewPop.hidden=true;document.body.appendChild(ewPop);let ewPopFor=null,ewPopList=[];
