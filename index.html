@@ -582,6 +582,13 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.link-in .btn.primary{color:#fff}
+.rv-ck{width:18px;height:18px;margin:0;flex:none;accent-color:#8E2C5D;align-self:center}
+.igp-item.rv-on{background:#FDF6F9;border-radius:10px}
+.rv-bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:var(--wash)}
+.rv-bar:not(.on) .rv-sel,.rv-bar:not(.on) .rv-pg,.rv-bar:not(.on) [data-rvset],.rv-bar:not(.on) [data-rvadd],.rv-bar:not(.on) [data-rvskip],.rv-bar:not(.on) [data-rvclear]{display:none}
+.rv-bar.on{position:sticky;top:0;z-index:4;background:#F7E1EA;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.rv-sel{font-size:12.5px;color:#8E2C5D;font-weight:600}.rv-pg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
 .dstchip.rg{background:rgba(255,255,255,.22)}.dstchip.rg.open:not(.on){box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .dst-sub{margin-top:-8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.1)}
 .dst-subl{color:#fff;font-weight:700;font-size:12.5px;align-self:center;margin-right:2px;opacity:.9}
@@ -3524,6 +3531,25 @@ function postedCapHTML(r){if(!r.igCaption)return "";const P=capParts(r.igCaption
     ${P.tags.length?`<div class="cap-tags">${P.tags.map(t=>`<span class="cap-tag">${esc(t)}</span>`).join("")}</div><p class="cap-n">${P.tags.length} hashtag${P.tags.length===1?"":"s"}</p>`:""}</div>
     ${readOnly?"":`<div class="st-acts">${saved?`<span class="cap-ok">✓ Saved to your 📚 Library</span>`:`<button type="button" class="btn sm primary" data-capsave>📚 Save hook, caption &amp; hashtags to Library</button>`}${inDesc?"":`<button type="button" class="btn sm" data-capdesc>Copy into description</button>`}</div>`}
   </section>`;}
+/* ---------- review lists: tick several posts, then set their page / add / skip together ---------- */
+const rvSel={ig:new Set(),tt:new Set()};
+function rvBarHTML(k,opts){const n=rvSel[k].size;return `<div class="rv-bar${n?" on":""}" data-rvbar="${k}"><button type="button" class="btn sm" data-rvall="${k}">Select all shown</button>
+  <span class="rv-sel"><b data-rvn="${k}">${n}</b> selected</span><label class="rv-pg">Page <select class="pick neutral" data-rvpage="${k}" aria-label="Page for the selected posts">${opts}</select></label>
+  <button type="button" class="btn sm" data-rvset="${k}">Set page</button><button type="button" class="btn sm primary" data-rvadd="${k}">Add selected</button><button type="button" class="btn sm" data-rvskip="${k}">Skip selected</button><button type="button" class="btn sm" data-rvclear="${k}">Clear</button></div>`;}
+function rvSync(k){const n=rvSel[k].size;const bar=drawer.querySelector(`[data-rvbar="${k}"]`);if(bar){bar.classList.toggle("on",!!n);const b=bar.querySelector(`[data-rvn="${k}"]`);if(b)b.textContent=n;}
+  const cks=[...drawer.querySelectorAll(`[data-rvsel^="${k}|"]`)];cks.forEach(c=>{const on=rvSel[k].has(c.dataset.rvsel.slice(3));c.checked=on;const li=c.closest("li");if(li)li.classList.toggle("rv-on",on);});
+  const ab=drawer.querySelector(`[data-rvall="${k}"]`);if(ab)ab.textContent=cks.length&&cks.every(c=>c.checked)?"Unselect all":"Select all shown";}
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.rvsel==null)return;const k=el.dataset.rvsel.slice(0,2),id=el.dataset.rvsel.slice(3);if(el.checked)rvSel[k].add(id);else rvSel[k].delete(id);rvSync(k);});
+document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#drawer"))return;
+  const all=e.target.closest("[data-rvall]");if(all){const k=all.dataset.rvall;const ids=[...drawer.querySelectorAll(`[data-rvsel^="${k}|"]`)].map(c=>c.dataset.rvsel.slice(3));const every=ids.length&&ids.every(id=>rvSel[k].has(id));ids.forEach(id=>every?rvSel[k].delete(id):rvSel[k].add(id));rvSync(k);return;}
+  const cl=e.target.closest("[data-rvclear]");if(cl){rvSel[cl.dataset.rvclear].clear();rvSync(cl.dataset.rvclear);return;}
+  const st=e.target.closest("[data-rvset]");if(st){const k=st.dataset.rvset;const g=(drawer.querySelector(`[data-rvpage="${k}"]`)||{}).value;if(!g||!rvSel[k].size)return;const map=k==="ig"?reviewGroup:ttGroup;
+    rvSel[k].forEach(id=>{map[id]=g;const sel=drawer.querySelector(k==="ig"?`[data-igpgroup="${id}"]`:`[data-ttgroup="${id}"]`);if(sel)sel.value=g;});tvToast(`Set ${rvSel[k].size} to ${groupOf(g).name}. Tap Add selected when you're ready`);return;}
+  const ad=e.target.closest("[data-rvadd]");if(ad&&!readOnly){const k=ad.dataset.rvadd;const ids=[...rvSel[k]];if(!ids.length)return;
+    if(k==="ig"){const fb=reviewGroup._all||GROUPS[0].key;ids.forEach(id=>{const it=igp.items[id];if(it)igpAdd(it,reviewGroup[id]||fb);});}
+    else{const fb=ttGroup._all||GROUPS[0].key;ids.forEach(id=>{const v=ttp.items[id];if(v)ttAdd(v,ttGroup[id]||fb);});}
+    rvSel[k].clear();tvToast(`Added ${ids.length} ${k==="ig"?"post":"TikTok"}${ids.length===1?"":"s"} as Published tasks`);render();renderSide();return;}
+  const sk=e.target.closest("[data-rvskip]");if(sk&&!readOnly){const k=sk.dataset.rvskip;const ids=[...rvSel[k]];if(!ids.length)return;rvSel[k].clear();(k==="ig"?igpSkip(ids):ttSkip(ids)).then(()=>{tvToast(`Skipped ${ids.length}`);renderSide();});return;}});
 function igpReviewList(){const l=igpPending();const yr=reviewGroup._yr||"";return yr?l.filter(it=>String(it.ts||"").slice(0,4)===yr):l;}
 function igpReviewHTML(){
   const all=igpPending();if(!all.length)return "";const l=igpReviewList();const yc={};all.forEach(it=>{const y=String(it.ts||"").slice(0,4);yc[y]=(yc[y]||0)+1;});
@@ -3532,8 +3558,9 @@ function igpReviewHTML(){
   return `<section class="d-sec igp-rev"><h3>Posts not in your planner <span>${all.length} to review</span></h3>
     <p class="hint" style="margin:0 0 10px">These are on Instagram but don't match a task. Add the ones you want as Published tasks (stats and preview photo included), or skip them.</p>
     <div class="igp-bulk"><label>Year <select class="pick neutral" id="igpYear"><option value="">All years (${all.length})</option>${Object.keys(yc).sort().reverse().map(y=>`<option value="${y}"${reviewGroup._yr===y?" selected":""}>${y} (${yc[y]})</option>`).join("")}</select></label><label>Add all ${l.length} to <select class="pick neutral" id="igpAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="igpAddAll">Add all</button></div>
+    ${rvBarHTML("ig",opt(bulk))}
     <ul class="igp-list">${l.slice(0,60).map(it=>{const L=igLocal(it.ts);const m=igpToMetrics(it);const g=reviewGroup[it.id]||bulk;
-      return `<li class="igp-item"><span class="igp-th">${it.thumb?`<img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i class="igp-ico">${fmtIcon(igFmt(it))}</i></span>
+      return `<li class="igp-item${rvSel.ig.has(it.id)?" rv-on":""}"><input type="checkbox" class="rv-ck" data-rvsel="ig|${it.id}"${rvSel.ig.has(it.id)?" checked":""} aria-label="Select this post"><span class="igp-th">${it.thumb?`<img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i class="igp-ico">${fmtIcon(igFmt(it))}</i></span>
         <span class="igp-txt"><b>${esc((it.cap||"").split("\n")[0].slice(0,70)||igFmt(it))}</b><small>${igFmt(it)} · ${fmtDate(L.date)}, ${parts(L.date).y}${m.reach!=null?` · ${fmtCompact(m.reach)} viewers`:""}${m.likes!=null?` · ${fmtCompact(m.likes)} likes`:""}${it.link?` · <a href="${esc(it.link)}" target="_blank" rel="noopener">View</a>`:""}</small></span>
         <span class="igp-acts"><select class="pick neutral" data-igpgroup="${it.id}" aria-label="Content group">${opt(g)}</select><button class="btn sm" data-igpadd="${it.id}">Add</button><button class="btn sm" data-igpskip="${it.id}">Skip</button></span></li>`;}).join("")}</ul>
     ${l.length>60?`<p class="hint">Showing the newest 60. Add or skip these to see the rest.</p>`:""}</section>`;
@@ -5112,8 +5139,9 @@ function ttSectionHTML(){
     <div class="st-acts"><button class="btn sm primary" id="ttNow"${ttState.busy?" disabled":""}>${ttState.busy?"Working…":"Sync TikTok now"}</button><button class="btn sm danger" id="ttOff">Disconnect TikTok</button></div>${st}</section>
   ${pend.length?`<section class="d-sec igp-rev"><h3>TikToks not in your planner <span>${pend.length} to review</span></h3>
     <div class="igp-bulk"><label>Add all ${pend.length} to <select class="pick neutral" id="ttAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="ttAddAll">Add all</button></div>
+    ${rvBarHTML("tt",opt(bulk))}
     <ul class="igp-list">${pend.slice(0,60).map(v=>{const L=ttLocal(v);const cap=String(v.video_description||v.title||"").split("\n")[0];const g=ttGroup[v.id]||bulk;
-      return `<li class="igp-item"><span class="igp-th">${v.cover_image_url&&ttConn?`<img src="${esc(ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url))}" alt="" loading="lazy" onerror="this.remove()">`:""}<i class="igp-ico">${IC_REEL}</i></span>
+      return `<li class="igp-item${rvSel.tt.has(v.id)?" rv-on":""}"><input type="checkbox" class="rv-ck" data-rvsel="tt|${v.id}"${rvSel.tt.has(v.id)?" checked":""} aria-label="Select this video"><span class="igp-th">${v.cover_image_url&&ttConn?`<img src="${esc(ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url))}" alt="" loading="lazy" onerror="this.remove()">`:""}<i class="igp-ico">${IC_REEL}</i></span>
         <span class="igp-txt"><b>${esc(cap.slice(0,70)||"TikTok video")}</b><small>${fmtDate(L.date)}, ${parts(L.date).y} · ${fmtCompact(num(v.view_count))} views · ${fmtCompact(num(v.like_count))} likes${v.share_url?` · <a href="${esc(safeUrl(v.share_url))}" target="_blank" rel="noopener">View</a>`:""}</small></span>
         <span class="igp-acts"><select class="pick neutral" data-ttgroup="${v.id}" aria-label="Content group">${opt(g)}</select><button class="btn sm" data-ttadd="${v.id}">Add</button><button class="btn sm" data-ttskip="${v.id}">Skip</button></span></li>`;}).join("")}</ul></section>`:""}`;
 }
