@@ -587,6 +587,31 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .ew-ntb.on{background:#F7E1EA;border-color:#E7A9C4}
 .ew-tbl th.ew-nt,.ew-tbl td.ew-nt{text-align:center}
 a.cl-use.cl-idea{text-decoration:none;background:#FFF8E6;border-color:#F3DDA0;padding-left:9px}
+.cl-secs{display:grid;gap:16px}
+.cl-sec{border-radius:18px;padding:14px 14px 16px;background:linear-gradient(160deg,#8E2C5D,#5E1C3E);color:#fff;box-shadow:0 1px 2px rgba(20,30,10,.12)}
+.cl-sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.cl-sk{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}
+.cl-st{margin:2px 0 0;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:30px;line-height:1.05}
+.cl-sn{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}.cl-sn small{display:block;font-weight:500;opacity:.8;font-size:11.5px}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.clc{background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;display:grid;gap:6px;align-content:start;min-width:0;box-shadow:0 2px 8px rgba(40,8,24,.25);border:2px solid transparent}
+.clc.on{border-color:#F0B7CE;box-shadow:0 0 0 3px rgba(240,183,206,.55)}
+.clc-top{display:flex;align-items:center;gap:8px}
+.clc-top .cl-ck{margin:0}
+.clc-time{font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;background:#F7E1EA;color:#8E2C5D;border-radius:999px;padding:2px 9px}
+.clc-best{margin-left:auto;font-size:16px;font-weight:700}
+.clc-top .cl-np{margin-left:auto}
+.clc-fn{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clc-part{font-size:11px;color:var(--muted);margin-top:-4px}
+.clc-tags{display:flex;flex-wrap:wrap;gap:4px}.clc-tags span{font-size:11.5px;background:var(--wash);border-radius:6px;padding:1px 7px}
+.clc-loc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--muted);min-width:0}
+.clc-copy{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;max-width:100%;min-width:0;border-radius:6px;padding:1px 4px;margin-left:-4px}
+.clc-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.clc-copy:hover{background:var(--wash);color:var(--ink)}
+.clc-copy:focus-visible{outline:2px solid var(--accent-ink)}
+.clc-uses{display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--line);padding-top:6px}
+.clc-uses .cl-use{font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clc-more{font-size:11.5px;color:var(--muted);align-self:center}
+@media (max-width:640px){.cl-grid{grid-template-columns:minmax(0,1fr)}.cl-st{font-size:26px}}
 .cl-bar .cl-q{flex:1 1 220px;max-width:340px;height:36px;background:#fff;border:1px solid var(--line)}
 .cl-sort{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:600;font-size:13px}
 .cl-files{display:grid;gap:12px}
@@ -979,7 +1004,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 
 .ew-title{margin:0 0 2px;font-size:20px;letter-spacing:-.01em}.ew-sub{margin:0 0 12px}
 .ew-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#FFFEFA}
-.ew-tbl{width:100%;min-width:734px;border-collapse:collapse;table-layout:fixed}
+.ew-tbl{width:100%;min-width:830px;border-collapse:collapse;table-layout:fixed}
 .ew-tbl th{background:var(--wash);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 8px;border-bottom:2px solid #E7A9C4}
 .ew-tbl th{white-space:normal;line-height:1.25;vertical-align:bottom}
 .ew-tbl td{padding:0;border-bottom:1px solid #D9E3EE;height:38px}
@@ -1015,18 +1040,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
   .ew-tbl:not(.ew-tbl2){min-width:0;display:block}
   .ew-tbl:not(.ew-tbl2) colgroup{display:none}
   .ew-tbl:not(.ew-tbl2) thead,.ew-tbl:not(.ew-tbl2) tbody{display:block}
-  .ew-tbl:not(.ew-tbl2) tr{display:grid;grid-template-columns:30px minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.9fr) 36px;grid-template-areas:"n ty f clip ck" "n dest shot loc nt"}
+  .ew-tbl:not(.ew-tbl2) tr{display:grid;grid-template-columns:30px minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.9fr) 36px;grid-template-areas:"n ty f clip ck" "n dest shot with nt" "n loc loc loc loc"}
   .ew-tbl:not(.ew-tbl2) th,.ew-tbl:not(.ew-tbl2) td{display:flex;align-items:center;min-width:0;border-left:0}
   .ew-tbl:not(.ew-tbl2) .ew-n{grid-area:n;flex-direction:column;justify-content:center;gap:2px;border-right:1px solid #F1E3EA}
   .ew-tbl:not(.ew-tbl2) .ew-ty{grid-area:ty}.ew-tbl:not(.ew-tbl2) .ew-c-f{grid-area:f}.ew-tbl:not(.ew-tbl2) .ew-c-clip{grid-area:clip}.ew-tbl:not(.ew-tbl2) .ew-ck{grid-area:ck;justify-content:center}.ew-tbl:not(.ew-tbl2) .ew-nt{grid-area:nt;justify-content:center}
-  .ew-tbl:not(.ew-tbl2) .ew-c-dest{grid-area:dest}.ew-tbl:not(.ew-tbl2) .ew-c-shot{grid-area:shot}.ew-tbl:not(.ew-tbl2) .ew-c-loc{grid-area:loc}
+  .ew-tbl:not(.ew-tbl2) .ew-c-dest{grid-area:dest}.ew-tbl:not(.ew-tbl2) .ew-c-shot{grid-area:shot}.ew-tbl:not(.ew-tbl2) .ew-c-with{grid-area:with}.ew-tbl:not(.ew-tbl2) .ew-c-loc{grid-area:loc}
   .ew-tbl:not(.ew-tbl2) td{height:40px;border-bottom:1px dashed #F1E3EA}
-  .ew-tbl:not(.ew-tbl2) td.ew-c-dest,.ew-tbl:not(.ew-tbl2) td.ew-c-shot,.ew-tbl:not(.ew-tbl2) td.ew-c-loc,.ew-tbl:not(.ew-tbl2) td.ew-n,.ew-tbl:not(.ew-tbl2) td.ew-nt{border-bottom:1px solid #D9E3EE}
+  .ew-tbl:not(.ew-tbl2) td.ew-c-loc,.ew-tbl:not(.ew-tbl2) td.ew-n{border-bottom:1px solid #D9E3EE}
   .ew-tbl:not(.ew-tbl2) td.ew-n{height:auto}
-  .ew-tbl:not(.ew-tbl2) .ew-ty,.ew-tbl:not(.ew-tbl2) .ew-c-f,.ew-tbl:not(.ew-tbl2) .ew-c-clip,.ew-tbl:not(.ew-tbl2) .ew-c-shot,.ew-tbl:not(.ew-tbl2) .ew-c-loc{border-left:1px solid #F1E3EA}
+  .ew-tbl:not(.ew-tbl2) .ew-ty,.ew-tbl:not(.ew-tbl2) .ew-c-f,.ew-tbl:not(.ew-tbl2) .ew-c-clip,.ew-tbl:not(.ew-tbl2) .ew-c-shot,.ew-tbl:not(.ew-tbl2) .ew-c-with{border-left:1px solid #F1E3EA}
   .ew-tbl:not(.ew-tbl2) .ew-ty{border-left:0}
   .ew-tbl:not(.ew-tbl2) th{padding:6px 6px;font-size:9.5px;letter-spacing:.04em;border-bottom:0}
-  .ew-tbl:not(.ew-tbl2) th.ew-c-dest,.ew-tbl:not(.ew-tbl2) th.ew-c-shot,.ew-tbl:not(.ew-tbl2) th.ew-c-loc,.ew-tbl:not(.ew-tbl2) th.ew-n,.ew-tbl:not(.ew-tbl2) th.ew-nt{border-bottom:2px solid #E7A9C4}
+  .ew-tbl:not(.ew-tbl2) th.ew-c-loc,.ew-tbl:not(.ew-tbl2) th.ew-n{border-bottom:2px solid #E7A9C4}
   .ew-tbl:not(.ew-tbl2) th.ew-c-clip{font-size:0}.ew-tbl:not(.ew-tbl2) th.ew-c-clip::after{content:"Clip time";font-size:9.5px}
   .ew-tbl:not(.ew-tbl2) .ew-in{height:39px;padding:0 6px}
   .ew-tbl:not(.ew-tbl2) .ew-sel{height:39px;font-size:13px !important;padding:0 2px}
@@ -2076,7 +2101,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&GROUPS.some(g=>g.key===k)))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&GROUPS.some(g=>g.key===k)))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -3835,7 +3860,7 @@ function shootPosts(){return allShoots().map(x=>({id:"shoot-"+x.s.id,task:"🎬 
   format:"",dest:x.s.loc,pillar:"",desc:x.s.notes,link:"",subDone:x.s.gear.filter(g=>g.done).length,subTotal:x.s.gear.length,updated:x.s.created||0}));}
 function normIg(d){const o={};if(d&&typeof d==="object")Object.keys(d).forEach(k=>{if(GROUPS.some(g=>g.key===k)&&Array.isArray(d[k]))o[k]=d[k].filter(b=>b&&typeof b.id==="string").map(b=>{const n={id:b.id.slice(0,40),name:String(b.name||"").slice(0,80)};const sh=normShots(b.shots);if(sh)n.shots=sh;const so=normShoots(b.shoots);if(so.length)n.shoots=so;const cs=normIgClips(b.clips);if(cs.length)n.clips=cs;return n;});});return o;}
 let igDirty=false,igDetail=null;
-function normIgClips(a){return (Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",tasks:Array.isArray(x.tasks)?x.tasks.filter(t=>typeof t==="string").slice(0,30):[]}));}
+function normIgClips(a){return (Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",tasks:Array.isArray(x.tasks)?x.tasks.filter(t=>typeof t==="string").slice(0,30):[]}));}
 const SHOT_DEF=["Establishing shots","B-roll & details","On camera"];
 function igFind(key,id){return igOf(key).find(b=>b.id===id)||null;}
 function igUpdate(key,id,fn,delay){igroups=Object.assign({},igroups,{[key]:igOf(key).map(b=>b.id===id?fn(JSON.parse(JSON.stringify(b))):b)});saveIg(delay);}
@@ -5011,7 +5036,7 @@ $("drawer").addEventListener("click",e=>{
 $("drawer").addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.ttgroup){ttGroup[e.target.dataset.ttgroup]=e.target.value;}if(e.target.id==="ttAllGroup")ttGroup._all=e.target.value;});
 
 /* ---------- Editing Workflow (per task): clip log for the edit ---------- */
-const EW_COLS=[{k:"f",l:"Filename",ph:"IMG_4821.MOV"},{k:"dest",l:"Destination",ph:""},{k:"clip",l:"Clip Frame / Clip Time",ph:"0:12–0:18"},{k:"shot",l:"Shot Type",ph:"Pan up"},{k:"loc",l:"File Location",ph:"Drive › SXM › Day 2"}];
+const EW_COLS=[{k:"f",l:"Filename",ph:"IMG_4821.MOV"},{k:"dest",l:"Destination",ph:""},{k:"clip",l:"Clip Frame / Clip Time",ph:"0:12–0:18"},{k:"shot",l:"Shot Type",ph:"Pan up"},{k:"with",l:"Shot With",ph:"Sony"},{k:"loc",l:"File Location",ph:"Drive › SXM › Day 2"}];
 const EW_TYPES=[{v:"A-roll",l:"A-roll"},{v:"B-roll",l:"B-roll"},{v:"Drone",l:"🚁 Drone"},{v:"Voiceover",l:"Voiceover"},{v:"Talking head",l:"Talking head"}];
 const EW_TARGET={"IG|Reel":"Instagram Reels: often 15–30s (up to 3 min)","IG|Short video":"Instagram Reels: often 15–30s (up to 3 min)","IGS|":"Instagram Stories: 15s per frame (up to 60s)","TT|Short video":"TikTok: often 21–34s","TT|Long-form video":"TikTok long-form: 1–10 min","TT|":"TikTok: often 21–34s","YTS|":"YouTube Shorts: up to 3 min (often under 60s)","YT|Long-form video":"YouTube: often 8–15 min","YT|Short video":"YouTube Shorts: up to 3 min (often under 60s)","BL|":"Blog video: 1–3 min"};
 const ewRows=r=>(r.edit&&Array.isArray(r.edit.rows)?r.edit.rows:[]);
@@ -5111,7 +5136,7 @@ function ewHTML(){
     <h2 class="ew-title">${esc(r.task||"Untitled")}</h2>
     <p class="hint ew-sub">${esc([r.platform,r.format,r.aspect,def].filter(Boolean).join(" · "))}${safeUrl(r.footLink)?` · <a href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener">Footage folder ↗</a>`:""}</p>
     <div class="ew-stats">${ewStatsInner(r)}</div>
-    <div class="ew-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:19%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col><col style="width:34px"><col style="width:34px"></colgroup>
+    <div class="ew-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"></colgroup>
       <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Added to the edit">✓</th><th class="ew-nt" title="New task from a clip">↗</th></tr></thead><tbody id="ewBody">${body}</tbody></table></div>
     <p class="hint">Tab moves to the next box. Enter goes to the next line and adds a new one at the bottom. Drag ⋮⋮ to put clips in story order. Tick ✓ once a clip is in your edit.</p>
     <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button><button type="button" class="btn sm${ewNew?" primary":""}" data-ewnewbar>↗ New task from clips</button><button type="button" class="btn sm${ewIdea?" primary":""}" data-ewidea>💡 Add to Ideation</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
@@ -5146,7 +5171,7 @@ drawer.addEventListener("change",e=>{if(sideMode!=="editwf"||readOnly)return;con
   if(ewNew&&el.dataset.ewnewpick!=null){const i=+el.dataset.ewnewpick;if(el.checked)ewNew.pick.add(i);else ewNew.pick.delete(i);const li=el.closest("li");if(li)li.classList.toggle("on",el.checked);
     const n=ewNew.pick.size;const g1=drawer.querySelector('[data-ewnewgo="stay"]'),g2=drawer.querySelector('[data-ewnewgo="open"]');if(g1){g1.disabled=!n;g1.textContent=`Create task with ${n} clip${n===1?"":"s"}`;}if(g2)g2.disabled=!n;return;}
   if(el.dataset.ewmk!=null){const i=+el.dataset.ewmk;const list=ewMusic(r).map(x=>Object.assign({},x));while(list.length<=i)list.push({n:"",a:"",kind:""});list[i].kind=el.value;ewMuSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewmk="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
-  if(el.dataset.ewtype!=null){const i=+el.dataset.ewtype;const list=ewList(r);while(list.length<=i)list.push({});list[i].type=el.value;ewSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewtype="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
+  if(el.dataset.ewtype!=null){const i=+el.dataset.ewtype;const list=ewList(r);while(list.length<=i)list.push({});list[i].type=el.value;if(el.value==="Drone"&&!list[i].with)list[i].with="Drone";ewSave(r,list,0);renderSide();const n=drawer.querySelector(`[data-ewtype="${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
   if(el.dataset.ewedited!=null){update(r.id,{pipe:Object.assign({},r.pipe,{edited:el.checked})},0);render();return;}
   const tf=el.dataset.ewtripf;if(tf){ewTrip=Object.assign({},ewTrip,{[tf]:tf==="all"?el.checked:el.value,pick:tf==="all"?ewTrip.pick:null});if(tf==="trip")ewTrip.day="";renderSide();return;}
   if(el.dataset.ewshot){if(!ewTrip.pick)ewTrip.pick=new Set();if(el.checked)ewTrip.pick.add(el.dataset.ewshot);else ewTrip.pick.delete(el.dataset.ewshot);const b=drawer.querySelector("[data-ewtripadd]");const n=drawer.querySelectorAll("[data-ewshot]:checked:not(:disabled)").length;if(b){b.disabled=!n;b.textContent=`Add ${n} clip${n===1?"":"s"}`;}return;}});
@@ -5167,7 +5192,7 @@ drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.f
   if(e.target.closest("[data-ewtripgo]")){ewTrip.open=false;closeTask();return;}
   if(e.target.closest("[data-ewtripadd]")){const t=trips.find(x=>x.id===ewTrip.trip)||trips.find(x=>x.id===ewTripDefault(r));if(!t)return;const have=new Set(ewRows(r).map(x=>x.src).filter(Boolean));
     const add=ewTripShots(t,ewTrip.day,ewTrip.all).filter(s=>ewTrip.pick&&ewTrip.pick.has(s.key)&&!have.has(s.key));if(!add.length)return;
-    const list=ewList(r).filter(ewHas);add.forEach(s=>list.push({f:s.t.slice(0,300),dest:t.dest||r.dest||"",clip:"",loc:`${t.name||"Trip"} › Day ${s.di}`.slice(0,300),type:ewGuessType(s.t),src:s.key,done:false}));
+    const list=ewList(r).filter(ewHas);add.forEach(s=>list.push({f:s.t.slice(0,300),dest:t.dest||r.dest||"",clip:"",loc:`${t.name||"Trip"} › Day ${s.di}`.slice(0,300),type:ewGuessType(s.t),with:ewGuessType(s.t)==="Drone"?"Drone":"",src:s.key,done:false}));
     ewSave(r,list,0);ewTrip={open:false,trip:"",day:"",all:false,pick:null};tvToast(`Added ${add.length} clip${add.length===1?"":"s"} from ${t.name||"your trip"}`);renderSide();return;}
   if(e.target.closest("#ewMuAdd")){const i=drawer.querySelectorAll("#ewMuBody tr").length;ewMuShown=Math.max(7,i)+5;renderSide();ewMuFocus(i,"n");return;}
   const mc=e.target.closest("#ewMuCopy");if(mc){const txt=ewMusic(r).filter(ewMuHas).map((x,i)=>`${i+1}. ${[x.n,x.a].filter(Boolean).join(" — ")}${x.kind?` (${x.kind})`:""}`).join("\n");
@@ -5176,7 +5201,7 @@ drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.f
   const tc=e.target.closest("#ewTyCopy");if(tc){const txt=ewTypo(r).filter(ewTyHas).map((x,i)=>`${i+1}. ${[x.t,x.plat&&`(${x.plat})`].filter(Boolean).join(" ")}`).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{tc.textContent="✓ Copied";},()=>{tc.textContent="Couldn't copy";});setTimeout(()=>{if(tc.isConnected)tc.textContent="Copy as list";},2000);return;}
   if(e.target.closest("#ewAdd")){ewShown=Math.max(7,drawer.querySelectorAll("#ewBody tr").length)+5;const i=drawer.querySelectorAll("#ewBody tr").length;renderSide();ewFocus(i,"f");return;}
-  const cp=e.target.closest("#ewCopy");if(cp){const txt=ewRows(r).filter(ewHas).map((x,i)=>`${i+1}. ${[x.type,x.f,x.dest,x.clip,x.shot,x.loc].filter(Boolean).join(" · ")}${x.done?" ✓":""}`).join("\n");
+  const cp=e.target.closest("#ewCopy");if(cp){const txt=ewRows(r).filter(ewHas).map((x,i)=>`${i+1}. ${[x.type,x.f,x.dest,x.clip,x.shot,x.with,x.loc].filter(Boolean).join(" · ")}${x.done?" ✓":""}`).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{cp.textContent="✓ Copied";},()=>{cp.textContent="Couldn't copy";});setTimeout(()=>{if(cp.isConnected)cp.textContent="Copy as list";},2000);return;}
   const sd=e.target.closest("[data-ewsend]");if(sd){const t=rows.find(x=>x.id===sd.dataset.ewsend);if(!t)return;
     if(ewFilled(t)&&!sd.classList.contains("armed")){sd.classList.add("armed");sd.textContent="Tap again to replace";setTimeout(()=>{if(sd.isConnected){sd.classList.remove("armed");sd.textContent="Replace with this list";}},3500);return;}
@@ -5205,7 +5230,7 @@ function ewPopPlace(){const el=ewPopFor;if(!el||ewPop.hidden)return;if(!el.isCon
   const vTop=vv?vv.offsetTop:0,vH=vv?vv.height:innerHeight,vW=vv?vv.width:innerWidth,vLeft=vv?vv.offsetLeft:0;const h=ewPop.offsetHeight,w=Math.max(r.width,180);
   let top=r.bottom+4;if(top+h>vTop+vH-8&&r.top-h-4>vTop+8)top=r.top-h-4;top=Math.max(vTop+8,Math.min(top,vTop+vH-h-8));
   const left=Math.max(vLeft+8,Math.min(r.left,vLeft+vW-w-8));ewPop.style.top=top+"px";ewPop.style.left=left+"px";ewPop.style.width=w+"px";}
-document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():ds.ew&&ds.ew.endsWith("|f")?clipFileSugg(sideArg):null):ds.igc?(ds.igc.endsWith("|shot")?EW_SHOTS:ds.igc.endsWith("|dest")?destSugg():ds.igc.endsWith("|f")?clipFileSugg():null):el.id==="dDest"?destSugg(openId):ds.fs&&ds.fs.endsWith("|store")?storeSugg():ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
+document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():ds.ew&&ds.ew.endsWith("|with")?withSugg():ds.ew&&ds.ew.endsWith("|f")?clipFileSugg(sideArg):null):ds.igc?(ds.igc.endsWith("|shot")?EW_SHOTS:ds.igc.endsWith("|with")?withSugg():ds.igc.endsWith("|dest")?destSugg():ds.igc.endsWith("|f")?clipFileSugg():null):el.id==="dDest"?destSugg(openId):ds.fs&&ds.fs.endsWith("|store")?storeSugg():ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
 document.addEventListener("focusout",e=>{if(e.target===ewPopFor)setTimeout(()=>{if(document.activeElement!==ewPopFor)ewPopHide();},150);});
 document.addEventListener("input",e=>{if(e.target===ewPopFor||e.target===ewPopCand)ewPopShow(e.target);});
 document.addEventListener("keydown",e=>{if(e.target===ewPopFor&&e.key==="Escape"&&!ewPop.hidden){e.stopPropagation();ewPopHide();}},true);
@@ -5268,7 +5293,7 @@ function renderClips(){const box=$("prodClips");if(!box)return;const y=window.sc
   const card=(c,idx)=>{const on=tc.sel.has(c.key);const p=platOf(c.r.platform);const ty=EW_TYPES.find(t=>t.v===c.x.type);
     return `<article class="tc-card${on?" on":""}"><label class="tc-th">${photoSq(c.r)}<span class="tc-rank">${idx+1}</span>${readOnly?"":`<input type="checkbox" class="tc-ck" data-tcsel="${esc(c.key)}"${on?" checked":""} aria-label="Select clip ${esc(c.x.f||"")}">`}
       ${ty?`<span class="tc-ty ew-sel t-${slug(ty.v)}">${ty.l}</span>`:""}${c.x.clip?`<span class="tc-tc">${esc(c.x.clip)}</span>`:""}</label>
-      <div class="tc-body"><span class="tc-fn">${esc(c.x.f||"(no filename)")}</span><div class="tc-meta">${[c.x.shot,c.dn,regionOf(c.dk)].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join("")}</div>
+      <div class="tc-body"><span class="tc-fn">${esc(c.x.f||"(no filename)")}</span><div class="tc-meta">${[c.x.shot,c.x.with,c.dn,regionOf(c.dk)].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join("")}</div>
         <span class="tc-used${c.used?"":" fresh"}">${c.used?`Reused in ${c.used} task${c.used===1?"":"s"}`:"Not reused yet"}</span>
         <div class="tc-from"><button type="button" class="linkish" data-open="${c.r.id}"><span>From <b>${esc(c.r.task||"Untitled")}</b> · ${esc([p?p.code:"",c.r.format].filter(Boolean).join(" "))}</span></button><span class="tc-score">${tcFmt(c.score,tc.metric)}</span></div></div></article>`;};
   const selClips=all.filter(c=>tc.sel.has(c.key));
@@ -5316,6 +5341,8 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.closest||!el.clo
 document.addEventListener("input",e=>{if(e.target.id==="tcName"&&tc.make)tc.make.name=e.target.value;});
 /* ---------- Footage saved: where the produced file lives (drive + sub-folders) ---------- */
 let fsShown=2;
+const EW_WITH=["Sony","DJI Osmo","iPhone","Drone"];
+function withSugg(){const c={};rows.forEach(r=>ewRows(r).forEach(x=>{const v=String(x.with||"").trim();if(v)c[v]=(c[v]||0)+1;}));const base=EW_WITH.slice();Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(v=>{if(!base.some(b=>b.toLowerCase()===v.toLowerCase()))base.push(v);});return base;}
 const FS_STORES=["1TB","4TB","Phone","Laptop","Google Drive","iCloud","Dropbox"];
 const fsList=r=>Array.isArray(r.saved)?r.saved:[];
 const fsHas=x=>!!(x&&(String(x.name||"").trim()||String(x.store||"").trim()||String(x.path||"").trim()));
@@ -5355,8 +5382,8 @@ const clipFileKey=v=>String(v||"").trim().toLowerCase();
 const clipKey=x=>{const f=clipFileKey(x&&x.f);return f?f+"|"+clipTimeKey(x.clip):"";};
 let cl={q:"",type:"",shot:"",plat:"",unposted:false,sort:"used",sel:new Set(),make:null,n:60,page:""};
 const tDay=r=>r.date||(r.created?new Date(r.created).toISOString().slice(0,10):"");
-function clipEntries(key){const m=new Map();const get=x=>{const k=clipKey(x);if(!k)return null;let e=m.get(k);if(!e){e={k,fk:clipFileKey(x.f),f:String(x.f).trim(),clip:x.clip||"",type:"",shot:"",dest:"",loc:"",src:"",uses:[],ideas:[]};m.set(k,e);}
-    ["type","shot","dest","loc","src"].forEach(f=>{if(!e[f]&&x[f])e[f]=x[f];});return e;};
+function clipEntries(key){const m=new Map();const get=x=>{const k=clipKey(x);if(!k)return null;let e=m.get(k);if(!e){e={k,fk:clipFileKey(x.f),f:String(x.f).trim(),clip:x.clip||"",type:"",shot:"",with:"",dest:"",loc:"",src:"",uses:[],ideas:[]};m.set(k,e);}
+    ["type","shot","with","dest","loc","src"].forEach(f=>{if(!e[f]&&x[f])e[f]=x[f];});return e;};
   rows.filter(r=>key?inG(r,key):true).forEach(r=>ewRows(r).forEach((x,i)=>{const e=get(x);if(!e)return;if(!e.dest&&r.dest)e.dest=r.dest;e.uses.push({r,i});}));
   (key?[key]:Object.keys(igroups)).forEach(k=>igOf(k).forEach(b=>igClips(b).forEach((x,i)=>{const e=get(x);if(e)e.ideas.push({k,b,i,x});})));
   m.forEach(e=>{const pub=e.uses.filter(u=>u.r.status==="Published");const res=pub.filter(u=>hasResults(u.r));e.best=res.length?Math.max(...res.map(u=>erOf(u.r.metrics)||0)):null;
@@ -5368,7 +5395,7 @@ function clipFileSugg(skipId){const c=new Map();const add=x=>{const f=String(x.f
 /* picking a known filename fills that row's empty boxes from the clip's last use */
 function clipFillFrom(el){if(sideMode!=="editwf")return false;const r=rows.find(x=>x.id===sideArg);if(!r)return false;const i=+el.dataset.ew.split("|")[0];const fk=clipFileKey(el.value);let src=null;
   const rich=x=>["type","shot","loc","dest","clip"].filter(k=>x[k]).length;rows.forEach(o=>{if(o.id===r.id)return;ewRows(o).forEach(x=>{if(clipFileKey(x.f)===fk&&(!src||rich(x)>=rich(src)))src=x;});});if(!src)return false;
-  const list=ewList(r);while(list.length<=i)list.push({});const row=list[i];let n=0;["type","shot","loc","dest"].forEach(k=>{if(!row[k]&&src[k]){row[k]=src[k];n++;}});
+  const list=ewList(r);while(list.length<=i)list.push({});const row=list[i];let n=0;["type","shot","with","loc","dest"].forEach(k=>{if(!row[k]&&src[k]){row[k]=src[k];n++;}});
   if(!n)return false;ewSave(r,list,0);renderSide();ewFocus(i,"clip");return true;}
 function renderClipLib(sec,g,key){const y=window.scrollY;if(cl.page!==key){cl=Object.assign({},cl,{page:key,sel:new Set(),make:null,n:60});}
   const all=clipEntries(key);const keys=new Set(all.map(e=>e.k));cl.sel.forEach(k=>{if(!keys.has(k))cl.sel.delete(k);});
@@ -5384,18 +5411,23 @@ function renderClipLib(sec,g,key){const y=window.scrollY;if(cl.page!==key){cl=Ob
   const opt=(arr,cur,lab)=>`<option value="">${lab}</option>`+arr.map(([v,l])=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l)}</option>`).join("");
   const ty=EW_TYPES.filter(t=>all.some(e=>e.type===t.v)).map(t=>[t.v,t.l]);const sh=[...new Set(all.map(e=>String(e.shot||"").trim()).filter(Boolean))].sort().map(v=>[v,v]);
   const pl=PLATFORMS.filter(p=>all.some(e=>e.plats.some(x=>x.p===p.code))).map(p=>[p.code,p.name]);
-  const entry=e=>{const on=cl.sel.has(e.k);const t=EW_TYPES.find(x=>x.v===e.type);const trip=e.src?trips.find(x=>e.src.startsWith(x.id+"|")):null;
-    const uses=[...new Map(e.uses.map(u=>[u.r.id,u.r])).values()].sort((a,b)=>tDay(a).localeCompare(tDay(b)));
-    return `<li class="cl-e${on?" on":""}">${readOnly?"":`<input type="checkbox" class="cl-ck" data-clsel="${esc(e.k)}"${on?" checked":""} aria-label="Select ${esc(e.f)} ${esc(e.clip)}">`}
-      <div class="cl-main"><div class="cl-l1"><b class="cl-time">${e.clip?esc(e.clip):"Whole clip"}</b>${t?`<span class="ew-sel t-${slug(t.v)} cl-ty">${t.l}</span>`:""}${e.shot?`<span class="cl-tag">${esc(e.shot)}</span>`:""}${e.dest?`<span class="cl-tag">📍 ${esc(e.dest)}</span>`:""}
-        <span class="cl-plats">${e.plats.map(x=>`<span class="code-chip p-${x.p}">${esc(x.p)}${x.f?` <i>${esc(x.f)}</i>`:""}</span>`).join("")}</span></div>
-        <div class="cl-l2">${e.loc?`<span class="cl-loc" title="File location">🗂 ${esc(e.loc)}</span>`:""}${trip?`<span class="cl-loc">🧳 ${esc(trip.name||"Trip")}</span>`:""}
-          ${e.ideas.length?`<span class="cl-uses">${e.ideas.map(o=>`<a class="cl-use cl-idea" href="#${o.k}/${o.b.id}" title="Ideation Clip List">💡 ${esc(o.b.name||"Ideation")}</a>`).join("")}</span>`:""}
-          ${uses.length?`<span class="cl-uses">Used in ${uses.map(r=>`<button type="button" class="cl-use" data-open="${r.id}" title="${esc((r.status||"Ideation")+(r.date?" · "+fmtDate(r.date):""))}"><span class="st s-${slug(r.status||"ideation")}">${esc((STATUSES.find(s=>s.key===r.status)||{letter:"I"}).letter)}</span>${esc(r.task||"Untitled")}${r.date?` <small>${fmtDate(r.date)}</small>`:""}</button>`).join("")}</span>`:""}</div></div>
-      <div class="cl-side">${e.best!=null?`<span class="cl-best" title="Best engagement among posts that used it">${pctTxt(e.best)}</span>`:e.posted?"":`<span class="cl-np">Not posted yet</span>`}
-        ${e.loc?`<button type="button" class="ew-ntb" data-clcopy="${esc(e.loc)}" title="Copy file location" aria-label="Copy file location">⧉</button>`:""}</div></li>`;};
-  const fileCard=fk=>{const es=byFile.get(fk);const name=es[0].f;const nAll=all.filter(e=>e.fk===fk).length;
-    return `<section class="card cl-file"><header class="cl-fh"><h3>🎞 ${esc(name)}</h3><span>${nAll>1?`${nAll} parts used`:"1 part used"} · ${new Set(all.filter(e=>e.fk===fk).flatMap(e=>e.uses.map(u=>u.r.id))).size} task${new Set(all.filter(e=>e.fk===fk).flatMap(e=>e.uses.map(u=>u.r.id))).size===1?"":"s"}</span></header><ul class="cl-list">${es.map(entry).join("")}</ul></section>`;};
+  const parts={};all.forEach(e=>{parts[e.fk]=(parts[e.fk]||0)+1;});
+  const card=e=>{const on=cl.sel.has(e.k);const trip=e.src?trips.find(x=>e.src.startsWith(x.id+"|")):null;
+    const uses=[...new Map(e.uses.map(u=>[u.r.id,u.r])).values()].sort((a,b)=>tDay(a).localeCompare(tDay(b)));const chips=e.ideas.map(o=>`<a class="cl-use cl-idea" href="#${o.k}/${o.b.id}" title="Ideation Clip List">💡 ${esc(o.b.name||"Ideation")}</a>`)
+      .concat(uses.map(r=>`<button type="button" class="cl-use" data-open="${r.id}" title="${esc((r.task||"Untitled")+" · "+(r.status||"Ideation")+(r.date?" · "+fmtDate(r.date):""))}"><span class="st s-${slug(r.status||"ideation")}">${esc((STATUSES.find(x=>x.key===r.status)||{letter:"I"}).letter)}</span>${esc(r.task||"Untitled")}</button>`));
+    return `<article class="clc${on?" on":""}"><div class="clc-top">${readOnly?"":`<input type="checkbox" class="cl-ck" data-clsel="${esc(e.k)}"${on?" checked":""} aria-label="Select ${esc(e.f)} ${esc(e.clip)}">`}<span class="clc-time">${e.clip?esc(e.clip):"Whole clip"}</span>
+        ${e.best!=null?`<span class="clc-best" title="Best engagement among posts that used it">${pctTxt(e.best)}</span>`:e.posted?"":`<span class="cl-np">Not posted</span>`}</div>
+      <b class="clc-fn" title="${esc(e.f)}">${esc(e.f)}</b>${parts[e.fk]>1?`<span class="clc-part">1 of ${parts[e.fk]} parts used from this file</span>`:""}
+      ${e.shot||e.with||e.dest?`<div class="clc-tags">${e.shot?`<span>🎥 ${esc(e.shot)}</span>`:""}${e.with?`<span>📷 ${esc(e.with)}</span>`:""}${e.dest?`<span>📍 ${esc(e.dest)}</span>`:""}</div>`:""}
+      ${e.plats.length?`<div class="cl-plats">${e.plats.map(x=>`<span class="code-chip p-${x.p}">${esc(x.p)}${x.f?` <i>${esc(x.f)}</i>`:""}</span>`).join("")}</div>`:""}
+      ${e.loc||trip?`<div class="clc-loc">${e.loc?`<button type="button" class="clc-copy" data-clcopy="${esc(e.loc)}" title="Copy file location">🗂 <span>${esc(e.loc)}</span> ⧉</button>`:""}${trip?`<span>🧳 ${esc(trip.name||"Trip")}</span>`:""}</div>`:""}
+      ${chips.length?`<div class="clc-uses">${chips.slice(0,3).join("")}${chips.length>3?`<span class="clc-more">+${chips.length-3} more</span>`:""}</div>`:""}</article>`;};
+  const SEC=[["Drone","🚁","Drone"],["A-roll","🎬","A-roll"],["B-roll","🌴","B-roll"],["Talking head","🗣","Talking head"],["Voiceover","🎧","Voiceover"],["","✨","No type yet"]];
+  const fkPos=new Map();list.forEach((e,i)=>{if(!fkPos.has(e.fk))fkPos.set(e.fk,i);});
+  const ordered=SEC.flatMap(([v])=>list.filter(e=>(e.type||"")===v).map((e,i)=>({e,i})).sort((a,b)=>fkPos.get(a.e.fk)-fkPos.get(b.e.fk)||a.i-b.i).map(o=>o.e));
+  const shown=new Set(ordered.slice(0,cl.n).map(e=>e.k));
+  const sections=SEC.map(([v,ic,l])=>{const es=ordered.filter(e=>(e.type||"")===v);const vis=es.filter(e=>shown.has(e.k));if(!vis.length)return "";
+    return `<section class="cl-sec"><header class="cl-sh"><div><span class="cl-sk">Clip type</span><h3 class="cl-st">${ic} ${esc(l)}</h3></div><span class="cl-sn">${es.length} clip${es.length===1?"":"s"}<small>${new Set(es.map(e=>e.fk)).size} file${new Set(es.map(e=>e.fk)).size===1?"":"s"}</small></span></header><div class="cl-grid">${vis.map(card).join("")}</div></section>`;}).join("");
   const selN=cl.sel.size;const selE=all.filter(e=>cl.sel.has(e.k));
   const make=cl.make?`<section class="card tc-make" id="clMake"><h2>＋ New content task from ${selN} clip${selN===1?"":"s"}</h2>
     <div class="ew-newf"><input class="cell-in" id="clName" value="${esc(cl.make.name)}" placeholder="New task name" maxlength="200" aria-label="New task name">
@@ -5414,7 +5446,7 @@ function renderClipLib(sec,g,key){const y=window.scrollY;if(cl.page!==key){cl=Ob
     ${make}
     ${!all.length?`<section class="card br-empty"><h2>No clips logged yet</h2><p>Open a ${esc(g.name)} task, tap <b>✂ Editing Workflow</b> under Edited, and log the clips you used (filename and clip time at least). They'll be listed here.</p></section>`
       :!list.length?`<p class="tp-empty" style="background:var(--card)">No clips match these filters.</p>`
-      :`<div class="cl-files">${order.slice(0,cl.n).map(fileCard).join("")}</div>${order.length>cl.n?`<div style="text-align:center;margin-top:14px"><button type="button" class="btn" data-clmore>Show more files (${order.length-cl.n})</button></div>`:""}`}
+      :`<div class="cl-secs">${sections}</div>${ordered.length>cl.n?`<div style="text-align:center;margin-top:14px"><button type="button" class="btn" data-clmore>Show more clips (${ordered.length-cl.n})</button></div>`:""}`}
     ${unnamed?`<p class="hint cl-unnamed">${unnamed} logged clip${unnamed===1?" has":"s have"} no filename yet, so ${unnamed===1?"it isn't":"they aren't"} listed.</p>`:""}
     ${selN&&!cl.make?`<div class="tc-selbar" role="region" aria-label="Selected clips"><b>${selN} clip${selN===1?"":"s"} selected</b><span style="margin-left:auto"></span><button type="button" class="btn sm" data-clclear>Clear</button>${selN>1?`<button type="button" class="btn sm" data-clmerge${dis} title="Rename the others to match the first one you ticked">These are the same clip</button>`:""}<button type="button" class="btn sm tc-go" data-clmake${dis}>↗ New task from these clips</button></div>`:""}`;
   window.scrollTo(0,y);}
@@ -5426,7 +5458,7 @@ function clMergeSel(){const all=clipEntries(cl.page);const sel=[...cl.sel].map(k
   cl.sel=new Set([tgt.k]);tvUndo=()=>{prev.forEach(([id,ed])=>update(id,{edit:ed},0));if(igCh){igroups=prevIg;saveIg(0);}render();};tvToast(`Merged into ${tgt.f}${tgt.clip?" · "+tgt.clip:""} (${prev.length} task${prev.length===1?"":"s"} updated)`,true);render();}
 function clCreate(openIt){const all=clipEntries(cl.page);const pick=all.filter(e=>cl.sel.has(e.k));if(!pick.length||readOnly)return;const m=cl.make;const nm=($("clName")||{}).value;
   const name=String(nm==null?m.name:nm).trim().slice(0,200)||`${groupOf(cl.page).name} clip remix`;
-  const clips=pick.map(e=>{const rich=x=>["type","shot","loc","dest"].filter(k=>x[k]).length;const best=e.uses.map(u=>ewRows(u.r)[u.i]).concat(e.ideas.map(o=>o.x)).sort((a,b)=>rich(b)-rich(a))[0]||{};return Object.assign({},best,{f:e.f,clip:e.clip,type:best.type||e.type,shot:best.shot||e.shot,dest:best.dest||e.dest,loc:best.loc||e.loc,done:false});});
+  const clips=pick.map(e=>{const rich=x=>["type","shot","with","loc","dest"].filter(k=>x[k]).length;const best=e.uses.map(u=>ewRows(u.r)[u.i]).concat(e.ideas.map(o=>o.x)).sort((a,b)=>rich(b)-rich(a))[0]||{};return Object.assign({},best,{f:e.f,clip:e.clip,type:best.type||e.type,shot:best.shot||e.shot,with:best.with||e.with,dest:best.dest||e.dest,loc:best.loc||e.loc,done:false});});
   const ds=[...new Set(pick.map(e=>e.dest).filter(Boolean))];const extra={task:name,platform:m.platform,status:m.status,edit:{rows:clips}};if(ds.length===1)extra.dest=ds[0];
   if(m.platform){const fm=fmtsFor(m.platform,"");if(fm.length===1)extra.format=fm[0];}
   const t=newTask(m.group||cl.page,extra);cl.make=null;cl.sel.clear();tvUndo=()=>{removeTask(t.id);render();};
@@ -5463,7 +5495,7 @@ function igClipSectionHTML(key,b){const list=igClips(b);const n=Math.max(7,igcSh
   return `<section class="shoot-sec igc-sec" id="igclips-${b.id}" data-igclips="${b.id}">
     <p class="eyebrow">For ${esc(b.name||"this group")}</p><h2 class="idea-h1">Clip <span class="hl shot-hl">List</span></h2>
     <p class="sub">Brainstorm the clips for this group before or after a trip. Tap ↗ on a clip to add it to a task's ✂ Editing Workflow. These clips also show in the ${esc(groupOf(key).name)} Clip Library.</p>
-    <div class="ew-wrap igc-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:19%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col><col style="width:34px"><col style="width:34px"></colgroup>
+    <div class="ew-wrap igc-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"></colgroup>
       <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Add to a task">↗</th><th class="ew-nt" title="Linked tasks">🔗</th></tr></thead><tbody id="igcBody-${b.id}">${body}</tbody></table></div>
     ${igLink&&igLink.gid===b.id?igLinkHTML(key,b):""}
     ${readOnly?"":`<div class="st-acts igc-acts"><button type="button" class="btn sm on-sage" data-igcadd="${b.id}">+ Add 5 lines</button><button type="button" class="btn sm on-sage" data-iglink="${b.id}|">↗ Add clips to a task</button><button type="button" class="btn sm on-sage" data-igccopy="${b.id}">Copy as list</button></div>`}
@@ -5477,14 +5509,14 @@ function igcSave(key,gid,list,delay){while(list.length&&!igcHas(list[list.length
 function igcFocus(gid,i,k){const el=document.querySelector(`[data-igc="${gid}|${i}|${k}"]`);if(el){el.focus();el.scrollIntoView({block:"nearest"});}}
 function igLinkGo(openIt){const key=current,b=igFind(key,igLink.gid);const t=rows.find(r=>r.id===igLink.task);if(!b||!t||readOnly)return;const list=igClips(b).map(x=>Object.assign({},x,{tasks:(x.tasks||[]).slice()}));
   const have=new Set(ewRows(t).map(clipKey).filter(Boolean));const rowsT=ewList(t).filter(ewHas);let added=0,linked=0;
-  [...igLink.pick].sort((a,c)=>a-c).forEach(i=>{const x=list[i];if(!x||!igcHas(x))return;const k=clipKey(x);if(!k||!have.has(k)){rowsT.push({f:x.f,dest:x.dest,clip:x.clip,shot:x.shot,loc:x.loc,type:x.type,src:"",done:false});if(k)have.add(k);added++;}
+  [...igLink.pick].sort((a,c)=>a-c).forEach(i=>{const x=list[i];if(!x||!igcHas(x))return;const k=clipKey(x);if(!k||!have.has(k)){rowsT.push({f:x.f,dest:x.dest,clip:x.clip,shot:x.shot,with:x.with||"",loc:x.loc,type:x.type,src:"",done:false});if(k)have.add(k);added++;}
     if(!x.tasks.includes(t.id)){x.tasks.push(t.id);linked++;}});
   ewSave(t,rowsT,0);igcSave(key,b.id,list,0);igLink=null;tvToast(`${added} clip${added===1?"":"s"} added to “${t.task||"Untitled"}”${added<linked?` (${linked-added} were already there)`:""}`);
   if(openIt){ewShown=7;ewTyShown=7;ewMuShown=7;ewNew=null;ewIdea=null;openSide("editwf",t.id);}else renderGroup(key);}
 document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||el.dataset.igc==null||readOnly)return;const [gid,i,k]=el.dataset.igc.split("|");const key=current;const b=igFind(key,gid);if(!b)return;
   const list=igClips(b).map(x=>Object.assign({},x));while(list.length<=+i)list.push({});list[+i][k]=el.value.slice(0,300);igcSave(key,gid,list,600);});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset)return;
-  if(el.dataset.igct!=null&&!readOnly){const [gid,i]=el.dataset.igct.split("|");const key=current;const b=igFind(key,gid);if(!b)return;const list=igClips(b).map(x=>Object.assign({},x));while(list.length<=+i)list.push({});list[+i].type=el.value;igcSave(key,gid,list,0);renderGroup(key);const n=document.querySelector(`[data-igct="${gid}|${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
+  if(el.dataset.igct!=null&&!readOnly){const [gid,i]=el.dataset.igct.split("|");const key=current;const b=igFind(key,gid);if(!b)return;const list=igClips(b).map(x=>Object.assign({},x));while(list.length<=+i)list.push({});list[+i].type=el.value;if(el.value==="Drone"&&!list[+i].with)list[+i].with="Drone";igcSave(key,gid,list,0);renderGroup(key);const n=document.querySelector(`[data-igct="${gid}|${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
   if(igLink&&el.dataset.iglinkpick!=null){const i=+el.dataset.iglinkpick;if(el.checked)igLink.pick.add(i);else igLink.pick.delete(i);renderGroup(current);return;}
   if(igLink&&el.dataset.iglinktask!=null){igLink.task=el.value;return;}});
 document.addEventListener("keydown",e=>{const el=e.target;if(!el.dataset||el.dataset.igc==null||e.key!=="Enter"||e.isComposing)return;e.preventDefault();const [gid,i]=el.dataset.igc.split("|");
@@ -5496,25 +5528,28 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-iglinkx]")){igLink=null;renderGroup(current);return;}
   if(e.target.closest("[data-iglinkgo]")){igLinkGo(false);return;}
   if(e.target.closest("[data-iglinkopen]")){igLinkGo(true);return;}
-  const cp=e.target.closest("[data-igccopy]");if(cp){const b=igFind(current,cp.dataset.igccopy);if(!b)return;const txt=igClips(b).filter(igcHas).map((x,i)=>`${i+1}. ${[x.type,x.f,x.dest,x.clip,x.shot,x.loc].filter(Boolean).join(" · ")}`).join("\n");
+  const cp=e.target.closest("[data-igccopy]");if(cp){const b=igFind(current,cp.dataset.igccopy);if(!b)return;const txt=igClips(b).filter(igcHas).map((x,i)=>`${i+1}. ${[x.type,x.f,x.dest,x.clip,x.shot,x.with,x.loc].filter(Boolean).join(" · ")}`).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{cp.textContent="✓ Copied";},()=>{cp.textContent="Couldn't copy";});setTimeout(()=>{if(cp.isConnected)cp.textContent="Copy as list";},2000);return;}});
 
 /* ---------- Editing Workflow → Add to Ideation ---------- */
-function ewIdeaTargets(r){const pages=[r.group].concat(r.also||[]);const out=[];pages.forEach(k=>igOf(k).forEach(b=>out.push({k,b})));return out;}
+function ewIdeaPages(r){const first=[r.group].concat(r.also||[]).filter((k,i,a)=>GROUPS.some(g=>g.key===k)&&a.indexOf(k)===i);return first.concat(GROUPS.map(g=>g.key).filter(k=>!first.includes(k)));}
+function ewIdeaTargets(r){const out=[];ewIdeaPages(r).forEach(k=>igOf(k).forEach(b=>out.push({k,b})));return out;}
 function ewIdeaDefault(r){const t=ewIdeaTargets(r);const dk=[destKey(r.dest)].concat(ewRows(r).map(x=>destKey(x.dest))).filter(Boolean);
-  const hit=t.find(o=>dk.some(d=>destKey(o.b.name)===d))||t.find(o=>dk.some(d=>destKey(o.b.name).includes(d)||d.includes(destKey(o.b.name))&&destKey(o.b.name)))||t.find(o=>o.k===r.group);return hit?hit.k+"|"+hit.b.id:"new";}
+  const hit=t.find(o=>dk.some(d=>destKey(o.b.name)===d))||t.find(o=>dk.some(d=>destKey(o.b.name).includes(d)||d.includes(destKey(o.b.name))&&destKey(o.b.name)))||null;if(hit)return hit.k+"|"+hit.b.id;
+  const pg=GROUPS.find(g=>g.key!==r.group&&dk.some(d=>d===destKey(g.def)||d===destKey(g.name)));if(pg){const b0=igOf(pg.key)[0];return b0?pg.key+"|"+b0.id:"new|"+pg.key;}
+  const own=t.find(o=>o.k===r.group);return own?own.k+"|"+own.b.id:"new|"+r.group;}
 function ewIdeaHTML(r){if(!ewIdea||readOnly)return "";const list=ewRows(r);const idx=list.map((x,i)=>i).filter(i=>ewHas(list[i]));const t=ewIdeaTargets(r);const n=idx.filter(i=>ewIdea.pick.has(i)).length;
   return `<div class="ew-pick ew-newt" id="ewIdeaBox"><div class="ew-pick-top"><b>💡 Add to Ideation</b><span class="hint" style="margin:0">saves clips into an Ideation content group's Clip List</span><button type="button" class="icon-btn" data-ewideax aria-label="Cancel" style="margin-left:auto;width:30px;height:30px">&times;</button></div>
-    <div class="ew-newf" style="grid-template-columns:minmax(0,1fr)"><select class="pick neutral" data-ewideaf="to" aria-label="Ideation content group">${t.map(o=>`<option value="${o.k}|${o.b.id}"${ewIdea.to===o.k+"|"+o.b.id?" selected":""}>${esc(groupOf(o.k).name)} Ideation › ${esc(o.b.name||"Untitled group")}</option>`).join("")}<option value="new"${ewIdea.to==="new"?" selected":""}>＋ New ${esc(groupOf(r.group).name)} content group${r.dest?` “${esc(r.dest)}”`:""}</option></select></div>
+    <div class="ew-newf" style="grid-template-columns:minmax(0,1fr)"><select class="pick neutral" data-ewideaf="to" aria-label="Ideation content group">${ewIdeaPages(r).map(k=>{const g=groupOf(k);const home=k===r.group?" (this task's page)":(r.also||[]).includes(k)?" (also on)":"";return `<optgroup label="${esc(g.name)} Ideation${home}">${igOf(k).map(b=>`<option value="${k}|${b.id}"${ewIdea.to===k+"|"+b.id?" selected":""}>${esc(g.name)} › ${esc(b.name||"Untitled group")}</option>`).join("")}<option value="new|${k}"${ewIdea.to==="new|"+k?" selected":""}>＋ New ${esc(g.name)} content group</option></optgroup>`;}).join("")}</select></div>
     ${idx.length?`<ul class="ew-shots">${idx.map(i=>{const x=list[i];const on=ewIdea.pick.has(i);return `<li${on?' class="on"':""}><label><input type="checkbox" data-ewideapick="${i}"${on?" checked":""}><span>${i+1}. ${esc(x.f||"(no filename)")}${x.clip?" · "+esc(x.clip):""}</span><small>${esc([x.type,x.shot,x.dest].filter(Boolean).join(" · ")||"—")}</small></label></li>`;}).join("")}</ul>`:`<p class="hint">Fill in a clip first.</p>`}
     <div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm primary" data-ewideago${n?"":" disabled"}>Add ${n} clip${n===1?"":"s"} to Ideation</button>${idx.length?`<button type="button" class="btn sm" data-ewideaall>${n===idx.length?"Unselect all":"Select all"}</button>`:""}</div></div>`;}
 /* update the Add to Ideation box in place (no re-render, so the panel doesn't jump) */
 function ewIdeaSync(){const box=$("ewIdeaBox");if(!box||!ewIdea)return;const cks=[...box.querySelectorAll("[data-ewideapick]")];cks.forEach(c=>{const on=ewIdea.pick.has(+c.dataset.ewideapick);c.checked=on;const li=c.closest("li");if(li)li.classList.toggle("on",on);});
   const n=cks.filter(c=>c.checked).length;const go=box.querySelector("[data-ewideago]");if(go){go.disabled=!n;go.textContent=`Add ${n} clip${n===1?"":"s"} to Ideation`;}const all=box.querySelector("[data-ewideaall]");if(all)all.textContent=n===cks.length?"Unselect all":"Select all";}
 function ewIdeaGo(r){const list=ewRows(r);const pick=[...ewIdea.pick].sort((a,c)=>a-c).map(i=>list[i]).filter(x=>x&&ewHas(x));if(!pick.length||readOnly)return;let k,gid;
-  if(ewIdea.to==="new"){k=r.group;gid="ig"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);igroups=Object.assign({},igroups,{[k]:igOf(k).concat([{id:gid,name:(r.dest||"Clips").slice(0,80)}])});}
+  if(ewIdea.to.startsWith("new")){k=ewIdea.to.split("|")[1]||r.group;gid="ig"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);igroups=Object.assign({},igroups,{[k]:igOf(k).concat([{id:gid,name:(([...new Set(pick.map(x=>String(x.dest||"").trim()).filter(Boolean))].length===1?String(pick[0].dest||"").trim()||pick.find(x=>x.dest).dest:"")||r.dest||groupOf(k).def||"Clips").slice(0,80)}])});}
   else [k,gid]=ewIdea.to.split("|");const b=igFind(k,gid);if(!b)return;const cur=igClips(b).filter(igcHas).map(x=>Object.assign({},x,{tasks:(x.tasks||[]).slice()}));const byKey=new Map(cur.map(x=>[clipKey(x),x]));let added=0;
-  pick.forEach(x=>{const ck=clipKey(x);const ex=ck&&byKey.get(ck);if(ex){if(!ex.tasks.includes(r.id))ex.tasks.push(r.id);return;}const n={f:x.f||"",dest:x.dest||r.dest||"",clip:x.clip||"",shot:x.shot||"",loc:x.loc||"",type:x.type||"",tasks:[r.id]};cur.push(n);if(ck)byKey.set(ck,n);added++;});
+  pick.forEach(x=>{const ck=clipKey(x);const ex=ck&&byKey.get(ck);if(ex){if(!ex.tasks.includes(r.id))ex.tasks.push(r.id);return;}const n={f:x.f||"",dest:x.dest||r.dest||"",clip:x.clip||"",shot:x.shot||"",with:x.with||"",loc:x.loc||"",type:x.type||"",tasks:[r.id]};cur.push(n);if(ck)byKey.set(ck,n);added++;});
   igUpdate(k,gid,bb=>{bb.clips=cur;return bb;},0);ewIdea=null;tvToast(`${added} clip${added===1?"":"s"} added to ${groupOf(k).name} Ideation › ${b.name||"group"}${added<pick.length?` (${pick.length-added} were already there)`:""}`);renderSide();}
 let linkReturn=[];
 function renderDrawer(){ewFullSync();
