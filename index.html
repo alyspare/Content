@@ -582,6 +582,23 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.dstchip.rg{background:rgba(255,255,255,.22)}.dstchip.rg.open:not(.on){box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.dst-sub{margin-top:-8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.1)}
+.dst-subl{color:#fff;font-weight:700;font-size:12.5px;align-self:center;margin-right:2px;opacity:.9}
+.dst-set{align-self:center;margin-left:4px;color:#fff;font-size:12.5px;font-weight:600;opacity:.85;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.5)}
+.dst-set:hover{opacity:1}
+.dregs{margin:0 0 16px}
+.dreg-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 14px 4px}
+.dreg-pill{display:inline-flex;align-items:center;gap:4px;background:#E1F2FC;color:#185F8C;border-radius:999px;padding:2px 4px 2px 10px}
+.dreg-nm{border:0;background:transparent;font:inherit;font-weight:700;font-size:12.5px;color:#185F8C;padding:2px 0;min-width:0;width:auto}
+.dreg-nm:focus{outline:none;background:#fff;border-radius:6px;padding:2px 4px}
+.dreg-pill b{font-size:11px;background:#fff;border-radius:999px;padding:0 6px}
+.dreg-x{border:0;background:transparent;color:#5B8FB2;cursor:pointer;font-size:15px;line-height:1;border-radius:999px;padding:0 5px;height:20px}
+.dreg-x:hover{background:#fff;color:var(--warn-fg)}.dreg-x.armed{background:var(--warn-fg);color:#fff;font-size:11px;font-weight:700;padding:0 8px}
+.dreg-add{width:240px;max-width:100%;height:30px;border:1px dashed var(--line);background:#fff}
+.dreg-bar{padding:6px 14px}
+.dreg-tbl td{padding:5px 14px}.dreg-tbl td:first-child,.dreg-tbl th:first-child{padding-left:14px}
+.dreg-newin{max-width:280px;border-color:#8E2C5D;background:#fff}
 .pill.ig-gone{background:#EFEBE4;color:var(--muted)}
 .dtags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 2px}.dtags:empty{display:none}
 .dtag{font-size:11.5px;font-weight:600;background:#F7E1EA;color:#8E2C5D;border-radius:999px;padding:2px 8px}
@@ -2816,7 +2833,7 @@ function groupTopHTML(key){
   const top=list.slice().sort((a,b)=>k(b)-k(a)).slice(0,7);
   return `<section class="card tp tp-group" aria-labelledby="tp-${key}">
     <div class="tp-head">
-      <div><p class="eyebrow">All time · ranked by ${RANK_TXT[rb]}</p><h2 id="tp-${key}">Top performing ${esc(key==="misc"&&destF.v?(destF.t==="d"?(destIndex(rows).get(destF.v)||{name:"Travel Misc"}).name:destF.t==="r"?destF.v:"Travel Misc"):g.name)} posts</h2><div class="tp-best">${bestPillsHTML(list)}</div></div>
+      <div><p class="eyebrow">All time · ranked by ${RANK_TXT[rb]}</p><h2 id="tp-${key}">Top performing ${esc(key==="misc"&&destF.v?(destF.t==="d"?(destIndex(rows).get(destF.v)||{name:"Travel Misc"}).name:destF.t==="r"?destF.v:destF.t==="u"?"unassigned destination":"Travel Misc"):g.name)} posts</h2><div class="tp-best">${bestPillsHTML(list)}</div></div>
       <div class="seg" role="group" aria-label="Rank ${esc(g.name)} posts by">${["er","reach","clicks"].map(x=>`<button type="button" data-rankg="${x}" aria-pressed="${x===rb}">${x==="er"?"Engagement rate":x==="reach"?"Reach":"Link clicks"}</button>`).join("")}</div>
     </div>
     ${top.length?`<div class="tp-row tp-7">${topCardsHTML(top,rb,false)}</div>`:`<p class="tp-empty">No published ${esc(g.name)} posts with results yet. Once a post is Published and has its engagement logged, its rank shows here.</p>`}
@@ -4829,12 +4846,12 @@ document.addEventListener("change",e=>{if(!e.target.closest("#tripsBody"))return
 
 /* ---------- Archive: old published posts leave the busy pages, stats stay in analytics ---------- */
 /* ---------- Destinations: names, regions (settings/dests), Travel Misc filter + directory ---------- */
-let dests={regions:{}},destDirty=false,destTimer=null,destF={t:"",v:""},destSort="tasks",destOpen=false;
+let dests={regions:{},list:[]},destDirty=false,destTimer=null,destF={t:"",v:"",reg:""},destSort="tasks",destOpen=false,destRegOpen=null,destRegUnas=false,destNewFor="";
 try{destSort=localStorage.getItem("blyssful-destsort")||"tasks";}catch(e){}
 const destKey=v=>String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 const destInitials=v=>{const w=String(v||"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);return w.length>1?w.map(x=>x[0]).join(""):"";};
-function normDests(d){d=d&&typeof d==="object"?d:{};const out={};const rg=d.regions&&typeof d.regions==="object"?d.regions:{};Object.keys(rg).slice(0,500).forEach(k=>{const v=String(rg[k]||"").trim().slice(0,60);if(v&&destKey(k))out[destKey(k)]=v;});return {regions:out};}
-function saveDests(delay){if(readOnly)return;clearTimeout(destTimer);destTimer=setTimeout(async()=>{if(mode!=="live"){try{localStorage.setItem("blyssful-dests-v1",JSON.stringify(dests));}catch(e){}return;}destDirty=true;try{await db.doc("settings/dests").set({regions:Object.assign({},dests.regions)});}catch(e){}destDirty=false;},delay||0);}
+function normDests(d){d=d&&typeof d==="object"?d:{};const out={};const rg=d.regions&&typeof d.regions==="object"?d.regions:{};Object.keys(rg).slice(0,500).forEach(k=>{const v=String(rg[k]||"").trim().slice(0,60);if(v&&destKey(k))out[destKey(k)]=v;});const list=[];(Array.isArray(d.list)?d.list:[]).concat(Object.values(out)).forEach(n=>{n=String(n||"").trim().slice(0,60);if(n&&!list.some(x=>x.toLowerCase()===n.toLowerCase()))list.push(n);});return {regions:out,list:list.slice(0,60)};}
+function saveDests(delay){if(readOnly)return;clearTimeout(destTimer);destTimer=setTimeout(async()=>{if(mode!=="live"){try{localStorage.setItem("blyssful-dests-v1",JSON.stringify(dests));}catch(e){}return;}destDirty=true;try{await db.doc("settings/dests").set({regions:Object.assign({},dests.regions),list:allRegions()});}catch(e){}destDirty=false;},delay||0);}
 const regionOf=k=>dests.regions[k]||"";
 function destTagsHTML(v){const l=destList(v);return l.length>1?l.map(x=>`<span class="dtag">📍 ${esc(x)}</span>`).join(""):"";}
 document.addEventListener("input",e=>{if(e.target.id==="dDest"){const t=$("dDestTags");if(t)t.innerHTML=destTagsHTML(e.target.value);}});
@@ -4845,14 +4862,18 @@ const hasDest=(r,k)=>destKeys(r&&r.dest).includes(k);
 function destIndex(list){const m=new Map();(list||rows).forEach(r=>{destList(r.dest).forEach(v=>{const k=destKey(v);if(!k)return;let d=m.get(k);if(!d){d={k,name:v,n:0,sp:{}};m.set(k,d);}d.n++;d.sp[v]=(d.sp[v]||0)+1;});});
   m.forEach(d=>{d.name=Object.keys(d.sp).sort((a,b)=>d.sp[b]-d.sp[a])[0];});return m;}
 function destSugg(skipId){return [...destIndex(skipId?rows.filter(r=>r.id!==skipId):rows).values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).map(d=>({v:d.name,s:`${d.n} task${d.n===1?"":"s"}${regionOf(d.k)?" · "+regionOf(d.k):""}`}));}
-function regionSugg(){const c={};Object.values(dests.regions).forEach(v=>{c[v]=(c[v]||0)+1;});return Object.keys(c).sort().map(v=>({v,s:`${c[v]} destination${c[v]===1?"":"s"}`}));}
+function allRegions(){const out=[];(dests.list||[]).concat(Object.values(dests.regions)).forEach(n=>{if(n&&!out.some(x=>x.toLowerCase()===n.toLowerCase()))out.push(n);});return out;}
+function regionSugg(){const c={};Object.values(dests.regions).forEach(v=>{c[v]=(c[v]||0)+1;});return allRegions().map(v=>({v,s:c[v]?`${c[v]} destination${c[v]===1?"":"s"}`:"no destinations yet"}));}
+function addRegion(n){n=String(n||"").trim().slice(0,60);if(!n)return "";const ex=allRegions().find(x=>x.toLowerCase()===n.toLowerCase());if(ex)return ex;dests.list=allRegions().concat([n]);return n;}
 const miscScope=()=>rows.filter(r=>inG(r,"misc")&&r.status&&!r.archived);
-function destMatch(r){if(!destF.v)return true;const ks=destKeys(r.dest);return destF.t==="r"?ks.some(k=>regionOf(k)===destF.v):destF.t==="none"?!ks.length:ks.includes(destF.v);}
-function destChipsHTML(all){const idx=destIndex(all);const ds=[...idx.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));const none=all.filter(r=>!destKeys(r.dest).length).length;
-  const regs={};ds.forEach(d=>{const g=regionOf(d.k);if(g)regs[g]=(regs[g]||0)+d.n;});
-  const chip=(t,v,l,n,cls)=>{const on=destF.t===t&&destF.v===v||(!t&&!destF.v);return `<button type="button" class="dstchip${cls?" "+cls:""}${on?" on":""}" data-destchip="${t}|${esc(v)}" aria-pressed="${on}">${esc(l)} <b>${n}</b></button>`;};
-  if(!ds.length)return "";
-  return `<div class="dstchips" role="group" aria-label="Filter by destination">${chip("","","All",all.length)}${ds.map(d=>chip("d",d.k,d.name,d.n)).join("")}${Object.keys(regs).sort().map(g=>chip("r",g,g,regs[g],"reg")).join("")}${none?chip("none","1","No destination",none,"reg"):""}</div>`;}
+function destMatch(r){if(!destF.v)return true;const ks=destKeys(r.dest);return destF.t==="r"?ks.some(k=>regionOf(k)===destF.v):destF.t==="u"?ks.some(k=>!regionOf(k)):destF.t==="none"?!ks.length:ks.includes(destF.v);}
+function destChipsHTML(all){const idx=destIndex(all);const ds=[...idx.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));if(!ds.length)return "";const none=all.filter(r=>!destKeys(r.dest).length).length;
+  const inReg=(r,g)=>destKeys(r.dest).some(k=>g==="__u"?!regionOf(k):regionOf(k)===g);const regs=allRegions().map(g=>({g,n:all.filter(r=>inReg(r,g)).length})).filter(o=>o.n);const unas=all.filter(r=>inReg(r,"__u")).length;
+  const chip=(t,v,l,n,cls,reg)=>{const on=t?destF.t===t&&destF.v===v:!destF.v;return `<button type="button" class="dstchip${cls?" "+cls:""}${on?" on":""}" data-destchip="${t}|${esc(v)}"${reg!=null?` data-destreg="${esc(reg)}"`:""} aria-pressed="${on}">${esc(l)} <b>${n}</b></button>`;};
+  const open=destF.reg||(regs.length?"":"__u");const sub=open?ds.filter(d=>open==="__u"?!regionOf(d.k):regionOf(d.k)===open):[];
+  const row1=`<div class="dstchips" role="group" aria-label="Filter by region">${chip("","","All",all.length)}${regs.map(o=>chip("r",o.g,"🗺 "+o.g,o.n,"rg"+(open===o.g?" open":""),o.g)).join("")}${unas?chip("u","1",regs.length?"Unassigned":"All destinations",unas,"rg"+(open==="__u"?" open":""),"__u"):""}${none?chip("none","1","No destination",none,"reg",""):""}<a class="dst-set" href="#misc/destinations" data-destsetlink>⚙ Set regions</a></div>`;
+  const row2=open&&sub.length?`<div class="dstchips dst-sub" role="group" aria-label="Destinations in ${esc(open==="__u"?"Unassigned":open)}"><span class="dst-subl">${esc(open==="__u"?(regs.length?"Unassigned":"Destinations"):open)} ›</span>${sub.map(d=>chip("d",d.k,d.name,d.n,"",open)).join("")}</div>`:"";
+  return row1+row2;}
 function pageSubtabs(key,on){const t=[["list","Planning List",`#${key}`]];if(key==="misc")t.push(["dest","📍 Destinations","#misc/destinations"]);t.push(["clips","🎞 Clip Library",`#${key}/clips`]);
   return `<nav class="subtabs dsubtabs" aria-label="${esc(groupOf(key).name)} views">${t.map(([k,l,h])=>`<a href="${h}"${k===on?' aria-current="page"':""}>${l}</a>`).join("")}</nav>`;}
 function destSubtabs(dir){return pageSubtabs("misc",dir?"dest":"list");}
@@ -4866,6 +4887,31 @@ function destStats(list,k){const ts=list.filter(r=>hasDest(r,k));const pub=ts.fi
 function destMergeHints(idx){const ds=[...idx.values()];const out=[];const seen=new Set();
   ds.forEach(a=>ds.forEach(b=>{if(a===b||seen.has(a.k))return;const ia=destInitials(a.name);
     if((ia&&ia===b.k)||(a.k.length>b.k.length&&b.k.length>=4&&a.k.startsWith(b.k))){out.push({from:a,to:b});seen.add(a.k);}}));return out;}
+function destRegionsHTML(ds){const regs=allRegions();const cnt={};ds.forEach(d=>{const r=regionOf(d.k);if(r)cnt[r]=(cnt[r]||0)+1;});const unas=ds.filter(d=>!regionOf(d.k));const open=destRegOpen==null?unas.length>0:destRegOpen;const dis=readOnly?" disabled":"";
+  const list=(destRegUnas?unas:ds).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  return `<section class="card dregs" id="destRegions"><header class="pl-head"><h2>🗺 Regions</h2><span class="count">${regs.length} region${regs.length===1?"":"s"} · ${unas.length} unassigned</span><button type="button" class="fold" data-dregfold aria-expanded="${open}" aria-label="${open?"Hide":"Show"} regions">${open?"&minus;":"+"}</button></header>
+    <div${open?"":" hidden"}><div class="dreg-pills">${regs.map(r=>`<span class="dreg-pill"><input class="dreg-nm" data-dregname="${esc(r)}" value="${esc(r)}" aria-label="Rename region ${esc(r)}" size="${Math.max(6,r.length)}"${dis}><b>${cnt[r]||0}</b>${readOnly?"":`<button type="button" class="dreg-x" data-dregdel="${esc(r)}" aria-label="Delete region ${esc(r)}">&times;</button>`}</span>`).join("")}
+      ${readOnly?"":`<input class="cell-in dreg-add" data-dregadd placeholder="+ New region, e.g. South America" aria-label="New region" maxlength="60">`}</div>
+      <div class="dreg-bar"><label class="sfx"><input type="checkbox" data-dregunas${destRegUnas?" checked":""}><span>Only unassigned (${unas.length})</span></label></div>
+      ${list.length?`<table class="dtbl dreg-tbl"><thead><tr><th>Destination</th><th>Tasks</th><th>Region</th></tr></thead><tbody>${list.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td class="num">${d.n}</td><td>${destNewFor===d.k?`<input class="cell-in dreg-newin" data-dregnewfor="${esc(d.k)}" placeholder="Name the new region, then Enter" maxlength="60" aria-label="New region for ${esc(d.name)}">`:`<select class="pick ${regionOf(d.k)?"neutral":"blank"}" data-dregset="${esc(d.k)}" aria-label="Region for ${esc(d.name)}"${dis}><option value="">— Unassigned —</option>${regs.map(r=>`<option value="${esc(r)}"${regionOf(d.k)===r?" selected":""}>${esc(r)}</option>`).join("")}<option value="__new">＋ New region…</option></select>`}</td></tr>`).join("")}</tbody></table>`:`<p class="pl-empty">${destRegUnas?"Every destination has a region 🎉":"No destinations yet."}</p>`}
+      <p class="hint" style="margin:8px 14px 12px">Regions group your destinations in the chips at the top of Travel Misc. Rename a region by editing its name; deleting one moves its destinations back to Unassigned.</p></div></section>`;}
+function setRegion(k,r){if(readOnly)return;if(r)dests.regions[k]=r;else delete dests.regions[k];saveDests(0);}
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||readOnly)return;
+  if(el.dataset.dregset!=null){const k=el.dataset.dregset;if(el.value==="__new"){destNewFor=k;render();const n=document.querySelector(`[data-dregnewfor="${CSS.escape(k)}"]`);if(n)n.focus();return;}setRegion(k,el.value);render();return;}
+  if(el.dataset.dregnewfor!=null){const n=addRegion(el.value);const k=el.dataset.dregnewfor;destNewFor="";if(n){setRegion(k,n);tvToast(`Made region “${n}”`);}render();return;}
+  if(el.dataset.dregadd!=null){const n=addRegion(el.value);el.value="";if(n){saveDests(0);tvToast(`Added region “${n}”. Pick it for destinations below`);}destRegOpen=true;render();const a=document.querySelector("[data-dregadd]");if(a)a.focus();return;}
+  if(el.dataset.dregname!=null){const old=el.dataset.dregname,nv=String(el.value||"").trim().slice(0,60);if(!nv||nv===old){el.value=old;return;}const prev=JSON.parse(JSON.stringify(dests));
+    const ex=allRegions().find(x=>x.toLowerCase()===nv.toLowerCase()&&x!==old);const target=ex||nv;Object.keys(dests.regions).forEach(k=>{if(dests.regions[k]===old)dests.regions[k]=target;});dests.list=ex?allRegions().filter(x=>x!==old):allRegions().map(x=>x===old?nv:x);
+    if(destF.reg===old)destF.reg=target;if(destF.t==="r"&&destF.v===old)destF.v=target;saveDests(0);tvUndo=()=>{dests=prev;saveDests(0);render();};tvToast(ex?`Merged “${old}” into “${ex}”`:`Renamed region to “${nv}”`,true);render();return;}
+  if(el.dataset.dregunas!=null){destRegUnas=el.checked;render();return;}});
+document.addEventListener("keydown",e=>{const el=e.target;if(el.dataset&&(el.dataset.dregadd!=null||el.dataset.dregnewfor!=null||el.dataset.dregname!=null)&&e.key==="Enter"){e.preventDefault();el.blur();if(el.dataset.dregadd!=null)el.dispatchEvent(new Event("change",{bubbles:true}));}
+  if(el.dataset&&el.dataset.dregnewfor!=null&&e.key==="Escape"){destNewFor="";render();}});
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-dregfold]")){const ds=[...destIndex(miscScope()).values()];const cur=destRegOpen==null?ds.some(d=>!regionOf(d.k)):destRegOpen;destRegOpen=!cur;render();return;}
+  if(e.target.closest("[data-destsetlink]")){destRegOpen=true;setTimeout(()=>{const s=$("destRegions");if(s)s.scrollIntoView({block:"start",behavior:"smooth"});},150);return;}
+  const d=e.target.closest("[data-dregdel]");if(d&&!readOnly){if(!d.classList.contains("armed")){d.classList.add("armed");d.textContent="Delete?";setTimeout(()=>{if(d.isConnected){d.classList.remove("armed");d.innerHTML="&times;";}},3500);return;}
+    const r=d.dataset.dregdel;const prev=JSON.parse(JSON.stringify(dests));Object.keys(dests.regions).forEach(k=>{if(dests.regions[k]===r)delete dests.regions[k];});dests.list=allRegions().filter(x=>x!==r);
+    if(destF.reg===r||(destF.t==="r"&&destF.v===r))destF={t:"",v:"",reg:""};saveDests(0);tvUndo=()=>{dests=prev;saveDests(0);render();};tvToast(`Deleted region “${r}”. Its destinations are unassigned now`,true);render();}});
 function renderDestDir(sec,g){const y=window.scrollY;const all=miscScope();const idx=destIndex(all);let ds=[...idx.values()];
   const st=new Map(ds.map(d=>[d.k,destStats(all,d.k)]));
   const sorters={az:(a,b)=>a.name.localeCompare(b.name),tasks:(a,b)=>b.n-a.n||a.name.localeCompare(b.name),er:(a,b)=>(st.get(b.k).er??-1)-(st.get(a.k).er??-1),last:(a,b)=>(st.get(b.k).last||"").localeCompare(st.get(a.k).last||""),backlog:(a,b)=>st.get(b.k).clips-st.get(a.k).clips};
@@ -4888,7 +4934,7 @@ function renderDestDir(sec,g){const y=window.scrollY;const all=miscScope();const
     <p class="hint" style="margin:8px 14px 12px">Renaming or merging updates the Destination on every task in the planner (any page). Undo shows right after.</p></div></section>`;
   sec.innerHTML=`<div class="page-head"><p class="eyebrow">Page ${g.page} · Content group</p><h1><span class="hl">${esc(g.name)}</span> Destinations</h1><p class="sub">Every destination in your Travel Misc tasks. Tap one to see its tasks, give it a region, and tidy up names below.</p></div>
     ${destSubtabs(true)}
-    ${regTiles?`<div class="drgs">${regTiles}</div>`:""}
+    ${regTiles?`<div class="drgs">${regTiles}</div>`:""}${destRegionsHTML(ds)}
     <div class="dbar"><span>${ds.length} destination${ds.length===1?"":"s"}${noReg&&regTiles?` · ${noReg} without a region`:""}</span><label>Sort <select class="pick neutral" data-destsort>${[["tasks","Most tasks"],["az","A–Z"],["er","Best engagement"],["last","Last posted"],["backlog","Most clips to edit"]].map(([v,l])=>`<option value="${v}"${destSort===v?" selected":""}>${l}</option>`).join("")}</select></label></div>
     ${ds.length?`<div class="dgrid">${ds.map(card).join("")}</div>`:`<p class="tp-empty" style="background:var(--card)">No destinations yet. Add a Destination to your Travel Misc tasks and they'll show up here.</p>`}
     ${manage}`;
@@ -4897,10 +4943,10 @@ function destRename(fromKey,newName){newName=String(newName||"").trim().slice(0,
   const ids=rows.filter(r=>hasDest(r,fromKey)&&swap(r)!==r.dest);if(!ids.length&&destKey(newName)===fromKey)return;
   const prev=ids.map(r=>[r.id,r.dest]);const prevReg=Object.assign({},dests.regions);const nk=destKey(newName);
   ids.forEach(r=>update(r.id,{dest:swap(r)},0));if(nk!==fromKey&&dests.regions[fromKey]){if(!dests.regions[nk])dests.regions[nk]=dests.regions[fromKey];delete dests.regions[fromKey];saveDests(0);}
-  if(destF.t==="d"&&destF.v===fromKey)destF={t:"d",v:nk};
+  if(destF.t==="d"&&destF.v===fromKey)destF={t:"d",v:nk,reg:destF.reg};
   tvUndo=()=>{prev.forEach(([id,v])=>update(id,{dest:v},0));dests.regions=prevReg;saveDests(0);render();};tvToast(`Updated ${prev.length} task${prev.length===1?"":"s"} to “${newName}”`,true);render();}
 document.addEventListener("click",e=>{
-  const c=e.target.closest("[data-destchip]");if(c){const i=c.dataset.destchip.indexOf("|");const t=c.dataset.destchip.slice(0,i),v=c.dataset.destchip.slice(i+1);destF=t?{t,v}:{t:"",v:""};
+  const c=e.target.closest("[data-destchip]");if(c){const i=c.dataset.destchip.indexOf("|");const t=c.dataset.destchip.slice(0,i),v=c.dataset.destchip.slice(i+1);const rg=c.dataset.destreg!=null?c.dataset.destreg:t==="r"?v:t==="u"?"__u":t==="d"?(regionOf(v)||"__u"):"";destF=t?{t,v,reg:rg}:{t:"",v:"",reg:""};
     if(c.dataset.destjump){location.hash="#misc";setTimeout(()=>window.scrollTo(0,0),30);}else{renderGroup("misc");const again=document.querySelector(`[data-destchip="${CSS.escape(c.dataset.destchip)}"]`);if(again)again.focus({preventScroll:true});}return;}
   if(e.target.closest("[data-destmanage]")){destOpen=!destOpen;render();return;}
   const m=e.target.closest("[data-dmerge]");if(m&&!readOnly){const i=m.dataset.dmerge.indexOf("|");destRename(m.dataset.dmerge.slice(0,i),m.dataset.dmerge.slice(i+1));return;}});
@@ -4910,7 +4956,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.drename!=null){destRename(el.dataset.drename,el.value);return;}});
 document.addEventListener("keydown",e=>{const el=e.target;if(el.dataset&&(el.dataset.drename!=null||el.dataset.dregion!=null)&&e.key==="Enter"){e.preventDefault();el.blur();}});
 document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||el.dataset.dregion==null||readOnly)return;const k=el.dataset.dregion;const v=el.value.trim().slice(0,60);
-  if(v)dests.regions[k]=v;else delete dests.regions[k];saveDests(700);});
+  if(v){dests.regions[k]=v;}else delete dests.regions[k];saveDests(700);});
 document.addEventListener("focusout",e=>{const el=e.target;if(el.dataset&&el.dataset.dregion!=null&&current==="misc")setTimeout(()=>{if(!isEditing())render();},250);});
 let arcCfg={auto:false,days:90},arcDirty=false,arcRan=false,arcState={q:"",year:"",group:"",plat:"",view:"grid",sort:"new"};
 try{const v=JSON.parse(localStorage.getItem("blyssful-arc-view-v1")||"null");if(v)arcState=Object.assign(arcState,{view:v.view||"grid",sort:v.sort||"new"});}catch(e){}
