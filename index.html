@@ -582,6 +582,22 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.igc-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 0}
+.igc-tools .igc-q{flex:1 1 240px;max-width:380px;height:36px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.igc-tools .tc-tog{margin-left:0}
+.igc-count{font-size:12.5px;font-weight:600;opacity:.9}
+.igc-morebar{margin-top:10px;text-align:center}
+.igc-on td{background:#FDF6F9}
+.igc-ck{width:18px;height:18px;accent-color:#8E2C5D;margin:0}
+td.igc-none{padding:14px!important;color:var(--muted);font-size:13px}
+.igl-q{width:100%;height:36px;background:#fff;border:1px solid var(--line);margin:0 0 8px}
+.igl-res{display:grid;gap:4px}
+.igl-t{display:flex;align-items:baseline;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;min-width:0}
+.igl-t b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.igl-t small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.igl-t:hover{background:var(--wash)}.igl-t.on{border-color:#8E2C5D;background:#F7E1EA;box-shadow:inset 0 0 0 1px #8E2C5D}
+.igl-more{margin:2px 2px 0;font-size:12px;color:var(--muted)}
+.clc-lk{border:0;background:transparent;cursor:pointer;font-size:13px;padding:2px 4px;border-radius:6px;opacity:.6}.clc-lk:hover{opacity:1;background:var(--wash)}
+.d-tlink{margin-left:auto}
 .igm-h{flex:none;border:0;background:transparent;color:#C9A0B6;font-size:13px;letter-spacing:-2px;padding:6px 4px 6px 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:6px;line-height:1}
 .igm-h:hover,.igm-h:focus-visible{color:#8E2C5D;background:#F7E1EA}
 .igm-src{opacity:.4}
@@ -2694,10 +2710,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("menuList").hidd
   nav.addEventListener("contextmenu",e=>{if(e.target.closest("a"))e.preventDefault();});
   nav.addEventListener("dragstart",e=>e.preventDefault());
 })();
-let pendingJump=null;
+let pendingJump=null,pendingOpen=null;
+function tryPendingOpen(){if(!pendingOpen)return;const r=rows.find(x=>x.id===pendingOpen);if(!r)return;const id=pendingOpen;pendingOpen=null;setTimeout(()=>{location.hash="#"+r.group;setTimeout(()=>openTask(id),120);},0);}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jumpidea]");if(a)pendingJump="tbl-"+a.dataset.jumpidea+"-ideation";});
 function show(view){
   let sub=null;if(view&&view.indexOf("/")>0){const p=view.split("/");view=p[0];sub=p[1]||null;}
+  if(view==="open"&&sub){pendingOpen=sub;sub=null;view="production";try{history.replaceState(null,"","#production");}catch(e){}}
   if(!VIEWS.some(v=>v.key===view)){view="production";sub=null;if(!location.hash)try{history.replaceState(null,"","#production");}catch(e){}}
   igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&(sub==="feed"||sub==="archive"||sub==="clips")?sub:null;tripSub=view==="trips"?sub:null;if(!prodSub)feedArrange=false;
   current=view;
@@ -2708,7 +2726,7 @@ function show(view){
   if(pendingJump){const t=$(pendingJump);pendingJump=null;if(t){t.scrollIntoView({block:"start"});return;}}
   window.scrollTo(0,0);
 }
-function render(){requestAnimationFrame(applyFolds);drills={};try{bridgeWrite();}catch(e){}
+function render(){requestAnimationFrame(applyFolds);drills={};try{bridgeWrite();}catch(e){}try{tryPendingOpen();}catch(e){}
   if(current==="dashboard")renderDashboard();
   else if(current==="production"){const f=prodSub==="feed",ar=prodSub==="archive",cl=prodSub==="clips";$("prodFeed").hidden=!f;$("prodArchive").hidden=!ar;$("prodClips").hidden=!cl;$("prodMain").hidden=f||ar||cl;document.querySelectorAll("[data-psub]").forEach(a=>{if((a.dataset.psub||null)===(prodSub||null)||(a.dataset.psub===""&&!prodSub))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});if(f)renderFeed();else if(ar)renderArchive();else if(cl)renderClips();else renderProduction();}
   else if(current==="yearly")renderYearly();
@@ -5157,7 +5175,7 @@ function ewHTML(){
     <div class="ew-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"><col style="width:32px"></colgroup>
       <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Added to the edit">✓</th><th class="ew-nt" title="New task from a clip">↗</th><th class="ew-del" aria-label="Remove"></th></tr></thead><tbody id="ewBody">${body}</tbody></table></div>
     <p class="hint">Tab moves to the next box. Enter goes to the next line and adds a new one at the bottom. Drag ⋮⋮ to put clips in story order. Tick ✓ once a clip is in your edit.</p>
-    <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button><button type="button" class="btn sm${ewNew?" primary":""}" data-ewnewbar>↗ New task from clips</button><button type="button" class="btn sm${ewIdea?" primary":""}" data-ewidea>💡 Add to Ideation</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
+    <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button><button type="button" class="btn sm" data-ewlinks>🔗 Copy clip links</button><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button><button type="button" class="btn sm${ewNew?" primary":""}" data-ewnewbar>↗ New task from clips</button><button type="button" class="btn sm${ewIdea?" primary":""}" data-ewidea>💡 Add to Ideation</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
     ${ewPickerHTML(r)}${ewNewHTML(r)}${ewIdeaHTML(r)}
     ${ewTyHTML(r,dis)}
     ${ewMuHTML(r,dis)}
@@ -5198,6 +5216,7 @@ drawer.addEventListener("click",e=>{if(sideMode!=="editwf")return;const r=rows.f
   if(e.target.closest("#ewBack")){drawer.classList.remove("full");ewPopHide();const id=sideArg;sideMode=null;sideArg=null;ewShown=7;ewTyShown=7;ewMuShown=7;ewNew=null;ewIdea=null;openId=id;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
   const go=e.target.closest("[data-ewgo]");if(go){ewShown=7;ewTyShown=7;ewMuShown=7;ewNew=null;ewIdea=null;sideArg=go.dataset.ewgo;renderSide();return;}
   if(!r||readOnly)return;
+  const lnk=e.target.closest("[data-ewlinks]");if(lnk){copyClipLinks(ewRows(r).filter(ewHas),lnk);return;}
   if(e.target.closest("[data-ewidea]")){if(ewIdea){ewIdea=null;renderSide();return;}ewNew=null;ewTrip={open:false,trip:"",day:"",all:false,pick:null};const l=ewRows(r);ewIdea={to:ewIdeaDefault(r),pick:new Set(l.map((x,i)=>i).filter(i=>ewHas(l[i])))};renderSide();const bx=$("ewIdeaBox");if(bx)bx.scrollIntoView({block:"nearest",behavior:"smooth"});return;}
   if(e.target.closest("[data-ewideax]")){ewIdea=null;renderSide();return;}
   if(e.target.closest("[data-ewideaall]")&&ewIdea){const cks=[...drawer.querySelectorAll("[data-ewideapick]")].map(c=>+c.dataset.ewideapick);const allOn=cks.every(i=>ewIdea.pick.has(i));ewIdea.pick=new Set(allOn?[]:cks);ewIdeaSync();return;}
@@ -5433,7 +5452,7 @@ function renderClipLib(sec,g,key){const y=window.scrollY;if(cl.page!==key){cl=Ob
   const card=e=>{const on=cl.sel.has(e.k);const trip=e.src?trips.find(x=>e.src.startsWith(x.id+"|")):null;
     const uses=[...new Map(e.uses.map(u=>[u.r.id,u.r])).values()].sort((a,b)=>tDay(a).localeCompare(tDay(b)));const chips=e.ideas.map(o=>`<a class="cl-use cl-idea" href="#${o.k}/${o.b.id}" title="Ideation Clip List">💡 ${esc(o.b.name||"Ideation")}</a>`)
       .concat(uses.map(r=>`<button type="button" class="cl-use" data-open="${r.id}" title="${esc((r.task||"Untitled")+" · "+(r.status||"Ideation")+(r.date?" · "+fmtDate(r.date):""))}"><span class="st s-${slug(r.status||"ideation")}">${esc((STATUSES.find(x=>x.key===r.status)||{letter:"I"}).letter)}</span>${esc(r.task||"Untitled")}</button>`));
-    return `<article class="clc${on?" on":""}"><div class="clc-top">${readOnly?"":`<input type="checkbox" class="cl-ck" data-clsel="${esc(e.k)}"${on?" checked":""} aria-label="Select ${esc(e.f)} ${esc(e.clip)}">`}<span class="clc-time">${e.clip?esc(e.clip):"Whole clip"}</span>
+    return `<article class="clc${on?" on":""}"><div class="clc-top">${readOnly?"":`<input type="checkbox" class="cl-ck" data-clsel="${esc(e.k)}"${on?" checked":""} aria-label="Select ${esc(e.f)} ${esc(e.clip)}">`}<span class="clc-time">${e.clip?esc(e.clip):"Whole clip"}</span><button type="button" class="clc-lk" data-cllink="${esc(e.k)}" title="Copy clip link" aria-label="Copy clip link">🔗</button>
         ${e.best!=null?`<span class="clc-best" title="Best engagement among posts that used it">${pctTxt(e.best)}</span>`:e.posted?"":`<span class="cl-np">Not posted</span>`}</div>
       <b class="clc-fn" title="${esc(e.f)}">${esc(e.f)}</b>${parts[e.fk]>1?`<span class="clc-part">1 of ${parts[e.fk]} parts used from this file</span>`:""}
       ${e.shot||e.with||e.dest?`<div class="clc-tags">${e.shot?`<span>🎥 ${esc(e.shot)}</span>`:""}${e.with?`<span>📷 ${esc(e.with)}</span>`:""}${e.dest?`<span>📍 ${esc(e.dest)}</span>`:""}</div>`:""}
@@ -5466,7 +5485,7 @@ function renderClipLib(sec,g,key){const y=window.scrollY;if(cl.page!==key){cl=Ob
       :!list.length?`<p class="tp-empty" style="background:var(--card)">No clips match these filters.</p>`
       :`<div class="cl-secs">${sections}</div>${ordered.length>cl.n?`<div style="text-align:center;margin-top:14px"><button type="button" class="btn" data-clmore>Show more clips (${ordered.length-cl.n})</button></div>`:""}`}
     ${unnamed?`<p class="hint cl-unnamed">${unnamed} logged clip${unnamed===1?" has":"s have"} no filename yet, so ${unnamed===1?"it isn't":"they aren't"} listed.</p>`:""}
-    ${selN&&!cl.make?`<div class="tc-selbar" role="region" aria-label="Selected clips"><b>${selN} clip${selN===1?"":"s"} selected</b><span style="margin-left:auto"></span><button type="button" class="btn sm" data-clclear>Clear</button>${selN>1?`<button type="button" class="btn sm" data-clmerge${dis} title="Rename the others to match the first one you ticked">These are the same clip</button>`:""}<button type="button" class="btn sm tc-go" data-clmake${dis}>↗ New task from these clips</button></div>`:""}`;
+    ${selN&&!cl.make?`<div class="tc-selbar" role="region" aria-label="Selected clips"><b>${selN} clip${selN===1?"":"s"} selected</b><span style="margin-left:auto"></span><button type="button" class="btn sm" data-clclear>Clear</button><button type="button" class="btn sm" data-cllinks>🔗 Copy clip links</button>${selN>1?`<button type="button" class="btn sm" data-clmerge${dis} title="Rename the others to match the first one you ticked">These are the same clip</button>`:""}<button type="button" class="btn sm tc-go" data-clmake${dis}>↗ New task from these clips</button></div>`:""}`;
   window.scrollTo(0,y);}
 function clRefresh(){if(GROUPS.some(x=>x.key===current)&&igDetail==="clips")renderGroup(current);}
 function clMergeSel(){const all=clipEntries(cl.page);const sel=[...cl.sel].map(k=>all.find(e=>e.k===k)).filter(Boolean);if(sel.length<2||readOnly)return;const tgt=sel[0];const from=new Set(sel.slice(1).map(e=>e.k));
@@ -5485,6 +5504,8 @@ document.addEventListener("click",e=>{const pg=e.target.closest(".view");if(!pg|
   const cp=e.target.closest("[data-clcopy]");if(cp){const t=cp.dataset.clcopy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast(`Copied ${t}`),()=>tvToast("Couldn't copy."));return;}
   if(e.target.closest("[data-clmore]")){cl.n+=60;clRefresh();return;}
   if(e.target.closest("[data-clclear]")){cl.sel.clear();clRefresh();return;}
+  const ck1=e.target.closest("[data-cllink]");if(ck1){const en=clipEntries(cl.page).find(x=>x.k===ck1.dataset.cllink);if(en)copyClipLinks([en],ck1);return;}
+  if(e.target.closest("[data-cllinks]")){copyClipLinks(clipEntries(cl.page).filter(x=>cl.sel.has(x.k)),null);return;}
   if(e.target.closest("[data-clmerge]")){clMergeSel();return;}
   if(e.target.closest("[data-clmake]")){cl.make={name:"",group:cl.page,platform:"",status:"Idea"};clRefresh();const b=$("clMake");if(b)b.scrollIntoView({block:"nearest",behavior:"smooth"});const n=$("clName");if(n&&FINE_PTR)n.focus({preventScroll:true});return;}
   if(e.target.closest("[data-clmakex]")){cl.make=null;clRefresh();return;}
@@ -5505,24 +5526,44 @@ const igcHas=x=>!!(x&&(EW_COLS.some(c=>String(x[c.k]||"").trim())||x.type));
 function igcCands(key,b){const ts=rows.filter(r=>r.status&&inG(r,key)&&!r.archived);const dk=new Set(igClips(b).map(x=>destKey(x.dest)).filter(Boolean));
   const sc=r=>(r.igroup===b.id?4:0)+(dk.has(destKey(r.dest))?2:0)+(destKey(r.dest)&&destKey(b.name).includes(destKey(r.dest))?1:0)+(r.status?1:0);
   return ts.sort((a,c)=>sc(c)-sc(a)||(c.created||0)-(a.created||0)).slice(0,80);}
-function igClipSectionHTML(key,b){const list=igClips(b);const n=Math.max(7,igcShown[b.id]||0,list.length+(readOnly?0:1));const dis=readOnly?" disabled":"";let lastDest=b.name||"";
-  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};const ph=EW_COLS.map(c=>c.k==="dest"?(lastDest||"Destination"):c.ph);if(x.dest)lastDest=x.dest;const nl=(x.tasks||[]).filter(id=>rows.some(r=>r.id===id)).length;
-    return `<tr><td class="ew-n"><span>${i+1}</span></td><td class="ew-ty"><select class="ew-sel${x.type?" t-"+slug(x.type):""}" data-igct="${b.id}|${i}" aria-label="Clip type ${i+1}"${dis}><option value="">Type</option>${EW_TYPES.map(t=>`<option value="${t.v}"${x.type===t.v?" selected":""}>${t.l}</option>`).join("")}</select></td>
-      ${EW_COLS.map((c,j)=>`<td class="ew-c-${c.k}"><input class="ew-in" data-igc="${b.id}|${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0||c.k==="dest"?esc(ph[j]):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off" spellcheck="false"${c.k==="shot"||c.k==="dest"||c.k==="f"?' aria-haspopup="listbox"':""}${dis}></td>`).join("")}
-      <td class="ew-ck">${igcHas(x)&&!readOnly?`<button type="button" class="ew-ntb${nl?" on":""}" data-iglink="${b.id}|${i}" title="${nl?`In ${nl} task${nl===1?"":"s"}. Add to another`:"Add this clip to a task"}" aria-label="Link clip ${i+1} to a task">${nl?"🔗":"↗"}</button>`:""}</td><td class="ew-nt">${nl?`<span class="igc-n" title="Linked tasks">${nl}</span>`:""}</td><td class="ew-del">${!readOnly&&igcHas(x)?`<button type="button" class="ew-delb" data-rowdel="igc:${b.id}|${i}" title="Remove this line" aria-label="Remove line ${i+1}">&times;</button>`:""}</td></tr>`;}).join("");
+let igcView={};
+const igcV=gid=>igcView[gid]||(igcView[gid]={q:"",unl:false,limit:10,extra:0});
+const igcLinkedN=x=>(x.tasks||[]).filter(id=>rows.some(r=>r.id===id)).length;
+const igcMatch=(x,q)=>!q||[x.f,x.dest,x.clip,x.shot,x.with,x.loc,x.type].join(" ").toLowerCase().includes(q);
+function igClipRowHTML(b,i,x,dis,sel){const nl=igcLinkedN(x);const filled=igcHas(x);
+  return `<tr${sel&&sel.has(i)?' class="igc-on"':""}><td class="ew-n">${sel&&filled?`<input type="checkbox" class="igc-ck" data-igcsel="${b.id}|${i}"${sel.has(i)?" checked":""} aria-label="Select clip ${i+1}">`:`<span>${i+1}</span>`}</td>
+    <td class="ew-ty"><select class="ew-sel${x.type?" t-"+slug(x.type):""}" data-igct="${b.id}|${i}" aria-label="Clip type ${i+1}"${dis}><option value="">Type</option>${EW_TYPES.map(t=>`<option value="${t.v}"${x.type===t.v?" selected":""}>${t.l}</option>`).join("")}</select></td>
+    ${EW_COLS.map(c=>`<td class="ew-c-${c.k}"><input class="ew-in" data-igc="${b.id}|${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${filled?"":esc(c.k==="dest"?(b.name||"Destination"):c.ph)}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off" spellcheck="false"${c.k==="shot"||c.k==="dest"||c.k==="f"||c.k==="with"?' aria-haspopup="listbox"':""}${dis}></td>`).join("")}
+    <td class="ew-ck">${filled&&!readOnly?`<button type="button" class="ew-ntb${nl?" on":""}" data-iglink="${b.id}|${i}" title="${nl?`In ${nl} task${nl===1?"":"s"}. Add to another`:"Add this clip to a task"}" aria-label="Add clip ${i+1} to a task">${nl?"🔗":"↗"}</button>`:""}</td>
+    <td class="ew-nt">${nl?`<span class="igc-n" title="Linked tasks">${nl}</span>`:""}</td>
+    <td class="ew-del">${!readOnly&&filled?`<button type="button" class="ew-delb" data-rowdel="igc:${b.id}|${i}" title="Remove this line" aria-label="Remove line ${i+1}">&times;</button>`:""}</td></tr>`;}
+function igClipSectionHTML(key,b){const list=igClips(b);const v=igcV(b.id);const q=v.q.trim().toLowerCase();const dis=readOnly?" disabled":"";
+  const bulk=igLink&&igLink.gid===b.id&&igLink.mode==="bulk";const sel=bulk?igLink.pick:null;
+  const filled=list.map((x,i)=>({x,i})).filter(o=>igcHas(o.x));const match=filled.filter(o=>igcMatch(o.x,q)&&(!v.unl||!igcLinkedN(o.x)));
+  const vis=match.slice(0,v.limit);const filtering=!!q||v.unl;
+  const blanks=filtering||readOnly||bulk?[]:Array.from({length:Math.max(filled.length<7?7-filled.length:2,v.extra)},(_,k)=>list.length+k);
+  const body=vis.map(o=>igClipRowHTML(b,o.i,o.x,dis,sel)).join("")+blanks.map(i=>igClipRowHTML(b,i,{},dis,null)).join("");
   return `<section class="shoot-sec igc-sec" id="igclips-${b.id}" data-igclips="${b.id}">
     <p class="eyebrow">For ${esc(b.name||"this group")}</p><h2 class="idea-h1">Clip <span class="hl shot-hl">List</span></h2>
-    <p class="sub">Brainstorm the clips for this group before or after a trip. Tap ↗ on a clip to add it to a task's ✂ Editing Workflow. These clips also show in the ${esc(groupOf(key).name)} Clip Library.</p>
+    <p class="sub">Brainstorm the clips for this group before or after a trip. Tap ↗ on a clip to add it to a task. These clips also show in the ${esc(groupOf(key).name)} Clip Library.</p>
+    ${filled.length?`<div class="igc-tools"><input class="cell-in igc-q" data-igcq="${b.id}" value="${esc(v.q)}" placeholder="Search clips: filename, place, shot…" aria-label="Search this Clip List" autocomplete="off"><label class="tc-tog"><input type="checkbox" data-igcunl="${b.id}"${v.unl?" checked":""}><span>Not linked yet</span></label><span class="igc-count">${filled.length} clip${filled.length===1?"":"s"}${filtering?` · ${match.length} match${match.length===1?"":"es"}`:""}${match.length>vis.length?` · showing ${vis.length}`:""}</span></div>`:""}
     <div class="ew-wrap igc-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"><col style="width:32px"></colgroup>
-      <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Add to a task">↗</th><th class="ew-nt" title="Linked tasks">🔗</th><th class="ew-del" aria-label="Remove"></th></tr></thead><tbody id="igcBody-${b.id}">${body}</tbody></table></div>
+      <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Add to a task">↗</th><th class="ew-nt" title="Linked tasks">🔗</th><th class="ew-del" aria-label="Remove"></th></tr></thead><tbody id="igcBody-${b.id}">${body||`<tr><td class="igc-none">No clips match.</td></tr>`}</tbody></table></div>
+    ${match.length>vis.length?`<div class="igc-morebar"><button type="button" class="btn sm on-sage" data-igcmore="${b.id}">Show 10 more (${match.length-vis.length} more)</button></div>`:""}
     ${igLink&&igLink.gid===b.id?igLinkHTML(key,b):""}
-    ${readOnly?"":`<div class="st-acts igc-acts"><button type="button" class="btn sm on-sage" data-igcadd="${b.id}">+ Add 5 lines</button><button type="button" class="btn sm on-sage" data-iglink="${b.id}|">↗ Add clips to a task</button><button type="button" class="btn sm on-sage" data-igccopy="${b.id}">Copy as list</button></div>`}
+    ${readOnly?"":`<div class="st-acts igc-acts">${filtering||bulk?"":`<button type="button" class="btn sm on-sage" data-igcadd="${b.id}">+ Add 5 lines</button>`}${bulk?"":`<button type="button" class="btn sm on-sage" data-igbulk="${b.id}">↗ Add clips to a task</button>`}<button type="button" class="btn sm on-sage" data-igccopy="${b.id}">Copy as list</button><button type="button" class="btn sm on-sage" data-igclinks="${b.id}">🔗 Copy clip links</button></div>`}
   </section>`;}
-function igLinkHTML(key,b){const list=igClips(b);const idx=list.map((x,i)=>i).filter(i=>igcHas(list[i]));const c=igcCands(key,b);const n=idx.filter(i=>igLink.pick.has(i)).length;
-  return `<div class="ew-pick ew-newt igc-link" id="igLinkBox"><div class="ew-pick-top"><b>↗ Add clips to a task</b><span class="hint" style="margin:0">tasks from this group and matching destinations are listed first</span><button type="button" class="icon-btn" data-iglinkx aria-label="Cancel" style="margin-left:auto;width:30px;height:30px">&times;</button></div>
-    <div class="ew-newf" style="grid-template-columns:minmax(0,1fr)"><select class="pick neutral" data-iglinktask aria-label="Task">${c.length?c.map(r=>`<option value="${r.id}"${r.id===igLink.task?" selected":""}>${esc((r.task||"Untitled")+" · "+(r.status||"Ideation")+(r.dest?" · "+r.dest:"")+(r.platform?" · "+r.platform:""))}</option>`).join(""):`<option value="">No ${esc(groupOf(key).name)} tasks yet</option>`}</select></div>
-    ${idx.length?`<ul class="ew-shots">${idx.map(i=>{const x=list[i];const on=igLink.pick.has(i);return `<li${on?' class="on"':""}><label><input type="checkbox" data-iglinkpick="${i}"${on?" checked":""}><span>${i+1}. ${esc(x.f||"(no filename)")}${x.clip?" · "+esc(x.clip):""}</span><small>${esc([x.type,x.shot,x.dest].filter(Boolean).join(" · ")||"—")}${(x.tasks||[]).length?` · in ${(x.tasks||[]).map(id=>{const r=rows.find(z=>z.id===id);return r?esc(r.task||"Untitled"):"";}).filter(Boolean).join(", ")}`:""}</small></label></li>`;}).join("")}</ul>`:`<p class="hint">Fill in a clip first.</p>`}
-    <div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm primary" data-iglinkgo${n&&c.length?"":" disabled"}>Add ${n} clip${n===1?"":"s"} to the task</button><button type="button" class="btn sm" data-iglinkopen${n&&c.length?"":" disabled"}>Add &amp; open its Editing Workflow</button></div></div>`;}
+function igLinkTaskList(key,b){const q=(igLink.q||"").trim().toLowerCase();const c=igcCands(key,b).filter(r=>!q||[r.task,r.dest,r.platform,r.status,groupOf(r.group).name].join(" ").toLowerCase().includes(q));
+  return c.length?c.slice(0,6).map(r=>`<button type="button" class="igl-t${r.id===igLink.task?" on":""}" data-iglinkt="${r.id}"><b>${esc(r.task||"Untitled")}</b><small>${esc([r.status,r.dest,r.platform].filter(Boolean).join(" · "))}</small></button>`).join("")+(c.length>6?`<p class="igl-more">+${c.length-6} more, keep typing to narrow it down</p>`:""):`<p class="igl-more">No matching tasks on this page.</p>`;}
+function igLinkHTML(key,b){const list=igClips(b);const n=[...igLink.pick].filter(i=>igcHas(list[i])).length;const one=igLink.mode==="one";const x=one?list[[...igLink.pick][0]]:null;const t=rows.find(r=>r.id===igLink.task);
+  return `<div class="ew-pick ew-newt igc-link" id="igLinkBox"><div class="ew-pick-top"><b>↗ ${one&&x?`Add ${esc(x.f||"clip")}${x.clip?" · "+esc(x.clip):""} to a task`:`Add clips to a task`}</b>${one?"":`<span class="hint igl-cnt" style="margin:0">${n} selected · tick clips in the list above</span><button type="button" class="btn sm" data-iglinkall>Select all shown</button><button type="button" class="btn sm" data-iglinknone>Clear</button>`}<button type="button" class="icon-btn" data-iglinkx aria-label="Cancel" style="margin-left:auto;width:30px;height:30px">&times;</button></div>
+    <input class="cell-in igl-q" data-iglinkq value="${esc(igLink.q||"")}" placeholder="Search tasks: name, destination, platform…" aria-label="Search tasks" autocomplete="off">
+    <div class="igl-res" id="igLinkRes">${igLinkTaskList(key,b)}</div>
+    <div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm primary" data-iglinkgo${n&&t?"":" disabled"}>${t?`Add ${n} clip${n===1?"":"s"} to “${esc((t.task||"Untitled").slice(0,30))}”`:"Pick a task above"}</button><button type="button" class="btn sm" data-iglinkopen${n&&t?"":" disabled"}>Add &amp; open its Editing Workflow</button></div></div>`;}
+function igLinkSync(){const box=$("igLinkBox");if(!box||!igLink)return;const b=igFind(current,igLink.gid);if(!b)return;const list=igClips(b);const n=[...igLink.pick].filter(i=>igcHas(list[i])).length;const t=rows.find(r=>r.id===igLink.task);
+  const c=box.querySelector(".igl-cnt");if(c)c.textContent=`${n} selected · tick clips in the list above`;
+  const g=box.querySelector("[data-iglinkgo]");if(g){g.disabled=!(n&&t);g.textContent=t?`Add ${n} clip${n===1?"":"s"} to “${(t.task||"Untitled").slice(0,30)}”`:"Pick a task above";}const o=box.querySelector("[data-iglinkopen]");if(o)o.disabled=!(n&&t);
+  document.querySelectorAll(`#igcBody-${igLink.gid} [data-igcsel]`).forEach(ck=>{const i=+ck.dataset.igcsel.split("|")[1];ck.checked=igLink.pick.has(i);const tr=ck.closest("tr");if(tr)tr.classList.toggle("igc-on",ck.checked);});}
 function igcSave(key,gid,list,delay){while(list.length&&!igcHas(list[list.length-1]))list.pop();igUpdate(key,gid,b=>{b.clips=list;return b;},delay);}
 function igcFocus(gid,i,k){const el=document.querySelector(`[data-igc="${gid}|${i}|${k}"]`);if(el){el.focus();el.scrollIntoView({block:"nearest"});}}
 function igLinkGo(openIt){const key=current,b=igFind(key,igLink.gid);const t=rows.find(r=>r.id===igLink.task);if(!b||!t||readOnly)return;const list=igClips(b).map(x=>Object.assign({},x,{tasks:(x.tasks||[]).slice()}));
@@ -5535,20 +5576,52 @@ document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||el.datas
   const list=igClips(b).map(x=>Object.assign({},x));while(list.length<=+i)list.push({});list[+i][k]=el.value.slice(0,300);igcSave(key,gid,list,600);});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.igct!=null&&!readOnly){const [gid,i]=el.dataset.igct.split("|");const key=current;const b=igFind(key,gid);if(!b)return;const list=igClips(b).map(x=>Object.assign({},x));while(list.length<=+i)list.push({});list[+i].type=el.value;if(el.value==="Drone"&&!list[+i].with)list[+i].with="Drone";igcSave(key,gid,list,0);renderGroup(key);const n=document.querySelector(`[data-igct="${gid}|${i}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
-  if(igLink&&el.dataset.iglinkpick!=null){const i=+el.dataset.iglinkpick;if(el.checked)igLink.pick.add(i);else igLink.pick.delete(i);renderGroup(current);return;}
-  if(igLink&&el.dataset.iglinktask!=null){igLink.task=el.value;return;}});
+  if(igLink&&el.dataset.igcsel!=null){const i=+el.dataset.igcsel.split("|")[1];if(el.checked)igLink.pick.add(i);else igLink.pick.delete(i);igLinkSync();return;}
+  if(el.dataset.igcunl!=null){const v=igcV(el.dataset.igcunl);v.unl=el.checked;v.limit=10;renderGroup(current);return;}});
+let igcQTimer=null;
+document.addEventListener("input",e=>{const el=e.target;if(!el.dataset)return;
+  if(el.dataset.iglinkq!=null&&igLink){igLink.q=el.value;const b=igFind(current,igLink.gid);const res=$("igLinkRes");if(b&&res)res.innerHTML=igLinkTaskList(current,b);return;}
+  if(el.dataset.igcq!=null){const gid=el.dataset.igcq;const v=igcV(gid);v.q=el.value;v.limit=10;clearTimeout(igcQTimer);igcQTimer=setTimeout(()=>{const pos=el.selectionStart;renderGroup(current);const n=document.querySelector(`[data-igcq="${gid}"]`);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos);}catch(x){}}},250);}});
 document.addEventListener("keydown",e=>{const el=e.target;if(!el.dataset||el.dataset.igc==null||e.key!=="Enter"||e.isComposing)return;e.preventDefault();const [gid,i]=el.dataset.igc.split("|");
-  const total=document.querySelectorAll(`#igcBody-${gid} tr`).length;if(+i+1>=total){igcShown[gid]=total+1;renderGroup(current);}igcFocus(gid,+i+1,"f");});
+  if(!document.querySelector(`[data-igc="${gid}|${+i+1}|f"]`)){const v=igcV(gid);v.extra+=1;v.limit+=1;renderGroup(current);}igcFocus(gid,+i+1,"f");});
 document.addEventListener("click",e=>{
-  const ad=e.target.closest("[data-igcadd]");if(ad){const gid=ad.dataset.igcadd;const n=document.querySelectorAll(`#igcBody-${gid} tr`).length;igcShown[gid]=n+5;renderGroup(current);igcFocus(gid,n,"f");return;}
-  const lk=e.target.closest("[data-iglink]");if(lk&&!readOnly){const [gid,i]=lk.dataset.iglink.split("|");const b=igFind(current,gid);if(!b)return;const c=igcCands(current,b);
-    igLink={gid,pick:new Set(i===""?igClips(b).map((x,j)=>j).filter(j=>igcHas(igClips(b)[j])):[+i]),task:c[0]?c[0].id:""};renderGroup(current);const bx=$("igLinkBox");if(bx)bx.scrollIntoView({block:"nearest",behavior:"smooth"});return;}
+  const ad=e.target.closest("[data-igcadd]");if(ad){const gid=ad.dataset.igcadd;const b=igFind(current,gid);const v=igcV(gid);const first=igClips(b).length;v.extra=Math.max(v.extra,2)+5;renderGroup(current);igcFocus(gid,first,"f");return;}
+  const mo=e.target.closest("[data-igcmore]");if(mo){igcV(mo.dataset.igcmore).limit+=10;renderGroup(current);return;}
+  const bk=e.target.closest("[data-igbulk]");if(bk&&!readOnly){igLink={gid:bk.dataset.igbulk,mode:"bulk",pick:new Set(),task:"",q:""};renderGroup(current);const bx=$("igclips-"+bk.dataset.igbulk);if(bx)bx.scrollIntoView({block:"start",behavior:"smooth"});return;}
+  const tt=e.target.closest("[data-iglinkt]");if(tt&&igLink){igLink.task=tt.dataset.iglinkt;document.querySelectorAll("[data-iglinkt]").forEach(x=>x.classList.toggle("on",x===tt));igLinkSync();return;}
+  if(e.target.closest("[data-iglinkall]")&&igLink){document.querySelectorAll(`#igcBody-${igLink.gid} [data-igcsel]`).forEach(ck=>igLink.pick.add(+ck.dataset.igcsel.split("|")[1]));igLinkSync();return;}
+  if(e.target.closest("[data-iglinknone]")&&igLink){igLink.pick.clear();igLinkSync();return;}
+  const cl2=e.target.closest("[data-igclinks]");if(cl2){const b=igFind(current,cl2.dataset.igclinks);if(!b)return;const v=igcV(b.id);const q=v.q.trim().toLowerCase();
+    const pick=igLink&&igLink.gid===b.id&&igLink.pick.size?[...igLink.pick].map(i=>igClips(b)[i]).filter(igcHas):igClips(b).filter(x=>igcHas(x)&&igcMatch(x,q)&&(!v.unl||!igcLinkedN(x)));copyClipLinks(pick,cl2);return;}
+  const lk=e.target.closest("[data-iglink]");if(lk&&!readOnly){const [gid,i]=lk.dataset.iglink.split("|");const b=igFind(current,gid);if(!b)return;
+    igLink={gid,mode:"one",pick:new Set([+i]),task:"",q:""};renderGroup(current);const bx=$("igLinkBox");if(bx)bx.scrollIntoView({block:"nearest",behavior:"smooth"});const qi=document.querySelector("[data-iglinkq]");if(qi&&FINE_PTR)qi.focus({preventScroll:true});return;}
   if(e.target.closest("[data-iglinkx]")){igLink=null;renderGroup(current);return;}
   if(e.target.closest("[data-iglinkgo]")){igLinkGo(false);return;}
   if(e.target.closest("[data-iglinkopen]")){igLinkGo(true);return;}
   const cp=e.target.closest("[data-igccopy]");if(cp){const b=igFind(current,cp.dataset.igccopy);if(!b)return;const txt=igClips(b).filter(igcHas).map((x,i)=>`${i+1}. ${[x.type,x.f,x.dest,x.clip,x.shot,x.with,x.loc].filter(Boolean).join(" · ")}`).join("\n");
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{cp.textContent="✓ Copied";},()=>{cp.textContent="Couldn't copy";});setTimeout(()=>{if(cp.isConnected)cp.textContent="Copy as list";},2000);return;}});
 
+/* ---------- copyable clip links & task links ---------- */
+const clipMin=x=>{const o={};["f","clip","type","shot","with","dest","loc"].forEach(k=>{if(x&&x[k])o[k]=String(x[k]);});return o;};
+function clipLinkText(list){return list.map(x=>`🎞 ${x.f||"clip"}${x.clip?" · "+x.clip:""} ⟦clip:${JSON.stringify(clipMin(x))}⟧`).join("\n");}
+function copyClipLinks(list,btn){if(!list.length){tvToast("No clips to copy");return;}const t=clipLinkText(list);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast(`Copied ${list.length} clip link${list.length===1?"":"s"}. Paste into any clip's Filename box to add ${list.length===1?"it":"them"}`),()=>tvToast("Couldn't copy."));}
+function parseClipLinks(t){const out=[];String(t||"").replace(/⟦clip:(\{[^⟧]*\})⟧/g,(m,j)=>{try{const o=JSON.parse(j);if(o&&typeof o==="object"){const c={};["f","clip","type","shot","with","dest","loc"].forEach(k=>{c[k]=String(o[k]||"").slice(0,300);});if(!EW_TYPES.some(x=>x.v===c.type))c.type="";if(igcHas(c))out.push(c);}}catch(e){}return m;});return out;}
+const taskLinkOf=id=>`${location.href.split("#")[0]}#open/${id}`;
+function taskFromLink(t){const m=String(t||"").match(/#open\/([A-Za-z0-9_-]{4,80})/);return m?rows.find(r=>r.id===m[1])||null:null;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copytask]");if(!b)return;const r=rows.find(x=>x.id===b.dataset.copytask);if(!r)return;const t=taskLinkOf(r.id);
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast("Task link copied. Open it to jump to this task, or paste it into a clip's Filename box to bring in this task's clips"),()=>tvToast("Couldn't copy."));});
+/* pasting clip links or a task link into a clip line */
+document.addEventListener("paste",e=>{const el=e.target;if(!el.dataset||readOnly)return;const isEw=el.dataset.ew!=null&&sideMode==="editwf",isIg=el.dataset.igc!=null;if(!isEw&&!isIg)return;
+  const txt=(e.clipboardData||window.clipboardData).getData("text");let clips=parseClipLinks(txt),from=null;if(!clips.length){from=taskFromLink(txt);if(from)clips=ewRows(from).filter(ewHas).map(clipMin).map(c=>Object.assign({f:"",clip:"",type:"",shot:"",with:"",dest:"",loc:""},c));}
+  if(!clips.length)return;e.preventDefault();
+  if(isEw){const r=rows.find(x=>x.id===sideArg);if(!r)return;const i=+el.dataset.ew.split("|")[0];const list=ewList(r);while(list.length<i)list.push({});const have=new Set(list.map(clipKey).filter(Boolean));
+    const add=clips.filter(c=>{const k=clipKey(c);if(k&&have.has(k))return false;if(k)have.add(k);return true;}).map(c=>Object.assign({},c,{src:"",done:false}));if(!add.length){tvToast("Those clips are already in this task");return;}
+    if(!list[i]||!ewHas(list[i]))list.splice(i,list[i]?1:0,...add);else list.splice(i+1,0,...add);ewSave(r,list,0);ewShown=Math.max(ewShown,list.length+1);renderSide();
+    tvToast(`Added ${add.length} clip${add.length===1?"":"s"}${from?` from “${from.task||"Untitled"}”`:""}`);return;}
+  const [gid,iS]=el.dataset.igc.split("|");const i=+iS;const key=current;const b=igFind(key,gid);if(!b)return;const list=igClips(b).map(x=>Object.assign({},x));while(list.length<i)list.push({});const have=new Set(list.map(clipKey).filter(Boolean));
+  const add=clips.filter(c=>{const k=clipKey(c);if(k&&have.has(k))return false;if(k)have.add(k);return true;}).map(c=>Object.assign({},c,{tasks:from?[from.id]:[]}));if(!add.length){tvToast("Those clips are already in this list");return;}
+  if(!list[i]||!igcHas(list[i]))list.splice(i,list[i]?1:0,...add);else list.splice(i+1,0,...add);igcSave(key,gid,list,0);igcV(gid).limit=Math.max(igcV(gid).limit,list.filter(igcHas).length);renderGroup(key);
+  tvToast(`Added ${add.length} clip${add.length===1?"":"s"}${from?` from “${from.task||"Untitled"}”`:""}`);},true);
 /* ---------- Editing Workflow → Add to Ideation ---------- */
 function ewIdeaPages(r){const first=[r.group].concat(r.also||[]).filter((k,i,a)=>GROUPS.some(g=>g.key===k)&&a.indexOf(k)===i);return first.concat(GROUPS.map(g=>g.key).filter(k=>!first.includes(k)));}
 function ewIdeaTargets(r){const out=[];ewIdeaPages(r).forEach(k=>igOf(k).forEach(b=>out.push({k,b})));return out;}
@@ -5631,7 +5704,7 @@ function renderDrawer(){ewFullSync();
   const scrollTop=($("dScroll")||{}).scrollTop||0;
   drawer.innerHTML=`
     <div class="d-top">
-      <div class="d-crumb">${postsReturn?`<button class="btn sm" id="dPostsBack">&#8249; ${esc((postsReturn.title||"Posts").slice(0,26))}</button>`:""}${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.archived?`<span class="pill arc-pill">🗄 Archived</span>${readOnly?"":`<button type="button" class="btn sm" data-arcrestore="${r.id}">↩ Restore</button>`}`:r.status==="Published"&&!readOnly?`<button type="button" class="btn sm arc-dbtn" data-arcone="${r.id}">🗄 Archive</button>`:""}${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}</div>
+      <div class="d-crumb">${postsReturn?`<button class="btn sm" id="dPostsBack">&#8249; ${esc((postsReturn.title||"Posts").slice(0,26))}</button>`:""}${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.archived?`<span class="pill arc-pill">🗄 Archived</span>${readOnly?"":`<button type="button" class="btn sm" data-arcrestore="${r.id}">↩ Restore</button>`}`:r.status==="Published"&&!readOnly?`<button type="button" class="btn sm arc-dbtn" data-arcone="${r.id}">🗄 Archive</button>`:""}${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}<button type="button" class="btn sm d-tlink" data-copytask="${r.id}" title="Copy a link to this task">🔗 Copy task link</button></div>
       <button class="icon-btn" id="dClose" aria-label="Close task details">&times;</button>
     </div>
     <div class="d-scroll" id="dScroll">
