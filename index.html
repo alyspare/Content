@@ -582,6 +582,8 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.dtags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 2px}.dtags:empty{display:none}
+.dtag{font-size:11.5px;font-weight:600;background:#F7E1EA;color:#8E2C5D;border-radius:999px;padding:2px 8px}
 .igc-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 0}
 .igc-tools .igc-q{flex:1 1 240px;max-width:380px;height:36px;background:#fff;border:1px solid var(--line);color:var(--ink)}
 .igc-tools .tc-tog{margin-left:0}
@@ -4526,7 +4528,7 @@ function tvCardHTML(r,board){const sel=tvSel.has(r.id);const st=r.status;
 const nextStatus=r=>{const i=STATUSES.findIndex(s=>s.key===r.status);return i>=0&&i<STATUSES.length-1?STATUSES[i+1].key:null;};
 function tvBuckets(items,by,status){
   if(by==="group")return GROUPS.map(g=>({l:g.name,items:items.filter(r=>r.group===g.key)})).filter(b=>b.items.length);
-  if(by==="dest"){const idx=destIndex(items);return [...idx.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).map(d=>({l:d.name+(regionOf(d.k)?" · "+regionOf(d.k):""),items:items.filter(r=>destKey(r.dest)===d.k)})).concat([{l:"No destination",items:items.filter(r=>!destKey(r.dest))}]).filter(b=>b.items.length);}
+  if(by==="dest"){const idx=destIndex(items);return [...idx.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).map(d=>({l:d.name+(regionOf(d.k)?" · "+regionOf(d.k):""),items:items.filter(r=>hasDest(r,d.k))})).concat([{l:"No destination",items:items.filter(r=>!destKeys(r.dest).length)}]).filter(b=>b.items.length);}
   if(by==="platform")return PLATFORMS.map(p=>({l:p.name,items:items.filter(r=>r.platform===p.code)})).concat([{l:"No platform",items:items.filter(r=>!platOf(r.platform))}]).filter(b=>b.items.length);
   if(by==="week"){const m0=mondayOf(TODAY),m1=addDays(m0,7),m2=addDays(m0,14);
     const B=status==="Published"?[["This week",r=>r.date>=m0],["Last week",r=>r.date>=addDays(m0,-7)&&r.date<m0],["Earlier",r=>r.date&&r.date<addDays(m0,-7)],["No date",r=>!r.date]]
@@ -4830,14 +4832,19 @@ const destInitials=v=>{const w=String(v||"").toLowerCase().split(/[^a-z0-9]+/).f
 function normDests(d){d=d&&typeof d==="object"?d:{};const out={};const rg=d.regions&&typeof d.regions==="object"?d.regions:{};Object.keys(rg).slice(0,500).forEach(k=>{const v=String(rg[k]||"").trim().slice(0,60);if(v&&destKey(k))out[destKey(k)]=v;});return {regions:out};}
 function saveDests(delay){if(readOnly)return;clearTimeout(destTimer);destTimer=setTimeout(async()=>{if(mode!=="live"){try{localStorage.setItem("blyssful-dests-v1",JSON.stringify(dests));}catch(e){}return;}destDirty=true;try{await db.doc("settings/dests").set({regions:Object.assign({},dests.regions)});}catch(e){}destDirty=false;},delay||0);}
 const regionOf=k=>dests.regions[k]||"";
+function destTagsHTML(v){const l=destList(v);return l.length>1?l.map(x=>`<span class="dtag">📍 ${esc(x)}</span>`).join(""):"";}
+document.addEventListener("input",e=>{if(e.target.id==="dDest"){const t=$("dDestTags");if(t)t.innerHTML=destTagsHTML(e.target.value);}});
 /* every destination used in the planner: key -> {k,name,n,spellings} */
-function destIndex(list){const m=new Map();(list||rows).forEach(r=>{const v=String(r.dest||"").trim();const k=destKey(v);if(!k)return;let d=m.get(k);if(!d){d={k,name:v,n:0,sp:{}};m.set(k,d);}d.n++;d.sp[v]=(d.sp[v]||0)+1;});
+const destList=v=>String(v||"").split(/\s*[,;]\s*/).map(x=>x.trim()).filter(Boolean);
+const destKeys=v=>[...new Set(destList(v).map(destKey).filter(Boolean))];
+const hasDest=(r,k)=>destKeys(r&&r.dest).includes(k);
+function destIndex(list){const m=new Map();(list||rows).forEach(r=>{destList(r.dest).forEach(v=>{const k=destKey(v);if(!k)return;let d=m.get(k);if(!d){d={k,name:v,n:0,sp:{}};m.set(k,d);}d.n++;d.sp[v]=(d.sp[v]||0)+1;});});
   m.forEach(d=>{d.name=Object.keys(d.sp).sort((a,b)=>d.sp[b]-d.sp[a])[0];});return m;}
 function destSugg(skipId){return [...destIndex(skipId?rows.filter(r=>r.id!==skipId):rows).values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).map(d=>({v:d.name,s:`${d.n} task${d.n===1?"":"s"}${regionOf(d.k)?" · "+regionOf(d.k):""}`}));}
 function regionSugg(){const c={};Object.values(dests.regions).forEach(v=>{c[v]=(c[v]||0)+1;});return Object.keys(c).sort().map(v=>({v,s:`${c[v]} destination${c[v]===1?"":"s"}`}));}
 const miscScope=()=>rows.filter(r=>inG(r,"misc")&&r.status&&!r.archived);
-function destMatch(r){if(!destF.v)return true;const k=destKey(r.dest);return destF.t==="r"?(k&&regionOf(k)===destF.v):destF.t==="none"?!k:k===destF.v;}
-function destChipsHTML(all){const idx=destIndex(all);const ds=[...idx.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));const none=all.filter(r=>!destKey(r.dest)).length;
+function destMatch(r){if(!destF.v)return true;const ks=destKeys(r.dest);return destF.t==="r"?ks.some(k=>regionOf(k)===destF.v):destF.t==="none"?!ks.length:ks.includes(destF.v);}
+function destChipsHTML(all){const idx=destIndex(all);const ds=[...idx.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));const none=all.filter(r=>!destKeys(r.dest).length).length;
   const regs={};ds.forEach(d=>{const g=regionOf(d.k);if(g)regs[g]=(regs[g]||0)+d.n;});
   const chip=(t,v,l,n,cls)=>{const on=destF.t===t&&destF.v===v||(!t&&!destF.v);return `<button type="button" class="dstchip${cls?" "+cls:""}${on?" on":""}" data-destchip="${t}|${esc(v)}" aria-pressed="${on}">${esc(l)} <b>${n}</b></button>`;};
   if(!ds.length)return "";
@@ -4845,12 +4852,12 @@ function destChipsHTML(all){const idx=destIndex(all);const ds=[...idx.values()].
 function pageSubtabs(key,on){const t=[["list","Planning List",`#${key}`]];if(key==="misc")t.push(["dest","📍 Destinations","#misc/destinations"]);t.push(["clips","🎞 Clip Library",`#${key}/clips`]);
   return `<nav class="subtabs dsubtabs" aria-label="${esc(groupOf(key).name)} views">${t.map(([k,l,h])=>`<a href="${h}"${k===on?' aria-current="page"':""}>${l}</a>`).join("")}</nav>`;}
 function destSubtabs(dir){return pageSubtabs("misc",dir?"dest":"list");}
-function destStats(list,k){const ts=list.filter(r=>destKey(r.dest)===k);const pub=ts.filter(r=>r.status==="Published");const res=pub.filter(hasResults);
+function destStats(list,k){const ts=list.filter(r=>hasDest(r,k));const pub=ts.filter(r=>r.status==="Published");const res=pub.filter(hasResults);
   const best=res.slice().sort((a,b)=>(erOf(b.metrics)||0)-(erOf(a.metrics)||0))[0]||null;
   const last=pub.map(r=>r.date).filter(Boolean).sort().pop()||"";const next=ts.filter(r=>r.status!=="Published"&&r.date&&r.date>=TODAY).map(r=>r.date).sort()[0]||"";
   const clips=ts.reduce((n,r)=>n+ewRows(r).filter(x=>ewHas(x)&&!x.done).length,0);
   const tr=trips.filter(t=>destKey(t.dest)===k||destKey(t.name)===k).length;
-  const ideas=rows.filter(r=>inG(r,"misc")&&!r.status&&destKey(r.dest)===k).length;
+  const ideas=rows.filter(r=>inG(r,"misc")&&!r.status&&hasDest(r,k)).length;
   return {ts,pub,er:res.length?erOfList(res):null,best,last,next,clips,tr,ideas};}
 function destMergeHints(idx){const ds=[...idx.values()];const out=[];const seen=new Set();
   ds.forEach(a=>ds.forEach(b=>{if(a===b||seen.has(a.k))return;const ia=destInitials(a.name);
@@ -4882,9 +4889,10 @@ function renderDestDir(sec,g){const y=window.scrollY;const all=miscScope();const
     ${ds.length?`<div class="dgrid">${ds.map(card).join("")}</div>`:`<p class="tp-empty" style="background:var(--card)">No destinations yet. Add a Destination to your Travel Misc tasks and they'll show up here.</p>`}
     ${manage}`;
   window.scrollTo(0,y);}
-function destRename(fromKey,newName){newName=String(newName||"").trim().slice(0,120);if(!newName||readOnly)return;const ids=rows.filter(r=>destKey(r.dest)===fromKey&&r.dest!==newName);if(!ids.length&&destKey(newName)===fromKey)return;
+function destRename(fromKey,newName){newName=String(newName||"").trim().slice(0,120);if(!newName||readOnly)return;const swap=r=>{const out=[];destList(r.dest).forEach(v=>{const nv=destKey(v)===fromKey?newName:v;if(!out.some(o=>destKey(o)===destKey(nv)))out.push(nv);});return out.join(", ");};
+  const ids=rows.filter(r=>hasDest(r,fromKey)&&swap(r)!==r.dest);if(!ids.length&&destKey(newName)===fromKey)return;
   const prev=ids.map(r=>[r.id,r.dest]);const prevReg=Object.assign({},dests.regions);const nk=destKey(newName);
-  ids.forEach(r=>update(r.id,{dest:newName},0));if(nk!==fromKey&&dests.regions[fromKey]){if(!dests.regions[nk])dests.regions[nk]=dests.regions[fromKey];delete dests.regions[fromKey];saveDests(0);}
+  ids.forEach(r=>update(r.id,{dest:swap(r)},0));if(nk!==fromKey&&dests.regions[fromKey]){if(!dests.regions[nk])dests.regions[nk]=dests.regions[fromKey];delete dests.regions[fromKey];saveDests(0);}
   if(destF.t==="d"&&destF.v===fromKey)destF={t:"d",v:nk};
   tvUndo=()=>{prev.forEach(([id,v])=>update(id,{dest:v},0));dests.regions=prevReg;saveDests(0);render();};tvToast(`Updated ${prev.length} task${prev.length===1?"":"s"} to “${newName}”`,true);render();}
 document.addEventListener("click",e=>{
@@ -5260,7 +5268,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ewopen]");
 const ewPop=document.createElement("div");ewPop.className="ew-pop";ewPop.setAttribute("role","listbox");ewPop.hidden=true;document.body.appendChild(ewPop);let ewPopFor=null,ewPopList=[];
 function ewPopHide(){ewPop.hidden=true;ewPopFor=null;}
 let ewPopCand=null;
-function ewPopShow(el,list){if(list){ewPopList=list;ewPopCand=el;}const q=el.value.trim().toLowerCase();if(!q&&el.dataset&&((el.dataset.ew&&el.dataset.ew.endsWith("|f"))||(el.dataset.igc&&el.dataset.igc.endsWith("|f")))){ewPopHide();return;}const opts=ewPopList.map(p=>typeof p==="string"?{v:p}:p).filter(p=>!q||p.v.toLowerCase().includes(q));
+function ewPopShow(el,list){if(list){ewPopList=list;ewPopCand=el;}const multi=el.dataset&&el.dataset.multi!=null;const q=(multi?el.value.split(/[,;]/).pop():el.value).trim().toLowerCase();const taken=multi?destKeys(el.value.split(/[,;]/).slice(0,-1).join(",")):[];if(!q&&el.dataset&&((el.dataset.ew&&el.dataset.ew.endsWith("|f"))||(el.dataset.igc&&el.dataset.igc.endsWith("|f")))){ewPopHide();return;}const opts=ewPopList.map(p=>typeof p==="string"?{v:p}:p).filter(p=>(!q||p.v.toLowerCase().includes(q))&&!taken.includes(destKey(p.v)));
   if(!opts.length||(opts.length===1&&opts[0].v.toLowerCase()===q)){ewPopHide();return;}
   ewPopFor=el;ewPop.innerHTML=opts.slice(0,40).map(p=>`<button type="button" role="option" data-ewpick="${esc(p.v)}">${esc(p.v)}${p.s?`<small>${esc(p.s)}</small>`:""}</button>`).join("");ewPop.hidden=false;ewPopPlace();}
 function ewPopPlace(){const el=ewPopFor;if(!el||ewPop.hidden)return;if(!el.isConnected){ewPopHide();return;}const r=el.getBoundingClientRect();const vv=window.visualViewport;
@@ -5272,7 +5280,7 @@ document.addEventListener("focusout",e=>{if(e.target===ewPopFor)setTimeout(()=>{
 document.addEventListener("input",e=>{if(e.target===ewPopFor||e.target===ewPopCand)ewPopShow(e.target);});
 document.addEventListener("keydown",e=>{if(e.target===ewPopFor&&e.key==="Escape"&&!ewPop.hidden){e.stopPropagation();ewPopHide();}},true);
 ewPop.addEventListener("pointerdown",e=>e.preventDefault());
-ewPop.addEventListener("click",e=>{const b=e.target.closest("[data-ewpick]");const el=ewPopFor;if(!b||!el)return;el.value=b.dataset.ewpick;el.dispatchEvent(new Event("input",{bubbles:true}));ewPopHide();if(el.dataset.ew&&el.dataset.ew.endsWith("|f")&&clipFillFrom(el))return;el.focus({preventScroll:true});});
+ewPop.addEventListener("click",e=>{const b=e.target.closest("[data-ewpick]");const el=ewPopFor;if(!b||!el)return;if(el.dataset.multi!=null){const parts=el.value.split(/[,;]/).slice(0,-1).map(x=>x.trim()).filter(Boolean);parts.push(b.dataset.ewpick);el.value=parts.join(", ");}else el.value=b.dataset.ewpick;el.dispatchEvent(new Event("input",{bubbles:true}));ewPopHide();if(el.dataset.ew&&el.dataset.ew.endsWith("|f")&&clipFillFrom(el))return;el.focus({preventScroll:true});});
 window.addEventListener("resize",ewPopPlace);if(window.visualViewport){visualViewport.addEventListener("resize",ewPopPlace);visualViewport.addEventListener("scroll",ewPopPlace);}
 document.addEventListener("scroll",ewPopPlace,true);
 /* ---------- Personal Planner bridge (same site: alyspare.github.io) ---------- */
@@ -5285,7 +5293,7 @@ function bridgeWrite(){clearTimeout(bridgeTimer);bridgeTimer=setTimeout(()=>{try
   data.exported=new Date().toISOString();localStorage.setItem(BR_POSTS,JSON.stringify(data));bridgeSig=sig;}catch(e){}},1500);}
 const PP_ALIASES={sxm:["sxm","sintmaarten","saintmartin","stmaarten","stmartin","philipsburg"],bali:["bali","ubud","uluwatu","seminyak","canggu"],fiji:["fiji","nadi","suva"],dtx:["dallas","dtx","fortworth"]};
 function ppGuessGroup(place){const k=destKey(place);if(!k)return "misc";for(const g of Object.keys(PP_ALIASES))if(GROUPS.some(x=>x.key===g)&&PP_ALIASES[g].some(a=>k.includes(a)))return g;
-  const c={};rows.forEach(r=>{if(destKey(r.dest)===k)c[r.group]=(c[r.group]||0)+1;});const best=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return best||"misc";}
+  const c={};rows.forEach(r=>{if(hasDest(r,k))c[r.group]=(c[r.group]||0)+1;});const best=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return best||"misc";}
 function bridgeApplyTrips(obj){if(!obj||obj.app!=="blyssful-personal-planner"||!Array.isArray(obj.trips))return null;if(readOnly)return null;
   const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||"")?v:"";let added=0,updated=0,gone=0;const ids=new Set();let list=trips.map(t=>Object.assign({},t));
   obj.trips.forEach(x=>{if(!x||typeof x.id!=="string"||!dt(x.start))return;ids.add(x.id);const upd=Number(x.updated)||0;const st=x.status==="booked"?"booked":"planned";
@@ -5524,7 +5532,7 @@ let igcShown={},igLink=null,ewIdea=null;
 const igClips=b=>Array.isArray(b&&b.clips)?b.clips:[];
 const igcHas=x=>!!(x&&(EW_COLS.some(c=>String(x[c.k]||"").trim())||x.type));
 function igcCands(key,b){const ts=rows.filter(r=>r.status&&inG(r,key)&&!r.archived);const dk=new Set(igClips(b).map(x=>destKey(x.dest)).filter(Boolean));
-  const sc=r=>(r.igroup===b.id?4:0)+(dk.has(destKey(r.dest))?2:0)+(destKey(r.dest)&&destKey(b.name).includes(destKey(r.dest))?1:0)+(r.status?1:0);
+  const sc=r=>(r.igroup===b.id?4:0)+(destKeys(r.dest).some(k=>dk.has(k))?2:0)+(destKeys(r.dest).some(k=>destKey(b.name).includes(k))?1:0)+(r.status?1:0);
   return ts.sort((a,c)=>sc(c)-sc(a)||(c.created||0)-(a.created||0)).slice(0,80);}
 let igcView={};
 const igcV=gid=>igcView[gid]||(igcView[gid]={q:"",unl:false,limit:10,extra:0});
@@ -5625,7 +5633,7 @@ document.addEventListener("paste",e=>{const el=e.target;if(!el.dataset||readOnly
 /* ---------- Editing Workflow → Add to Ideation ---------- */
 function ewIdeaPages(r){const first=[r.group].concat(r.also||[]).filter((k,i,a)=>GROUPS.some(g=>g.key===k)&&a.indexOf(k)===i);return first.concat(GROUPS.map(g=>g.key).filter(k=>!first.includes(k)));}
 function ewIdeaTargets(r){const out=[];ewIdeaPages(r).forEach(k=>igOf(k).forEach(b=>out.push({k,b})));return out;}
-function ewIdeaDefault(r){const t=ewIdeaTargets(r);const dk=[destKey(r.dest)].concat(ewRows(r).map(x=>destKey(x.dest))).filter(Boolean);
+function ewIdeaDefault(r){const t=ewIdeaTargets(r);const dk=destKeys(r.dest).concat(ewRows(r).map(x=>destKey(x.dest))).filter(Boolean);
   const hit=t.find(o=>dk.some(d=>destKey(o.b.name)===d))||t.find(o=>dk.some(d=>destKey(o.b.name).includes(d)||d.includes(destKey(o.b.name))&&destKey(o.b.name)))||null;if(hit)return hit.k+"|"+hit.b.id;
   const pg=GROUPS.find(g=>g.key!==r.group&&dk.some(d=>d===destKey(g.def)||d===destKey(g.name)));if(pg){const b0=igOf(pg.key)[0];return b0?pg.key+"|"+b0.id:"new|"+pg.key;}
   const own=t.find(o=>o.k===r.group);return own?own.k+"|"+own.b.id:"new|"+r.group;}
@@ -5727,7 +5735,7 @@ function renderDrawer(){ewFullSync();
           <div><dt><label for="dFormat">Platform Format</label></dt><dd><select class="pick ${neutral(r.format)}" id="dFormat" data-f="format"${dis}>${opts(fmtsFor(r.platform,r.format),r.format,"Pick format")}</select></dd></div>
           <div><dt><label for="dAspect">Content Format</label></dt><dd><select class="pick ${neutral(r.aspect)}" id="dAspect" data-f="aspect"${dis}>${opts(ASPECTS,r.aspect,"Pick size")}</select></dd></div>
           <div><dt><label for="dEffort">Effort</label></dt><dd><select class="pick ${effClass(r.effort)}" id="dEffort" data-f="effort"${dis}>${opts(EFFORTS,r.effort,"Pick effort")}</select></dd></div>
-          <div><dt><label for="dDest">Destination</label></dt><dd><input class="cell-in" id="dDest" data-f="dest" value="${esc(r.dest)}" placeholder="Type destination"${dis}></dd></div>
+          <div><dt><label for="dDest">Destination</label></dt><dd><input class="cell-in" id="dDest" data-f="dest" data-multi value="${esc(r.dest)}" placeholder="Type destination · use commas for more than one" autocomplete="off"${dis}><div class="dtags" id="dDestTags">${destTagsHTML(r.dest)}</div></dd></div>
           <div><dt><label for="dGroup">Content group</label></dt><dd><select class="pick neutral" id="dGroup" data-f="group"${dis}>${opts(GROUPS.map(x=>({v:x.key,l:x.name})),r.group)}</select></dd></div>
           <div class="sub-field"><dt>Also on</dt><dd><div class="also-tags" role="group" aria-label="Also show this task on these pages">${GROUPS.filter(g=>g.key!==r.group).map(g=>{const on=(r.also||[]).includes(g.key);return `<button type="button" class="also-tg${on?" on":""}" data-also="${g.key}" aria-pressed="${on}"${dis}>${on?"✓ ":""}${esc(g.name)}</button>`;}).join("")}</div></dd></div>
           <div><dt>Sub-pillar</dt><dd><label class="sfx"><input type="checkbox" id="dAerial" data-f="aerial"${r.aerial?" checked":""}${dis}><span>🚁 Aerial</span></label></dd></div>
