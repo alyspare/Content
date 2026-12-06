@@ -208,7 +208,9 @@ h2,h3{text-wrap:balance}
 .ig-list .ig-block{min-width:0}
 .ig-list .ig-name{font-size:clamp(22px,2.2vw,30px)}
 .ig-list .ig-static{font-size:clamp(22px,2.2vw,30px)}
-.igc-card{display:flex;flex-direction:column}
+.igc-card{display:flex;flex-direction:column;min-width:0}
+.ig-block{grid-template-columns:minmax(0,1fr)}
+.igc-foot{flex-wrap:wrap;gap:6px}
 .igc-bar{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--wash)}
 .igc-list{list-style:none;margin:0;padding:2px 0}
 .igc-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center;padding:4px 6px 4px 8px;border-bottom:1px solid var(--line)}
@@ -580,6 +582,22 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.igm-h{flex:none;border:0;background:transparent;color:#C9A0B6;font-size:13px;letter-spacing:-2px;padding:6px 4px 6px 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:6px;line-height:1}
+.igm-h:hover,.igm-h:focus-visible{color:#8E2C5D;background:#F7E1EA}
+.igm-src{opacity:.4}
+.igm-ghost{position:fixed;z-index:70;pointer-events:none;background:#8E2C5D;color:#fff;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.3);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.igm-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.igc-card.igm-over{box-shadow:0 0 0 3px #F0B7CE,0 0 0 6px rgba(142,44,93,.5)}
+.igm-menu{max-height:360px}
+.igm-menu .igm-h1{margin:6px 8px 2px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.igm-menu .igm-h2{margin:6px 10px 0;font-size:11.5px;font-weight:700;color:#8E2C5D}
+.igm-menu .igm-note{margin:2px 12px 6px;font-size:12px;color:var(--muted)}
+.igm-menu button[disabled]{opacity:.55;cursor:default}
+.ew-tbl th.ew-del,.ew-tbl td.ew-del{text-align:center}
+.ew-delb{width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:#B9AFA2;font-size:17px;line-height:1;cursor:pointer;padding:0;white-space:nowrap}
+.ew-delb:hover,.ew-delb:focus-visible{background:var(--warn-bg);color:var(--warn-fg)}
+.ew-delb.armed{width:auto;padding:0 6px;font-size:11px;font-weight:700;background:var(--warn-fg);color:#fff;position:relative;z-index:3}
+@media (hover:hover){.ew-tbl tr:not(:hover):not(:focus-within) .ew-delb:not(.armed){opacity:.35}}
 .igc-sec .igc-wrap{margin-top:16px;color:var(--ink)}
 .igc-acts{margin-top:10px}
 .igc-link{margin-top:12px;color:var(--ink)}
@@ -1004,7 +1022,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 
 .ew-title{margin:0 0 2px;font-size:20px;letter-spacing:-.01em}.ew-sub{margin:0 0 12px}
 .ew-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#FFFEFA}
-.ew-tbl{width:100%;min-width:830px;border-collapse:collapse;table-layout:fixed}
+.ew-tbl{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed}
 .ew-tbl th{background:var(--wash);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 8px;border-bottom:2px solid #E7A9C4}
 .ew-tbl th{white-space:normal;line-height:1.25;vertical-align:bottom}
 .ew-tbl td{padding:0;border-bottom:1px solid #D9E3EE;height:38px}
@@ -1040,18 +1058,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
   .ew-tbl:not(.ew-tbl2){min-width:0;display:block}
   .ew-tbl:not(.ew-tbl2) colgroup{display:none}
   .ew-tbl:not(.ew-tbl2) thead,.ew-tbl:not(.ew-tbl2) tbody{display:block}
-  .ew-tbl:not(.ew-tbl2) tr{display:grid;grid-template-columns:30px minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.9fr) 36px;grid-template-areas:"n ty f clip ck" "n dest shot with nt" "n loc loc loc loc"}
+  .ew-tbl:not(.ew-tbl2) tr{display:grid;grid-template-columns:30px minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.9fr) 36px;grid-template-areas:"n ty f clip ck" "n dest shot with nt" "n loc loc loc del"}
   .ew-tbl:not(.ew-tbl2) th,.ew-tbl:not(.ew-tbl2) td{display:flex;align-items:center;min-width:0;border-left:0}
   .ew-tbl:not(.ew-tbl2) .ew-n{grid-area:n;flex-direction:column;justify-content:center;gap:2px;border-right:1px solid #F1E3EA}
   .ew-tbl:not(.ew-tbl2) .ew-ty{grid-area:ty}.ew-tbl:not(.ew-tbl2) .ew-c-f{grid-area:f}.ew-tbl:not(.ew-tbl2) .ew-c-clip{grid-area:clip}.ew-tbl:not(.ew-tbl2) .ew-ck{grid-area:ck;justify-content:center}.ew-tbl:not(.ew-tbl2) .ew-nt{grid-area:nt;justify-content:center}
-  .ew-tbl:not(.ew-tbl2) .ew-c-dest{grid-area:dest}.ew-tbl:not(.ew-tbl2) .ew-c-shot{grid-area:shot}.ew-tbl:not(.ew-tbl2) .ew-c-with{grid-area:with}.ew-tbl:not(.ew-tbl2) .ew-c-loc{grid-area:loc}
+  .ew-tbl:not(.ew-tbl2) .ew-c-dest{grid-area:dest}.ew-tbl:not(.ew-tbl2) .ew-c-shot{grid-area:shot}.ew-tbl:not(.ew-tbl2) .ew-del{grid-area:del;justify-content:center}.ew-tbl:not(.ew-tbl2) .ew-c-with{grid-area:with}.ew-tbl:not(.ew-tbl2) .ew-c-loc{grid-area:loc}
   .ew-tbl:not(.ew-tbl2) td{height:40px;border-bottom:1px dashed #F1E3EA}
-  .ew-tbl:not(.ew-tbl2) td.ew-c-loc,.ew-tbl:not(.ew-tbl2) td.ew-n{border-bottom:1px solid #D9E3EE}
+  .ew-tbl:not(.ew-tbl2) td.ew-c-loc,.ew-tbl:not(.ew-tbl2) td.ew-n,.ew-tbl:not(.ew-tbl2) td.ew-del{border-bottom:1px solid #D9E3EE}
   .ew-tbl:not(.ew-tbl2) td.ew-n{height:auto}
   .ew-tbl:not(.ew-tbl2) .ew-ty,.ew-tbl:not(.ew-tbl2) .ew-c-f,.ew-tbl:not(.ew-tbl2) .ew-c-clip,.ew-tbl:not(.ew-tbl2) .ew-c-shot,.ew-tbl:not(.ew-tbl2) .ew-c-with{border-left:1px solid #F1E3EA}
   .ew-tbl:not(.ew-tbl2) .ew-ty{border-left:0}
   .ew-tbl:not(.ew-tbl2) th{padding:6px 6px;font-size:9.5px;letter-spacing:.04em;border-bottom:0}
-  .ew-tbl:not(.ew-tbl2) th.ew-c-loc,.ew-tbl:not(.ew-tbl2) th.ew-n{border-bottom:2px solid #E7A9C4}
+  .ew-tbl:not(.ew-tbl2) th.ew-c-loc,.ew-tbl:not(.ew-tbl2) th.ew-n,.ew-tbl:not(.ew-tbl2) th.ew-del{border-bottom:2px solid #E7A9C4}
   .ew-tbl:not(.ew-tbl2) th.ew-c-clip{font-size:0}.ew-tbl:not(.ew-tbl2) th.ew-c-clip::after{content:"Clip time";font-size:9.5px}
   .ew-tbl:not(.ew-tbl2) .ew-in{height:39px;padding:0 6px}
   .ew-tbl:not(.ew-tbl2) .ew-sel{height:39px;font-size:13px !important;padding:0 2px}
@@ -1061,7 +1079,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
   .d-scroll .ew-tbl2 th{padding:8px 6px}
   .ew-stats{gap:6px 12px;margin:0}
   .ew-tbl3{display:block}.ew-tbl3 colgroup{display:none}.ew-tbl3 thead,.ew-tbl3 tbody{display:block}
-  .ew-tbl3 tr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n nm nm" "n ar kd"}
+  .ew-tbl3 tr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 34px;grid-template-areas:"n nm nm del" "n ar kd kd"}.ew-tbl3 .ew-del{grid-area:del;justify-content:center}
   .ew-tbl3 th,.ew-tbl3 td{display:flex;align-items:center;min-width:0;border-left:0}
   .ew-tbl3 .ew-n{grid-area:n;justify-content:center;border-right:1px solid #F1E3EA}.ew-tbl3 .ew-m-n{grid-area:nm}.ew-tbl3 .ew-m-a{grid-area:ar}.ew-tbl3 .ew-m-k{grid-area:kd;border-left:1px solid #F1E3EA}
   .ew-tbl3 td{height:40px;border-bottom:1px dashed #F1E3EA}.ew-tbl3 td.ew-n,.ew-tbl3 td.ew-m-a,.ew-tbl3 td.ew-m-k{border-bottom:1px solid #D9E3EE}.ew-tbl3 td.ew-n{height:auto}
@@ -3873,7 +3891,7 @@ function saveIg(delay){if(readOnly)return;igDirty=true;clearTimeout(igTimer);igT
 let igCanvas=null;
 function fitIg(el){try{igCanvas=igCanvas||document.createElement("canvas");const c=igCanvas.getContext("2d"),cs=getComputedStyle(el);c.font=cs.fontStyle+" "+cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;const w=c.measureText(el.value||el.placeholder||"").width;el.style.setProperty("--ulw",Math.ceil(w+22)+"px");}catch(e){}}
 const IG_PREVIEW=5;
-function igcRowHTML(r){const dis=readOnly?" disabled":"";return `<li class="igc-row" data-id="${r.id}"><div class="nm">${aerTag(r)}<input class="cell-in igc-in" id="ideation-task-${r.id}" data-field="task" value="${esc(r.task)}" placeholder="Type an idea" aria-label="Idea"${dis}></div><button class="open-btn" data-open="${r.id}">Open</button><button class="del" data-del="${r.id}" aria-label="Delete ${esc(r.task||"idea")}"${dis}>&times;</button></li>`;}
+function igcRowHTML(r){const dis=readOnly?" disabled":"";return `<li class="igc-row" data-id="${r.id}"><div class="nm">${readOnly?"":`<button type="button" class="igm-h" data-igmove="${r.id}" title="Drag to another content group, or tap to pick one" aria-label="Move ${esc(r.task||"idea")} to another content group">⋮⋮</button>`}${aerTag(r)}<input class="cell-in igc-in" id="ideation-task-${r.id}" data-field="task" value="${esc(r.task)}" placeholder="Type an idea" aria-label="Idea"${dis}></div><button class="open-btn" data-open="${r.id}">Open</button><button class="del" data-del="${r.id}" aria-label="Delete ${esc(r.task||"idea")}"${dis}>&times;</button></li>`;}
 function ideationHTML(key,g,ideas){
   const blocks=igOf(key),ids=new Set(blocks.map(b=>b.id)),dis=readOnly?" disabled":"";
   const loose=ideas.filter(r=>!ids.has(r.igroup));
@@ -5061,16 +5079,16 @@ function ewMuHTML(r,dis){const list=ewMusic(r);const n=Math.max(7,ewMuShown,list
   const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>
     <td class="ew-m-n"><input class="ew-in" data-ewm="${i}|n" value="${esc(x.n||"")}" placeholder="${i===0?"Golden Hour":""}" aria-label="Track name ${i+1}" autocomplete="off"${dis}></td>
     <td class="ew-m-a"><input class="ew-in" data-ewm="${i}|a" value="${esc(x.a||"")}" placeholder="${i===0?"JVKE":""}" aria-label="Artist ${i+1}" autocomplete="off"${dis}></td>
-    <td class="ew-m-k"><select class="ew-sel${x.kind?" t-"+slug(x.kind):""}" data-ewmk="${i}" aria-label="Music track type ${i+1}"${dis}><option value="">Track type</option>${EW_MU_KINDS.map(k=>`<option${x.kind===k?" selected":""}>${k}</option>`).join("")}</select></td></tr>`;}).join("");
+    <td class="ew-m-k"><select class="ew-sel${x.kind?" t-"+slug(x.kind):""}" data-ewmk="${i}" aria-label="Music track type ${i+1}"${dis}><option value="">Track type</option>${EW_MU_KINDS.map(k=>`<option${x.kind===k?" selected":""}>${k}</option>`).join("")}</select></td><td class="ew-del">${!readOnly&&ewMuHas(x)?`<button type="button" class="ew-delb" data-rowdel="mu|${i}" title="Remove this line" aria-label="Remove line ${i+1}">&times;</button>`:""}</td></tr>`;}).join("");
   return `<section class="d-sec ew-ty-sec ew-mu-sec"><h3>♫ Music Track <span>${cnt?`${cnt} track${cnt===1?"":"s"}`:"songs & sounds for this post"}</span></h3>
-    <div class="ew-wrap"><table class="ew-tbl ew-tbl2 ew-tbl3"><colgroup><col style="width:40px"><col><col style="width:30%"><col style="width:150px"></colgroup>
-      <thead><tr><th class="ew-n">#</th><th class="ew-m-n">Track Name</th><th class="ew-m-a">Artist</th><th class="ew-m-k">Music Track Type</th></tr></thead><tbody id="ewMuBody">${body}</tbody></table></div>
+    <div class="ew-wrap"><table class="ew-tbl ew-tbl2 ew-tbl3"><colgroup><col style="width:40px"><col><col style="width:30%"><col style="width:150px"><col style="width:32px"></colgroup>
+      <thead><tr><th class="ew-n">#</th><th class="ew-m-n">Track Name</th><th class="ew-m-a">Artist</th><th class="ew-m-k">Music Track Type</th><th class="ew-del" aria-label="Remove"></th></tr></thead><tbody id="ewMuBody">${body}</tbody></table></div>
     ${readOnly?"":`<div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm" id="ewMuAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewMuCopy">Copy as list</button></div>`}</section>`;}
 function ewTyHTML(r,dis){const list=ewTypo(r);const n=Math.max(7,ewTyShown,list.length+1);const cnt=list.filter(ewTyHas).length;
-  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>${EW_TY_COLS.map(c=>`<td><input class="ew-in" data-ewt="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0?esc(c.ph):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off"${c.k==="plat"?' autocorrect="off" autocapitalize="off" spellcheck="false" aria-haspopup="listbox"':' spellcheck="true"'}${dis}></td>`).join("")}</tr>`;}).join("");
+  const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};return `<tr><td class="ew-n">${i+1}</td>${EW_TY_COLS.map(c=>`<td><input class="ew-in" data-ewt="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0?esc(c.ph):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off"${c.k==="plat"?' autocorrect="off" autocapitalize="off" spellcheck="false" aria-haspopup="listbox"':' spellcheck="true"'}${dis}></td>`).join("")}<td class="ew-del">${!readOnly&&ewTyHas(x)?`<button type="button" class="ew-delb" data-rowdel="ty|${i}" title="Remove this line" aria-label="Remove line ${i+1}">&times;</button>`:""}</td></tr>`;}).join("");
   return `<section class="d-sec ew-ty-sec"><h3>Typography | Creative <span>${cnt?`${cnt} piece${cnt===1?"":"s"}`:"text, titles & graphics for this post"}</span></h3>
-    <div class="ew-wrap"><table class="ew-tbl ew-tbl2"><colgroup><col style="width:40px"><col><col style="width:34%"></colgroup>
-      <thead><tr><th class="ew-n">#</th>${EW_TY_COLS.map(c=>`<th>${esc(c.l)}</th>`).join("")}</tr></thead><tbody id="ewTyBody">${body}</tbody></table></div>
+    <div class="ew-wrap"><table class="ew-tbl ew-tbl2"><colgroup><col style="width:40px"><col><col style="width:34%"><col style="width:32px"></colgroup>
+      <thead><tr><th class="ew-n">#</th>${EW_TY_COLS.map(c=>`<th>${esc(c.l)}</th>`).join("")}<th class="ew-del" aria-label="Remove"></th></tr></thead><tbody id="ewTyBody">${body}</tbody></table></div>
     ${readOnly?"":`<div class="st-acts" style="margin-top:8px"><button type="button" class="btn sm" id="ewTyAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewTyCopy">Copy as list</button></div>`}</section>`;}
 function ewSecs(t){t=String(t||"").trim();if(!t)return null;const p=t.split(":").map(Number);if(p.some(isNaN))return null;
   if(p.length===4)return p[0]*3600+p[1]*60+p[2]+p[3]/30;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return p[0];}
@@ -5128,7 +5146,7 @@ function ewHTML(){
       <td class="ew-ty"><select class="ew-sel${x.type?" t-"+slug(x.type):""}" data-ewtype="${i}" aria-label="Clip type ${i+1}"${dis}><option value="">Type</option>${EW_TYPES.map(t=>`<option value="${t.v}"${x.type===t.v?" selected":""}>${t.l}</option>`).join("")}</select></td>
       ${EW_COLS.map((c,j)=>`<td class="ew-c-${c.k}"><input class="ew-in" data-ew="${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0||c.k==="dest"?esc(ph[j]):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off" spellcheck="false"${c.k==="shot"?' autocorrect="off" aria-haspopup="listbox"':""}${dis}></td>`).join("")}
       <td class="ew-ck"><input type="checkbox" data-ewdone="${i}"${x.done?" checked":""} aria-label="Clip ${i+1} added to the edit"${dis}></td>
-      <td class="ew-nt">${!readOnly&&ewHas(x)?`<button type="button" class="ew-ntb" data-ewnew="${i}" title="Start a new content task with this clip" aria-label="New task from clip ${i+1}">↗</button>`:""}</td></tr>`;}).join("");
+      <td class="ew-nt">${!readOnly&&ewHas(x)?`<button type="button" class="ew-ntb" data-ewnew="${i}" title="Start a new content task with this clip" aria-label="New task from clip ${i+1}">↗</button>`:""}</td><td class="ew-del">${!readOnly&&ewHas(x)?`<button type="button" class="ew-delb" data-rowdel="ew|${i}" title="Remove this line" aria-label="Remove line ${i+1}">&times;</button>`:""}</td></tr>`;}).join("");
   const used=list.filter(ewHas);const filled=used.length,done=used.filter(x=>x.done).length;const sibs=ewSiblings(r);
   const others=PLATFORMS.filter(p=>p.code!==r.platform&&!sibs.some(s=>s.platform===p.code));
   return `<div class="d-top"><div class="d-crumb"><button class="btn sm" id="ewBack">&#8249; Back to task</button><span>✂ Editing Workflow</span>${filled?`<span class="pill t-pink">${done}/${filled} in the edit</span>`:""}</div><div class="ew-topbtns"><button type="button" class="icon-btn ew-fs" id="ewFull" aria-pressed="${ewFull}" aria-label="${ewFull?"Exit full screen":"Full screen"}" title="${ewFull?"Exit full screen":"Full screen"}">${ewFull?"⤡":"⤢"}</button><button class="icon-btn" id="dClose" aria-label="Close">&times;</button></div></div>
@@ -5136,8 +5154,8 @@ function ewHTML(){
     <h2 class="ew-title">${esc(r.task||"Untitled")}</h2>
     <p class="hint ew-sub">${esc([r.platform,r.format,r.aspect,def].filter(Boolean).join(" · "))}${safeUrl(r.footLink)?` · <a href="${esc(safeUrl(r.footLink))}" target="_blank" rel="noopener">Footage folder ↗</a>`:""}</p>
     <div class="ew-stats">${ewStatsInner(r)}</div>
-    <div class="ew-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"></colgroup>
-      <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Added to the edit">✓</th><th class="ew-nt" title="New task from a clip">↗</th></tr></thead><tbody id="ewBody">${body}</tbody></table></div>
+    <div class="ew-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"><col style="width:32px"></colgroup>
+      <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Added to the edit">✓</th><th class="ew-nt" title="New task from a clip">↗</th><th class="ew-del" aria-label="Remove"></th></tr></thead><tbody id="ewBody">${body}</tbody></table></div>
     <p class="hint">Tab moves to the next box. Enter goes to the next line and adds a new one at the bottom. Drag ⋮⋮ to put clips in story order. Tick ✓ once a clip is in your edit.</p>
     <div class="st-acts">${readOnly?"":`<button type="button" class="btn sm" id="ewAdd">+ Add 5 lines</button><button type="button" class="btn sm" id="ewCopy">Copy as list</button><button type="button" class="btn sm${ewTrip.open?" primary":""}" data-ewtrip>＋ Add clips from a trip</button><button type="button" class="btn sm${ewNew?" primary":""}" data-ewnewbar>↗ New task from clips</button><button type="button" class="btn sm${ewIdea?" primary":""}" data-ewidea>💡 Add to Ideation</button>`}<label class="sfx" style="margin-left:auto"><input type="checkbox" data-ewedited${r.pipe&&r.pipe.edited?" checked":""}${dis}><span>Mark task as Edited</span></label></div>
     ${ewPickerHTML(r)}${ewNewHTML(r)}${ewIdeaHTML(r)}
@@ -5491,12 +5509,12 @@ function igClipSectionHTML(key,b){const list=igClips(b);const n=Math.max(7,igcSh
   const body=Array.from({length:n},(_,i)=>{const x=list[i]||{};const ph=EW_COLS.map(c=>c.k==="dest"?(lastDest||"Destination"):c.ph);if(x.dest)lastDest=x.dest;const nl=(x.tasks||[]).filter(id=>rows.some(r=>r.id===id)).length;
     return `<tr><td class="ew-n"><span>${i+1}</span></td><td class="ew-ty"><select class="ew-sel${x.type?" t-"+slug(x.type):""}" data-igct="${b.id}|${i}" aria-label="Clip type ${i+1}"${dis}><option value="">Type</option>${EW_TYPES.map(t=>`<option value="${t.v}"${x.type===t.v?" selected":""}>${t.l}</option>`).join("")}</select></td>
       ${EW_COLS.map((c,j)=>`<td class="ew-c-${c.k}"><input class="ew-in" data-igc="${b.id}|${i}|${c.k}" value="${esc(x[c.k]||"")}" placeholder="${i===0||c.k==="dest"?esc(ph[j]):""}" aria-label="${esc(c.l)} ${i+1}" autocomplete="off" spellcheck="false"${c.k==="shot"||c.k==="dest"||c.k==="f"?' aria-haspopup="listbox"':""}${dis}></td>`).join("")}
-      <td class="ew-ck">${igcHas(x)&&!readOnly?`<button type="button" class="ew-ntb${nl?" on":""}" data-iglink="${b.id}|${i}" title="${nl?`In ${nl} task${nl===1?"":"s"}. Add to another`:"Add this clip to a task"}" aria-label="Link clip ${i+1} to a task">${nl?"🔗":"↗"}</button>`:""}</td><td class="ew-nt">${nl?`<span class="igc-n" title="Linked tasks">${nl}</span>`:""}</td></tr>`;}).join("");
+      <td class="ew-ck">${igcHas(x)&&!readOnly?`<button type="button" class="ew-ntb${nl?" on":""}" data-iglink="${b.id}|${i}" title="${nl?`In ${nl} task${nl===1?"":"s"}. Add to another`:"Add this clip to a task"}" aria-label="Link clip ${i+1} to a task">${nl?"🔗":"↗"}</button>`:""}</td><td class="ew-nt">${nl?`<span class="igc-n" title="Linked tasks">${nl}</span>`:""}</td><td class="ew-del">${!readOnly&&igcHas(x)?`<button type="button" class="ew-delb" data-rowdel="igc:${b.id}|${i}" title="Remove this line" aria-label="Remove line ${i+1}">&times;</button>`:""}</td></tr>`;}).join("");
   return `<section class="shoot-sec igc-sec" id="igclips-${b.id}" data-igclips="${b.id}">
     <p class="eyebrow">For ${esc(b.name||"this group")}</p><h2 class="idea-h1">Clip <span class="hl shot-hl">List</span></h2>
     <p class="sub">Brainstorm the clips for this group before or after a trip. Tap ↗ on a clip to add it to a task's ✂ Editing Workflow. These clips also show in the ${esc(groupOf(key).name)} Clip Library.</p>
-    <div class="ew-wrap igc-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"></colgroup>
-      <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Add to a task">↗</th><th class="ew-nt" title="Linked tasks">🔗</th></tr></thead><tbody id="igcBody-${b.id}">${body}</tbody></table></div>
+    <div class="ew-wrap igc-wrap"><table class="ew-tbl"><colgroup><col style="width:40px"><col style="width:86px"><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col><col style="width:34px"><col style="width:34px"><col style="width:32px"></colgroup>
+      <thead><tr><th class="ew-n">#</th><th class="ew-ty">Type</th>${EW_COLS.map(c=>`<th class="ew-c-${c.k}">${esc(c.l)}</th>`).join("")}<th class="ew-ck" title="Add to a task">↗</th><th class="ew-nt" title="Linked tasks">🔗</th><th class="ew-del" aria-label="Remove"></th></tr></thead><tbody id="igcBody-${b.id}">${body}</tbody></table></div>
     ${igLink&&igLink.gid===b.id?igLinkHTML(key,b):""}
     ${readOnly?"":`<div class="st-acts igc-acts"><button type="button" class="btn sm on-sage" data-igcadd="${b.id}">+ Add 5 lines</button><button type="button" class="btn sm on-sage" data-iglink="${b.id}|">↗ Add clips to a task</button><button type="button" class="btn sm on-sage" data-igccopy="${b.id}">Copy as list</button></div>`}
   </section>`;}
@@ -5551,6 +5569,58 @@ function ewIdeaGo(r){const list=ewRows(r);const pick=[...ewIdea.pick].sort((a,c)
   else [k,gid]=ewIdea.to.split("|");const b=igFind(k,gid);if(!b)return;const cur=igClips(b).filter(igcHas).map(x=>Object.assign({},x,{tasks:(x.tasks||[]).slice()}));const byKey=new Map(cur.map(x=>[clipKey(x),x]));let added=0;
   pick.forEach(x=>{const ck=clipKey(x);const ex=ck&&byKey.get(ck);if(ex){if(!ex.tasks.includes(r.id))ex.tasks.push(r.id);return;}const n={f:x.f||"",dest:x.dest||r.dest||"",clip:x.clip||"",shot:x.shot||"",with:x.with||"",loc:x.loc||"",type:x.type||"",tasks:[r.id]};cur.push(n);if(ck)byKey.set(ck,n);added++;});
   igUpdate(k,gid,bb=>{bb.clips=cur;return bb;},0);ewIdea=null;tvToast(`${added} clip${added===1?"":"s"} added to ${groupOf(k).name} Ideation › ${b.name||"group"}${added<pick.length?` (${pick.length-added} were already there)`:""}`);renderSide();}
+/* ---------- remove a line (clips, typography, music, ideation clips): only from this list ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rowdel]");if(!b||readOnly)return;e.preventDefault();
+  if(!b.classList.contains("armed")){document.querySelectorAll(".ew-delb.armed").forEach(x=>{x.classList.remove("armed");x.innerHTML="&times;";});b.classList.add("armed");b.textContent="Remove?";
+    clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){b.classList.remove("armed");b.innerHTML="&times;";}},3500);return;}
+  const v=b.dataset.rowdel;const i=+v.slice(v.lastIndexOf("|")+1);const kind=v.slice(0,v.lastIndexOf("|"));
+  if(kind.startsWith("igc:")){const gid=kind.slice(4);const key=current;const g=igFind(key,gid);if(!g)return;const prev=igClips(g).map(x=>Object.assign({},x));const x=prev[i];if(!x)return;
+    const list=prev.filter((y,j)=>j!==i);igUpdate(key,gid,bb=>{bb.clips=list;return bb;},0);
+    tvUndo=()=>{igUpdate(key,gid,bb=>{bb.clips=prev;return bb;},0);render();};tvToast(`Removed ${x.f||"clip"}${x.clip?" · "+x.clip:""} from this Clip List`,true);renderGroup(key);return;}
+  const r=rows.find(x=>x.id===sideArg);if(!r||sideMode!=="editwf")return;const prevEdit=JSON.parse(JSON.stringify(r.edit||{}));let label="";
+  let others=0;
+  if(kind==="ew"){const list=ewList(r);const x=list[i];if(!x)return;label=(x.f||"clip")+(x.clip?" · "+x.clip:"");const k=clipKey(x);if(k){others=rows.filter(o=>o.id!==r.id&&ewRows(o).some(y=>clipKey(y)===k)).length;Object.keys(igroups).forEach(gk=>igOf(gk).forEach(bb=>{if(igClips(bb).some(y=>clipKey(y)===k))others++;}));}list.splice(i,1);update(r.id,{edit:Object.assign({},r.edit,{rows:list})},0);}
+  else if(kind==="ty"){const list=ewTypo(r).map(x=>Object.assign({},x));const x=list[i];if(!x)return;label=x.t||"typography line";list.splice(i,1);update(r.id,{edit:Object.assign({},r.edit,{rows:ewRows(r),typo:list})},0);}
+  else if(kind==="mu"){const list=ewMusic(r).map(x=>Object.assign({},x));const x=list[i];if(!x)return;label=x.n||"track";list.splice(i,1);update(r.id,{edit:Object.assign({},r.edit,{rows:ewRows(r),music:list})},0);}
+  else return;
+  const id=r.id;tvUndo=()=>{update(id,{edit:prevEdit},0);if(sideMode==="editwf"&&sideArg===id)renderSide();render();};
+  tvToast(`Removed “${label.slice(0,60)}” from this task${others?`. It's still in ${others} other place${others===1?"":"s"}, so it stays in the Clip Library`:""}`,true);renderSide();render();});
+/* ---------- move ideas between content groups: drag the ⋮⋮ handle, or tap it for a menu ---------- */
+let igDrag=null;const igMenu=document.createElement("div");igMenu.className="ew-pop igm-menu";igMenu.hidden=true;igMenu.setAttribute("role","menu");document.body.appendChild(igMenu);
+function igMoveTo(id,key,gid,aerial){const r=rows.find(x=>x.id===id);if(!r||readOnly)return;const prev={group:r.group,igroup:r.igroup||"",aerial:!!r.aerial};
+  const patch={group:key,igroup:gid};if(aerial!=null)patch.aerial=aerial;if(key!==r.group)patch.also=(r.also||[]).filter(k=>k!==key);
+  if(prev.group===key&&prev.igroup===gid&&(aerial==null||aerial===prev.aerial))return;update(id,patch,0);
+  const name=gid?((igFind(key,gid)||{}).name||"Untitled group"):"Unsorted";tvUndo=()=>{update(id,prev,0);render();};
+  tvToast(`Moved “${(r.task||"Idea").slice(0,40)}” to ${key!==prev.group?groupOf(key).name+" › ":""}${name}${patch.aerial?" (aerial)":""}`,true);render();}
+function igMenuOpen(btn){const r=rows.find(x=>x.id===btn.dataset.igmove);if(!r)return;const here=r.group;
+  const opt=(k,gid,l,cur)=>`<button type="button" role="menuitem" data-igmto="${k}|${gid}"${cur?' aria-current="true" disabled':""}>${esc(l)}${cur?"<small>current</small>":""}</button>`;
+  const pageOpts=k=>igOf(k).map(b=>opt(k,b.id,b.name||"Untitled group",k===here&&r.igroup===b.id)).join("")+(igOf(k).length?opt(k,"",`Unsorted`,k===here&&!igOf(k).some(b=>b.id===r.igroup)):"");
+  const others=GROUPS.filter(g=>g.key!==here);
+  igMenu.innerHTML=`<p class="igm-h1">Move to · ${esc(groupOf(here).name)}</p>${igOf(here).length?pageOpts(here):`<p class="igm-note">No content groups on this page yet.</p>`}
+    <p class="igm-h1">Another page</p>${others.map(g=>igOf(g.key).length?`<p class="igm-h2">${esc(g.name)}</p>${pageOpts(g.key)}`:opt(g.key,"",`${g.name} Ideation`,false)).join("")}`;
+  igMenu.hidden=false;igMenu._for=btn;const rc=btn.getBoundingClientRect();const w=260;igMenu.style.width=w+"px";
+  const h=Math.min(igMenu.scrollHeight,360);let top=rc.bottom+4;if(top+h>innerHeight-8&&rc.top-h-4>8)top=rc.top-h-4;top=Math.max(8,Math.min(top,innerHeight-h-8));
+  igMenu.style.top=top+"px";igMenu.style.left=Math.max(8,Math.min(rc.left,innerWidth-w-8))+"px";const f=igMenu.querySelector("button:not([disabled])");if(f)f.focus({preventScroll:true});}
+function igMenuClose(){if(igMenu.hidden)return;igMenu.hidden=true;const b=igMenu._for;igMenu._for=null;if(b&&b.isConnected)b.focus({preventScroll:true});}
+igMenu.addEventListener("click",e=>{const b=e.target.closest("[data-igmto]");if(!b)return;const id=igMenu._for&&igMenu._for.dataset.igmove;const [k,gid]=b.dataset.igmto.split("|");igMenu.hidden=true;igMenu._for=null;if(id)igMoveTo(id,k,gid,null);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!igMenu.hidden){e.preventDefault();igMenuClose();}});
+document.addEventListener("pointerdown",e=>{if(!igMenu.hidden&&!igMenu.contains(e.target)&&!e.target.closest("[data-igmove]"))igMenuClose();},true);
+window.addEventListener("scroll",()=>{if(!igMenu.hidden&&!igDrag)igMenuClose();},{passive:true});
+function igDropAt(x,y){const el=document.elementFromPoint(x,y);const blk=el&&el.closest(".ig-block");if(!blk)return null;const card=el.closest(".igc-card")||blk.querySelector(".igc-card");return {blk,card,gid:blk.dataset.ig||"",aerial:!!(card&&card.classList.contains("aer-card"))};}
+document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-igmove]");if(!h||readOnly||e.button>0)return;e.preventDefault();
+  igDrag={h,id:h.dataset.igmove,pid:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,tgt:null};try{h.setPointerCapture(e.pointerId);}catch(x){}});
+document.addEventListener("pointermove",e=>{const d=igDrag;if(!d||e.pointerId!==d.pid)return;
+  if(!d.moved){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6)return;d.moved=true;igMenuClose();const row=d.h.closest(".igc-row");if(row)row.classList.add("igm-src");
+    const g=document.createElement("div");g.className="igm-ghost";g.textContent=(rows.find(x=>x.id===d.id)||{}).task||"Idea";document.body.appendChild(g);d.ghost=g;document.body.classList.add("igm-dragging");}
+  e.preventDefault();d.ghost.style.left=(e.clientX+12)+"px";d.ghost.style.top=(e.clientY+12)+"px";
+  const t=igDropAt(e.clientX,e.clientY);document.querySelectorAll(".igm-over").forEach(x=>x.classList.remove("igm-over"));if(t&&t.card)t.card.classList.add("igm-over");d.tgt=t;
+  const m=60;if(e.clientY<m)window.scrollBy(0,-14);else if(e.clientY>innerHeight-m)window.scrollBy(0,14);});
+function igDragEnd(e,cancel){const d=igDrag;if(!d||(e&&e.pointerId!==d.pid))return;igDrag=null;document.querySelectorAll(".igm-over").forEach(x=>x.classList.remove("igm-over"));document.querySelectorAll(".igm-src").forEach(x=>x.classList.remove("igm-src"));
+  document.body.classList.remove("igm-dragging");if(d.ghost)d.ghost.remove();
+  if(cancel)return;if(!d.moved){if(igMenu._for===d.h&&!igMenu.hidden)igMenuClose();else igMenuOpen(d.h);return;}
+  const r=rows.find(x=>x.id===d.id);if(d.tgt&&r)igMoveTo(d.id,current,d.tgt.gid,d.tgt.aerial);}
+document.addEventListener("pointerup",e=>igDragEnd(e,false));
+document.addEventListener("pointercancel",e=>igDragEnd(e,true));
 let linkReturn=[];
 function renderDrawer(){ewFullSync();
   const r=rows.find(x=>x.id===openId);
