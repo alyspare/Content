@@ -582,6 +582,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.pill.ig-gone{background:#EFEBE4;color:var(--muted)}
 .dtags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0 2px}.dtags:empty{display:none}
 .dtag{font-size:11.5px;font-weight:600;background:#F7E1EA;color:#8E2C5D;border-radius:999px;padding:2px 8px}
 .igc-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 0}
@@ -2048,8 +2049,9 @@ const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const now=new Date();
 const TODAY=ymd(now.getFullYear(),now.getMonth(),now.getDate());
 const MONTHS=[];
-for(let y=2025;y<=2028;y++)for(let m=0;m<12;m++)MONTHS.push({y,m});
-function todayIndex(){const i=MONTHS.findIndex(x=>x.y===now.getFullYear()&&x.m===now.getMonth());return i>=0?i:(TODAY<"2025-01-01"?0:MONTHS.length-1);}
+const Y_FIRST=2018,Y_LAST=Math.max(2028,now.getFullYear()+3);
+for(let y=Y_FIRST;y<=Y_LAST;y++)for(let m=0;m<12;m++)MONTHS.push({y,m});
+function todayIndex(){const i=MONTHS.findIndex(x=>x.y===now.getFullYear()&&x.m===now.getMonth());return i>=0?i:(TODAY<Y_FIRST+"-01-01"?0:MONTHS.length-1);}
 let mi=todayIndex();
 let rankBy="er";
 const platOf=c=>PLATFORMS.find(p=>p.code===c);
@@ -3364,8 +3366,8 @@ async function igSync(manual){
   if(sideMode==="import")renderSide();
   if(igConn&&!igState.err)igPosts(false);
 }
-/* ---------- Instagram posts & reels: import since 2025, refresh recent, review unmatched ---------- */
-const IGP_KEY="blyssful-ig-media-v1", IGP_SINCE="2025-01-01", IGP_EVERY=3*3600e3;
+/* ---------- Instagram posts & reels: import since 2018 (all time), refresh recent, review unmatched ---------- */
+const IGP_KEY="blyssful-ig-media-v1", IGP_SINCE="2018-01-01", IGP_EVERY=3*3600e3;
 const IGP_REEL=["reach","views","likes","comments","shares","saved","total_interactions","ig_reels_video_view_total_time"];
 const IGP_FEED=["reach","views","likes","comments","shares","saved","total_interactions","profile_visits","follows"];
 const IGP_SAFE=["reach","likes","comments","shares","saved"];
@@ -3415,27 +3417,28 @@ function igpPending(){const skip=new Set((igConn&&igConn.skip)||[]);
 async function igPosts(manual){
   const c=igConn;if(!c||!IG_LIVE||readOnly||postState.busy)return;
   if(!manual&&igp.full&&Date.now()-(igp.at||0)<IGP_EVERY)return;
-  postState={busy:true,msg:igp.full?"Refreshing recent posts…":"Importing your posts since Jan 2025…",done:0,total:0};if(sideMode==="import")renderSide();
-  const cut=igp.full&&igp.capV===2?addDays(TODAY,-30):IGP_SINCE;
+  postState={busy:true,msg:igp.full?"Refreshing recent posts…":"Importing all your posts since 2018. This can take a few syncs…",done:0,total:0};if(sideMode==="import")renderSide();
+  const cut=igp.full&&igp.capV===3?addDays(TODAY,-30):IGP_SINCE;
   try{
     // follower count, saved once a day
     try{const who=c.kind==="fb"?c.igId:"me";const j=await igGet(igHost(c)+"/"+who+"?"+igQ({fields:"followers_count,profile_picture_url",access_token:c.token}));if(j&&num(j.followers_count))setFollower("IG",String(j.followers_count));
       if(j&&j.profile_picture_url&&assets&&(!feed.avatar||Date.now()-(feed.avatarAt||0)>7*864e5)){igDownload(safeUrl(j.profile_picture_url)).then(id=>{if(!id)return;const old=feed.avatar;feed=Object.assign({},feed,{avatar:id,avatarAt:Date.now()});saveFeed();if(old&&old!==id&&assets)assets.delete(old).catch(()=>{});if(current==="production"&&prodSub==="feed")renderFeed();}).catch(()=>{});}}catch(e){if(e.blocked||e.code===190)throw e;}
     // list posts newest first until older than the cut-off
     let url=igHost(c)+"/"+(c.kind==="fb"?c.igId:"me")+"/media?"+igQ({fields:"id,caption,media_type,media_product_type,permalink,timestamp,thumbnail_url,media_url,like_count,comments_count",limit:50,access_token:c.token});
-    let stop=false;
+    let stop=false;const seenIds=new Set();let listed=false;
     while(url&&!stop){const j=await igGet(url);
-      for(const m of (j.data||[])){const L=igLocal(m.timestamp);if(!L)continue;if(L.date<cut){stop=true;continue;}
+      for(const m of (j.data||[])){const L=igLocal(m.timestamp);if(!L)continue;if(L.date<cut){stop=true;continue;}seenIds.add(m.id);
         const old=igp.items[m.id]||{};
         igp.items[m.id]=Object.assign(old,{id:m.id,ts:m.timestamp,type:m.media_type||"",prod:m.media_product_type||"",link:safeUrl(m.permalink),cap:String(m.caption||"").slice(0,2300),thumb:safeUrl(m.thumbnail_url||m.media_url),likes:m.like_count,comments:m.comments_count});}
-      url=stop?null:(j.paging&&j.paging.next)||null;}
+      url=stop?null:(j.paging&&j.paging.next)||null;}listed=true;
+    if(listed)Object.values(igp.items).forEach(it=>{const L=igLocal(it.ts);if(!L||L.date<cut)return;if(seenIds.has(it.id)){if(it.gone)delete it.gone;}else if(!it.gone)it.gone=Date.now();});
     igpSave();
     // stats: everything missing, plus anything from the last 30 days
     const recent=addDays(TODAY,-30);
     const todo=Object.values(igp.items).filter(it=>it.ts&&it.ts.slice(0,10)>=IGP_SINCE&&(!it.insAt||(it.ts.slice(0,10)>=recent&&Date.now()-it.insAt>IGP_EVERY-60e3)));
     postState.total=todo.length;
-    for(const it of todo){it.ins=await igpMetrics(c,it);it.insAt=Date.now();postState.done++;const pg=$("igpProg");if(pg)pg.textContent=postState.done+"/"+postState.total;if(postState.done%10===0)igpSave();}
-    igp.full=true;igp.capV=2;igp.at=Date.now();igpSave();
+    for(const it of todo){if(it.gone){it.insAt=Date.now();postState.done++;continue;}const ins=await igpMetrics(c,it);if(Object.keys(ins).length||!it.ins)it.ins=ins;it.insAt=Date.now();postState.done++;const pg=$("igpProg");if(pg)pg.textContent=postState.done+"/"+postState.total;if(postState.done%10===0)igpSave();}
+    igp.full=true;igp.capV=3;igp.at=Date.now();igpSave();
     let matched=0;Object.values(igp.items).forEach(it=>{if(it.ts&&it.ts.slice(0,10)>=IGP_SINCE&&igpApply(it))matched++;});
     igpQueueMissing();
     const pend=igpPending().length;
@@ -3504,13 +3507,14 @@ function postedCapHTML(r){if(!r.igCaption)return "";const P=capParts(r.igCaption
     ${P.tags.length?`<div class="cap-tags">${P.tags.map(t=>`<span class="cap-tag">${esc(t)}</span>`).join("")}</div><p class="cap-n">${P.tags.length} hashtag${P.tags.length===1?"":"s"}</p>`:""}</div>
     ${readOnly?"":`<div class="st-acts">${saved?`<span class="cap-ok">✓ Saved to your 📚 Library</span>`:`<button type="button" class="btn sm primary" data-capsave>📚 Save hook, caption &amp; hashtags to Library</button>`}${inDesc?"":`<button type="button" class="btn sm" data-capdesc>Copy into description</button>`}</div>`}
   </section>`;}
+function igpReviewList(){const l=igpPending();const yr=reviewGroup._yr||"";return yr?l.filter(it=>String(it.ts||"").slice(0,4)===yr):l;}
 function igpReviewHTML(){
-  const l=igpPending();if(!l.length)return "";
+  const all=igpPending();if(!all.length)return "";const l=igpReviewList();const yc={};all.forEach(it=>{const y=String(it.ts||"").slice(0,4);yc[y]=(yc[y]||0)+1;});
   const opt=g=>GROUPS.map(x=>`<option value="${x.key}"${x.key===g?" selected":""}>${esc(x.name)}</option>`).join("");
   const bulk=reviewGroup._all||GROUPS[0].key;
-  return `<section class="d-sec igp-rev"><h3>Posts not in your planner <span>${l.length} to review</span></h3>
+  return `<section class="d-sec igp-rev"><h3>Posts not in your planner <span>${all.length} to review</span></h3>
     <p class="hint" style="margin:0 0 10px">These are on Instagram but don't match a task. Add the ones you want as Published tasks (stats and preview photo included), or skip them.</p>
-    <div class="igp-bulk"><label>Add all ${l.length} to <select class="pick neutral" id="igpAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="igpAddAll">Add all</button></div>
+    <div class="igp-bulk"><label>Year <select class="pick neutral" id="igpYear"><option value="">All years (${all.length})</option>${Object.keys(yc).sort().reverse().map(y=>`<option value="${y}"${reviewGroup._yr===y?" selected":""}>${y} (${yc[y]})</option>`).join("")}</select></label><label>Add all ${l.length} to <select class="pick neutral" id="igpAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="igpAddAll">Add all</button></div>
     <ul class="igp-list">${l.slice(0,60).map(it=>{const L=igLocal(it.ts);const m=igpToMetrics(it);const g=reviewGroup[it.id]||bulk;
       return `<li class="igp-item"><span class="igp-th">${it.thumb?`<img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i class="igp-ico">${fmtIcon(igFmt(it))}</i></span>
         <span class="igp-txt"><b>${esc((it.cap||"").split("\n")[0].slice(0,70)||igFmt(it))}</b><small>${igFmt(it)} · ${fmtDate(L.date)}, ${parts(L.date).y}${m.reach!=null?` · ${fmtCompact(m.reach)} viewers`:""}${m.likes!=null?` · ${fmtCompact(m.likes)} likes`:""}${it.link?` · <a href="${esc(it.link)}" target="_blank" rel="noopener">View</a>`:""}</small></span>
@@ -3520,9 +3524,9 @@ function igpReviewHTML(){
 function igpSectionHTML(){
   if(!IG_LIVE||!igConn)return "";
   const st=postState.err?`<p class="pipe-note warn">⚠ ${esc(postState.err)}</p>`:postState.busy?`<p class="hint" style="margin:8px 0 0">⏳ ${esc(postState.msg)} ${postState.total?`<span id="igpProg">${postState.done}/${postState.total}</span>`:""}</p>`:postState.msg?`<p class="hint" style="margin:8px 0 0">✓ ${esc(postState.msg)}</p>`:"";
-  return `<section class="d-sec ig-conn"><h3>Posts &amp; Reels <span>${Object.keys(igp.items).length?Object.keys(igp.items).length+" found since Jan 2025":"not imported yet"}</span></h3>
+  return `<section class="d-sec ig-conn"><h3>Posts &amp; Reels <span>${Object.keys(igp.items).length?Object.keys(igp.items).length+" found since 2018":"not imported yet"}</span></h3>
     <p class="hint" style="margin:0 0 8px">Stats and the preview photo fill in on matching tasks (matched by post link, or by date for IG tasks). Posts from the last 30 days refresh every few hours when you open the planner, and your follower count is saved each day for the Follower growth chart.${igp.at?` Last updated ${new Date(igp.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`:""}</p>
-    ${igPhotoQ.length||igPhotoRun?`<p class="hint" style="margin:0 0 8px">📷 Adding preview photos… ${igPhotoQ.length} to go.</p>`:""}${igPhotoNote?`<p class="pipe-note warn">⚠ ${esc(igPhotoNote)}</p>`:""}${(()=>{const l=rows.filter(r=>r.igCaption&&!capSaved(r));return l.length&&!readOnly?`<p class="hint" style="margin:0 0 8px">${l.length} posted caption${l.length===1?" isn't":"s aren't"} in your 📚 Library yet. <button type="button" class="inline-link" id="capAll">Save them all</button> (hook, caption and hashtags, tagged IG and the task's group).</p>`:"";})()}<div class="st-acts"><button class="btn sm primary" id="igpNow"${postState.busy?" disabled":""}>${postState.busy?"Working…":igp.full?"Refresh posts now":"Import posts since Jan 2025"}</button></div>${st}</section>${igpReviewHTML()}`;
+    ${igPhotoQ.length||igPhotoRun?`<p class="hint" style="margin:0 0 8px">📷 Adding preview photos… ${igPhotoQ.length} to go.</p>`:""}${igPhotoNote?`<p class="pipe-note warn">⚠ ${esc(igPhotoNote)}</p>`:""}${(()=>{const l=rows.filter(r=>r.igCaption&&!capSaved(r));return l.length&&!readOnly?`<p class="hint" style="margin:0 0 8px">${l.length} posted caption${l.length===1?" isn't":"s aren't"} in your 📚 Library yet. <button type="button" class="inline-link" id="capAll">Save them all</button> (hook, caption and hashtags, tagged IG and the task's group).</p>`:"";})()}<div class="st-acts"><button class="btn sm primary" id="igpNow"${postState.busy?" disabled":""}>${postState.busy?"Working…":igp.full?"Refresh posts now":"Import all posts since 2018"}</button></div>${st}</section>${igpReviewHTML()}`;
 }
 function igSectionHTML(){
   const st=igState.err?`<p class="pipe-note warn">⚠ ${esc(igState.err)}</p>`:igState.msg?`<p class="hint" style="margin:8px 0 0">${igState.busy?"⏳ ":"✓ "}${esc(igState.msg)}</p>`:"";
@@ -3753,7 +3757,7 @@ $("drawer").addEventListener("click",e=>{
   if(ia){const it=igp.items[ia.dataset.igpadd];if(it){const sel=drawer.querySelector(`[data-igpgroup="${it.id}"]`);igpAdd(it,sel?sel.value:GROUPS[0].key);render();renderSide();}return;}
   const isk=e.target.closest("[data-igpskip]");
   if(isk){igpSkip([isk.dataset.igpskip]).then(()=>renderSide());return;}
-  if(e.target.closest("#igpAddAll")){const g=($("igpAllGroup")||{}).value||GROUPS[0].key;igpPending().forEach(it=>igpAdd(it,reviewGroup[it.id]||g));render();renderSide();return;}
+  if(e.target.closest("#igpAddAll")){const g=($("igpAllGroup")||{}).value||GROUPS[0].key;igpReviewList().forEach(it=>igpAdd(it,reviewGroup[it.id]||g));render();renderSide();return;}
   const off=e.target.closest("#igOff");
   if(off){if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="Tap again to disconnect";setTimeout(()=>{if(off.isConnected){off.classList.remove("armed");off.textContent="Disconnect Instagram";}},3500);return;}
     igConn=null;igState={busy:false,msg:"Disconnected. The token was deleted; stories already collected stay."};if(mode==="live"){db.doc("settings/igconn").delete().catch(()=>{});}renderSide();return;}
@@ -4060,7 +4064,7 @@ function rowHTML(r,t){
   const miss=!r.date||!r.platform;const s=subStats(r);const dis=readOnly?" disabled":"";const p=t+"-";
   return `<tr data-id="${r.id}" class="${miss?"missing":""}" title="${miss?"Add a post date and platform to show this on the calendar":""}">
     <td>${thumb(r)}</td>
-    <td><input class="cell-in" type="date" id="${p}date-${r.id}" data-field="date" value="${esc(r.date)}" min="2025-01-01" max="2028-12-31" aria-label="Post date"${dis}></td>
+    <td><input class="cell-in" type="date" id="${p}date-${r.id}" data-field="date" value="${esc(r.date)}" min="${Y_FIRST}-01-01" max="${Y_LAST}-12-31" aria-label="Post date"${dis}></td>
     <td><div class="nm">${rowPage&&r.group!==rowPage?`<span class="also-chip" title="Home page: ${esc(groupOf(r.group).name)}, also tagged on this page">↪ ${esc(groupOf(r.group).name)}</span>`:""}${aerTag(r)}<input class="cell-in" id="${p}task-${r.id}" data-field="task" value="${esc(r.task)}" placeholder="Type a content task" aria-label="Content task"${dis}></div></td>
     <td><select class="pick ${statClass(r.status)}" id="${p}status-${r.id}" data-field="status" aria-label="Status"${dis}>${opts(STATUSES.map(x=>x.key),r.status)}</select></td>
     <td><select class="pick ${platClass(r.platform)}" id="${p}platform-${r.id}" data-field="platform" aria-label="Platform"${dis}>${opts(platOpts,r.platform,"Pick platform")}</select></td>
@@ -4369,7 +4373,7 @@ function feedItems(){
   rows.filter(r=>r.platform==="IG"&&r.image&&!seenTask.has(r.id)).forEach(r=>{seenTask.add(r.id);if(r.igId)seenMedia.add(r.igId);
     const live=r.status==="Published";out.push({key:"t:"+r.id,kind:live?"live":"planned",img:imgSrc(r.image),task:r,date:r.date||"",sort:(live?"1":"5")+(r.date||"0000-00-00")+(r.time||"")});});
   rows.forEach(r=>{if(r.igId)seenMedia.add(r.igId);});
-  Object.values(igp.items).filter(it=>it.thumb&&!seenMedia.has(it.id)).forEach(it=>{const L=igLocal(it.ts);if(!L)return;
+  Object.values(igp.items).filter(it=>it.thumb&&!it.gone&&!seenMedia.has(it.id)).forEach(it=>{const L=igLocal(it.ts);if(!L)return;
     out.push({key:"m:"+it.id,kind:"live",img:it.thumb,remote:true,media:it,date:L.date,sort:"1"+L.date+L.time});});
   out.sort((a,b)=>a.sort<b.sort?1:-1);
   if(feed.order.length){const pos=new Map(feed.order.map((k,i)=>[k,i]));const known=out.filter(x=>pos.has(x.key)).sort((a,b)=>pos.get(a.key)-pos.get(b.key));
@@ -5030,16 +5034,16 @@ async function ttCoverPump(){if(ttCoverRun)return;ttCoverRun=true;
 async function ttSync(manual){
   if(!ttConn||!ttConn.relay||!IG_LIVE||readOnly||ttState.busy)return;
   if(!manual&&ttp.full&&Date.now()-(ttp.at||0)<IGP_EVERY)return;
-  ttState={busy:true,msg:ttp.full?"Refreshing TikTok…":"Importing your TikToks since Jan 2025…"};if(sideMode==="import")renderSide();
+  ttState={busy:true,msg:ttp.full?"Refreshing TikTok…":"Importing all your TikToks…"};if(sideMode==="import")renderSide();
   try{
     let at=await ttToken();
     try{const u=await ttPost("/user",{at});const d=(u&&u.data&&u.data.user)||{};if(num(d.follower_count))setFollower("TT",String(d.follower_count));if(num(d.likes_count))setFollower("TT_likes",String(d.likes_count));
       if(d.username&&ttConn.username!==d.username)await ttSaveConn(Object.assign({},ttConn,{username:d.username}));}catch(e){if(e.auth||e.relay)throw e;}
-    const cut=ttp.full?addDays(TODAY,-30):IGP_SINCE;let cursor=0,more=true,pages=0;
+    const cut=ttp.full&&ttp.capV===3?addDays(TODAY,-30):IGP_SINCE;let cursor=0,more=true,pages=0;
     while(more&&pages<40){pages++;at=await ttToken();const j=await ttPost("/videos",{at,cursor});const d=(j&&j.data)||{};let stop=false;
       (d.videos||[]).forEach(v=>{const L=ttLocal(v);if(!L)return;if(L.date<cut){stop=true;return;}ttp.items[v.id]=Object.assign(ttp.items[v.id]||{},v);});
       more=!!d.has_more&&!stop;cursor=d.cursor;}
-    ttp.full=true;ttp.at=Date.now();ttpSave();
+    ttp.full=true;ttp.capV=3;ttp.at=Date.now();ttpSave();
     let matched=0;Object.values(ttp.items).forEach(v=>{const L=ttLocal(v);if(L&&L.date>=IGP_SINCE&&ttApply(v))matched++;});
     const pend=ttPending().length;ttState={busy:false,msg:`${Object.keys(ttp.items).length} TikToks found · ${matched} matched to your tasks${pend?` · ${pend} to review below`:""}.`};
   }catch(e){ttpSave();ttState={busy:false,err:ttErrText(e)};}
@@ -5712,7 +5716,7 @@ function renderDrawer(){ewFullSync();
   const scrollTop=($("dScroll")||{}).scrollTop||0;
   drawer.innerHTML=`
     <div class="d-top">
-      <div class="d-crumb">${postsReturn?`<button class="btn sm" id="dPostsBack">&#8249; ${esc((postsReturn.title||"Posts").slice(0,26))}</button>`:""}${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.archived?`<span class="pill arc-pill">🗄 Archived</span>${readOnly?"":`<button type="button" class="btn sm" data-arcrestore="${r.id}">↩ Restore</button>`}`:r.status==="Published"&&!readOnly?`<button type="button" class="btn sm arc-dbtn" data-arcone="${r.id}">🗄 Archive</button>`:""}${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}<button type="button" class="btn sm d-tlink" data-copytask="${r.id}" title="Copy a link to this task">🔗 Copy task link</button></div>
+      <div class="d-crumb">${postsReturn?`<button class="btn sm" id="dPostsBack">&#8249; ${esc((postsReturn.title||"Posts").slice(0,26))}</button>`:""}${linkReturn.length?(()=>{const b=rows.find(x=>x.id===linkReturn[linkReturn.length-1]);return `<button class="btn sm" id="dLinkBack">&#8249; ${esc(b?(b.task||"Untitled").slice(0,28):"Back")}</button>`;})():""}${dayReturn?`<button class="btn sm" id="dDayBack">&#8249; ${fmtDate(dayReturn)}</button>`:""}<span>${esc(g.title)}</span>${r.archived?`<span class="pill arc-pill">🗄 Archived</span>${readOnly?"":`<button type="button" class="btn sm" data-arcrestore="${r.id}">↩ Restore</button>`}`:r.status==="Published"&&!readOnly?`<button type="button" class="btn sm arc-dbtn" data-arcone="${r.id}">🗄 Archive</button>`:""}${r.aerial?`<span class="pill aer-pill">🚁 Aerial</span>`:""}${idea?`<span class="pill s-ideation">Ideation</span>`:`<span class="pill s-${slug(st.key)}">${esc(st.key)}</span>`}${r.date?`<span>${fmtDate(r.date)}, ${parts(r.date).y}</span>`:""}${r.igId&&igp.items[r.igId]&&igp.items[r.igId].gone?`<span class="pill ig-gone" title="This post was deleted or archived on Instagram. Everything is kept in your planner.">Off Instagram · kept here</span>`:""}<button type="button" class="btn sm d-tlink" data-copytask="${r.id}" title="Copy a link to this task">🔗 Copy task link</button></div>
       <button class="icon-btn" id="dClose" aria-label="Close task details">&times;</button>
     </div>
     <div class="d-scroll" id="dScroll">
@@ -5727,7 +5731,7 @@ function renderDrawer(){ewFullSync();
           ${ps.err?`<p class="photo-note err">${esc(ps.err)}</p>`:(canPhoto?`<p class="photo-note">${ps.busy?"Uploading photo…":"Shows as a square, like the post will."}</p>`:`<p class="photo-note">${mode==="offline"?"Photos upload when this planner is opened from claude.ai.":"Only editors can add photos."}</p>`)}
         </div>
         <dl class="d-fields">
-          <div><dt><label for="dDate">Post date</label></dt><dd><input class="cell-in" type="date" id="dDate" data-f="date" value="${esc(r.date)}" min="2025-01-01" max="2028-12-31"${dis}></dd></div>
+          <div><dt><label for="dDate">Post date</label></dt><dd><input class="cell-in" type="date" id="dDate" data-f="date" value="${esc(r.date)}" min="${Y_FIRST}-01-01" max="${Y_LAST}-12-31"${dis}></dd></div>
           <div><dt><label for="dTime">Post time</label></dt><dd><input class="cell-in" type="time" id="dTime" data-f="time" value="${esc(r.time)}" style="width:146px"${dis}>${bestTimeHintHTML(r)}</dd></div>
           <div><dt><label for="dStatus">Status</label></dt><dd><select class="pick ${statClass(r.status)}" id="dStatus" data-f="status"${dis}>${opts(STATUSES.map(x=>x.key),r.status,idea?"Ideation · pick to make it a task":"")}</select></dd></div>
           <div><dt><label for="dPlatform">Platform</label></dt><dd><select class="pick ${platClass(r.platform)}" id="dPlatform" data-f="platform"${dis}>${opts(platOpts,r.platform,"Pick platform")}</select></dd></div>
@@ -5837,6 +5841,7 @@ drawer.addEventListener("input",e=>{
 drawer.addEventListener("change",e=>{
   if(e.target.dataset&&e.target.dataset.igpgroup){reviewGroup[e.target.dataset.igpgroup]=e.target.value;return;}
   if(e.target.id==="igpAllGroup"){reviewGroup._all=e.target.value;return;}
+  if(e.target.id==="igpYear"){reviewGroup._yr=e.target.value;renderSide();return;}
   const el=e.target;const r=rows.find(x=>x.id===openId);if(!r||readOnly)return;
   const f=el.dataset.f;
   if(f==="collab"||f==="promo"){update(r.id,{[f]:el.checked},0);renderDrawer();const t=$(f==="collab"?"dCollabWith":"dPromoBrand");if(t&&el.checked)t.focus();else{const c=$(f==="collab"?"dCollab":"dPromo");if(c)c.focus({preventScroll:true});}return;}
