@@ -582,6 +582,40 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .scrim{position:fixed;inset:0;background:rgba(22,28,16,.5);z-index:40}
 .also-tags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .dsubtabs{margin:0 0 12px}
+.ph-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rvm{position:relative}
+.rvm summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.rvm summary::-webkit-details-marker{display:none}
+.rvm[open] summary{background:#F7E1EA;color:#8E2C5D}
+.rvm-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:min(320px,calc(100vw - 32px));background:var(--card);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:6px;display:grid;gap:2px}
+.rvm-pop a{display:grid;gap:2px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.rvm-pop a:hover,.rvm-pop a:focus-visible{background:#FDF6F9;outline:none}
+.rvm-pop b{font-size:14px}.rvm-pop small{font-size:12px;color:var(--muted);font-weight:500}
+.rv-head{color:var(--on-bg);margin:4px 0 12px}
+.rv-plats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rv-pchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 6px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.rv-pchip:first-child{padding-left:12px}.rv-pchip b{font-size:11.5px;opacity:.85}.rv-pchip.on{background:var(--card);color:#8E2C5D;border-color:var(--card)}
+.rv-tools{margin-bottom:10px}
+.rv-bulk{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff}
+.rv-bulk.on{position:sticky;top:6px;z-index:6;background:#F7E1EA;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.rv-bulk:not(.on) .rv-bf,.rv-bulk:not(.on) [data-rvapply],.rv-bulk:not(.on) [data-rvaddsel],.rv-bulk:not(.on) [data-rvskipsel],.rv-bulk:not(.on) [data-rvnone]{display:none}
+.rv-bn{font-size:13px;font-weight:600}.rv-bf{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rv-dest{width:150px;height:30px;background:#fff;border:1px solid var(--line)!important}
+.rv-grp{margin:0 0 14px;overflow:visible}
+.rv-rows{display:grid}
+.rvr{display:grid;grid-template-columns:22px 52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.rvr:last-child{border-bottom:0}.rvr.on{background:#FDF6F9}.rvr.done{background:#F4FAF3}
+.rvr-th{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--wash);display:grid;place-items:center}
+.rvr-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rvr-th .code-chip{position:relative;z-index:1;height:16px;font-size:9.5px;padding:0 4px}
+.rvr-th img+.code-chip{position:absolute;left:2px;bottom:2px}
+.rvr-t{display:grid;gap:2px;min-width:0}.rvr-t b,.rvr-t .t{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvr-t .linkish{display:block;min-width:0}.rvr-t small{font-size:11.5px;color:var(--muted)}
+.rv-need{font-style:normal;font-size:11px;font-weight:700;color:#9A470A}.rv-ok{font-style:normal;font-size:11px;font-weight:700;color:var(--pub-fg)}
+.rvr-f{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;max-width:640px}
+.rvr-f .pick{max-width:150px}.pick.rv-miss,.rv-dest.rv-miss{box-shadow:0 0 0 2px #EC8A35}
+.rvr-a{display:flex;gap:6px}
+.rv-more{text-align:center;padding:10px}
+@media (max-width:900px){.rvr{grid-template-columns:22px 52px minmax(0,1fr)}.rvr-f,.rvr-a{grid-column:1/-1;justify-content:flex-start;max-width:none}}
 .link-in .btn.primary{color:#fff}
 .rv-ck{width:18px;height:18px;margin:0;flex:none;accent-color:#8E2C5D;align-self:center}
 .igp-item.rv-on{background:#FDF6F9;border-radius:10px}
@@ -1612,13 +1646,18 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
     <section id="view-production" class="view" hidden>
       <div class="page-head">
         <p class="eyebrow">Page 03 · Production project list</p>
-        <h1>Production <span class="hl">project</span> list</h1>
+        <div class="ph-row"><h1>Production <span class="hl">project</span> list</h1>
+          <details class="rvm" id="rvMenu"><summary>Review <span aria-hidden="true">▾</span></summary><div class="rvm-pop">
+            <a href="#production/review" data-rvmgo><b>📝 Review Content Tasks</b><small id="rvmTasks">Tasks missing pillar, effort, destination or format</small></a>
+            <a href="#production/syncs" data-rvmgo><b>🔄 Review Social Syncs</b><small id="rvmSyncs">Synced posts waiting to become tasks</small></a></div></details></div>
         <p class="sub">Every task from the destination pages, sorted into status sections by date. Change a status here or on its page and the task moves.</p>
       </div>
       <nav class="subtabs" aria-label="Production views"><a href="#production" data-psub="">Production list</a><a href="#production/feed" data-psub="feed">📱 Feed preview</a><a href="#trips" data-psub="trips">🧳 Trips</a><a href="#production/clips" data-psub="clips">⭐ Top clips</a><a href="#production/archive" data-psub="archive">🗄 Archive</a></nav>
       <div id="prodFeed" hidden></div>
       <div id="prodArchive" hidden></div>
       <div id="prodClips" hidden></div>
+      <div id="prodReview" hidden></div>
+      <div id="prodSyncs" hidden></div>
       <div id="prodMain">
       <div class="pl-trio" id="plTrio"></div>
       <div class="filters">
@@ -2556,8 +2595,8 @@ function recapHTML(y,m,bare){
 let dashSync={busy:false,msg:""};
 function dashRecapHTML(y,m){const card=recapHTML(y,m,true);const ok=IG_LIVE&&(igConn||ttConn||ytConn);const pend=(igConn?igpPending().length:0)+(ttConn?ttPending().length:0)+(ytConn?ytPending().length:0);const conns=[igConn&&"Instagram",ttConn&&"TikTok",ytConn&&"YouTube"].filter(Boolean);const connTxt=conns.length>1?conns.slice(0,-1).join(", ")+" & "+conns[conns.length-1]:conns[0]||"";
   return `<h2 class="socials-title"><span class="hl">Monthly Recap</span></h2><section class="card recap-card">${card||`<div class="recap-block"><p class="empty">The recap fills in once this month starts.</p></div>`}
-    <div class="recap-ig"><button type="button" class="btn sm" data-stimport>${ok?connTxt+" sync":"Import IG Stories"}${ok&&pend?` · ${pend} to review`:""}</button>
-      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?"Syncing…":"↻ Sync "+connTxt}</button>
+    <div class="recap-ig">${ok?`<a class="btn sm${pend?" primary":""}" href="#production/syncs">Review Social Syncs${pend?` · ${pend}`:""}</a>`:""}<button type="button" class="btn sm" data-stimport>${ok?"Sync settings":"Import IG Stories"}</button>
+      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?"Syncing…":"↻ Socials Sync"}</button>
       <span class="recap-msg" role="status">${esc(dashSync.msg||(!IG_LIVE?"Instagram sync works in your GitHub planner.":!igConn?"Connect Instagram in Import IG Stories to sync automatically.":""))}</span></div></section>`;}
 document.addEventListener("click",async e=>{if(!e.target.closest("#dashIgSync"))return;if(dashSync.busy)return;
   dashSync={busy:true,msg:"Checking stories, posts and followers…"};render();
@@ -2748,7 +2787,7 @@ function show(view){
   let sub=null;if(view&&view.indexOf("/")>0){const p=view.split("/");view=p[0];sub=p[1]||null;}
   if(view==="open"&&sub){pendingOpen=sub;sub=null;view="production";try{history.replaceState(null,"","#production");}catch(e){}}
   if(!VIEWS.some(v=>v.key===view)){view="production";sub=null;if(!location.hash)try{history.replaceState(null,"","#production");}catch(e){}}
-  igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&(sub==="feed"||sub==="archive"||sub==="clips")?sub:null;tripSub=view==="trips"?sub:null;if(!prodSub)feedArrange=false;
+  igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&(sub==="feed"||sub==="archive"||sub==="clips"||sub==="review"||sub==="syncs")?sub:null;tripSub=view==="trips"?sub:null;if(!prodSub)feedArrange=false;
   current=view;
   document.querySelectorAll(".view").forEach(s=>{s.hidden=s.id!=="view-"+view;});
   document.querySelectorAll("[data-calsub]").forEach(a=>{if(a.dataset.calsub===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
@@ -2759,7 +2798,7 @@ function show(view){
 }
 function render(){requestAnimationFrame(applyFolds);drills={};try{bridgeWrite();}catch(e){}try{tryPendingOpen();}catch(e){}
   if(current==="dashboard")renderDashboard();
-  else if(current==="production"){const f=prodSub==="feed",ar=prodSub==="archive",cl=prodSub==="clips";$("prodFeed").hidden=!f;$("prodArchive").hidden=!ar;$("prodClips").hidden=!cl;$("prodMain").hidden=f||ar||cl;document.querySelectorAll("[data-psub]").forEach(a=>{if((a.dataset.psub||null)===(prodSub||null)||(a.dataset.psub===""&&!prodSub))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});if(f)renderFeed();else if(ar)renderArchive();else if(cl)renderClips();else renderProduction();}
+  else if(current==="production"){const f=prodSub==="feed",ar=prodSub==="archive",cl=prodSub==="clips",rq=prodSub==="review",sy=prodSub==="syncs";$("prodFeed").hidden=!f;$("prodArchive").hidden=!ar;$("prodClips").hidden=!cl;$("prodReview").hidden=!rq;$("prodSyncs").hidden=!sy;$("prodMain").hidden=f||ar||cl||rq||sy;rvMenuCounts();document.querySelectorAll("[data-psub]").forEach(a=>{if((a.dataset.psub||null)===(prodSub||null)||(a.dataset.psub===""&&!prodSub))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});if(f)renderFeed();else if(ar)renderArchive();else if(cl)renderClips();else if(rq)renderReview("tasks");else if(sy)renderReview("syncs");else renderProduction();}
   else if(current==="yearly")renderYearly();
   else if(current==="brands")renderBrands();
   else if(current==="trips")renderTrips();
@@ -5486,7 +5525,7 @@ function ewPopPlace(){const el=ewPopFor;if(!el||ewPop.hidden)return;if(!el.isCon
   const vTop=vv?vv.offsetTop:0,vH=vv?vv.height:innerHeight,vW=vv?vv.width:innerWidth,vLeft=vv?vv.offsetLeft:0;const h=ewPop.offsetHeight,w=Math.max(r.width,180);
   let top=r.bottom+4;if(top+h>vTop+vH-8&&r.top-h-4>vTop+8)top=r.top-h-4;top=Math.max(vTop+8,Math.min(top,vTop+vH-h-8));
   const left=Math.max(vLeft+8,Math.min(r.left,vLeft+vW-w-8));ewPop.style.top=top+"px";ewPop.style.left=left+"px";ewPop.style.width=w+"px";}
-document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():ds.ew&&ds.ew.endsWith("|with")?withSugg():ds.ew&&ds.ew.endsWith("|f")?clipFileSugg(sideArg):null):ds.igc?(ds.igc.endsWith("|shot")?EW_SHOTS:ds.igc.endsWith("|with")?withSugg():ds.igc.endsWith("|dest")?destSugg():ds.igc.endsWith("|f")?clipFileSugg():null):el.id==="dDest"?destSugg(openId):ds.fs&&ds.fs.endsWith("|store")?storeSugg():ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
+document.addEventListener("focusin",e=>{const el=e.target;const ds=el.dataset||{};const pk=readOnly?null:sideMode==="editwf"?(ds.ewt&&ds.ewt.endsWith("|plat")?EW_TY_PLATS:ds.ew&&ds.ew.endsWith("|shot")?EW_SHOTS:ds.ew&&ds.ew.endsWith("|dest")?destSugg():ds.ew&&ds.ew.endsWith("|with")?withSugg():ds.ew&&ds.ew.endsWith("|f")?clipFileSugg(sideArg):null):ds.igc?(ds.igc.endsWith("|shot")?EW_SHOTS:ds.igc.endsWith("|with")?withSugg():ds.igc.endsWith("|dest")?destSugg():ds.igc.endsWith("|f")?clipFileSugg():null):el.id==="dDest"||(ds.rvf==="dest")||(ds.rvb==="dest")?destSugg(el.id==="dDest"?openId:null):ds.fs&&ds.fs.endsWith("|store")?storeSugg():ds.dregion!=null?regionSugg():null;if(pk)ewPopShow(el,pk);else if(el!==ewPopFor&&!ewPop.contains(el)){ewPopCand=null;ewPopHide();}});
 document.addEventListener("focusout",e=>{if(e.target===ewPopFor)setTimeout(()=>{if(document.activeElement!==ewPopFor)ewPopHide();},150);});
 document.addEventListener("input",e=>{if(e.target===ewPopFor||e.target===ewPopCand)ewPopShow(e.target);});
 document.addEventListener("keydown",e=>{if(e.target===ewPopFor&&e.key==="Escape"&&!ewPop.hidden){e.stopPropagation();ewPopHide();}},true);
@@ -5913,6 +5952,99 @@ function igDragEnd(e,cancel){const d=igDrag;if(!d||(e&&e.pointerId!==d.pid))retu
   const r=rows.find(x=>x.id===d.id);if(d.tgt&&r)igMoveTo(d.id,current,d.tgt.gid,d.tgt.aerial);}
 document.addEventListener("pointerup",e=>igDragEnd(e,false));
 document.addEventListener("pointercancel",e=>igDragEnd(e,true));
+/* ---------- Review pages (Production list subpages): Content Tasks missing main fields, and Social Syncs waiting to become tasks ---------- */
+const RV_FIELDS=[["pillar","Pillar"],["effort","Effort"],["dest","Destination"],["aspect","Content format"],["format","Platform format"]];
+let rvView={tasks:{plat:"",page:"",miss:"",yr:"",q:"",sort:"new",arc:true,n:{}},syncs:{plat:"",yr:"",q:"",sort:"new",n:{}}};
+const rvPick={tasks:new Set(),syncs:new Set()};let rvTouched=new Set();
+let rvDraft={};try{rvDraft=JSON.parse(localStorage.getItem("blyssful-rv-draft")||"{}")||{};}catch(e){}
+function rvDraftSave(){try{localStorage.setItem("blyssful-rv-draft",JSON.stringify(rvDraft));}catch(e){}}
+const rvMissing=r=>RV_FIELDS.filter(([k])=>k==="aspect"?(r.platform!=="BL"&&!r.aspect):k==="dest"?!destKeys(r.dest).length:!r[k]).map(([k])=>k);
+const rvTaskList=()=>rows.filter(r=>r.status&&(rvTouched.has(r.id)||rvMissing(r).length));
+function rvSyncList(){const out=[];
+  if(igConn)igpPending().forEach(it=>{const L=igLocal(it.ts);if(!L)return;const m=igpToMetrics(it);const f=igFmt(it);out.push({src:"ig",id:it.id,plat:"IG",fmt:f,title:(it.cap||"").split("\n")[0].slice(0,90)||f,date:L.date,thumb:it.thumb||"",link:it.link,views:num(m.views)||num(m.reach)||0,stat:[m.reach!=null?fmtCompact(m.reach)+" viewers":"",m.likes!=null?fmtCompact(m.likes)+" likes":""].filter(Boolean).join(" · "),aspect:f==="Reel"?"9:16":""});});
+  if(ttConn)ttPending().forEach(v=>{const L=ttLocal(v);if(!L)return;out.push({src:"tt",id:v.id,plat:"TT",fmt:ttFmt(v),title:String(v.video_description||v.title||"").split("\n")[0].slice(0,90)||"TikTok video",date:L.date,thumb:v.cover_image_url&&ttConn?ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url):"",link:safeUrl(v.share_url),views:num(v.view_count),stat:`${fmtCompact(num(v.view_count))} views · ${fmtCompact(num(v.like_count))} likes`,aspect:"9:16"});});
+  if(typeof ytConn!=="undefined"&&ytConn)ytPending().forEach(v=>{const L=ytLocal(v);if(!L)return;const m=ytMetrics(v);const sh=ytIsShort(v);out.push({src:"yt",id:v.id,plat:sh?"YTS":"YT",fmt:sh?"Short video":"Long-form video",title:String(v.title||"YouTube video").slice(0,90),date:L.date,thumb:v.thumb&&ytConn?ytConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.thumb):"",link:v.link,views:num(m.views),stat:`${fmtCompact(num(m.views))} views${m.likes!=null?" · "+fmtCompact(m.likes)+" likes":""}`,aspect:sh?"9:16":"16:9"});});
+  return out;}
+const rvKey=x=>x.src+"|"+x.id;
+function rvVals(kind,x){if(kind==="tasks")return x;const d=rvDraft[rvKey(x)]||{};return {group:d.group||"",pillar:d.pillar||"",effort:d.effort||"",aspect:d.aspect!=null?d.aspect:x.aspect,dest:d.dest||"",aerial:!!d.aerial};}
+function rvMenuCounts(){const a=$("rvmTasks"),b=$("rvmSyncs");if(a){const n=rows.filter(r=>r.status&&rvMissing(r).length).length;a.textContent=n?`${n} task${n===1?"":"s"} missing pillar, effort, destination or format`:"Every task has its main fields ✓";}
+  if(b){const n=rvSyncList().length;b.textContent=n?`${n} synced post${n===1?"":"s"} waiting to become tasks`:"Nothing waiting ✓";}}
+function rvRowHTML(kind,x){const v=rvVals(kind,x);const key=kind==="tasks"?x.id:rvKey(x);const on=rvPick[kind].has(key);const dis=readOnly?" disabled":"";const miss=kind==="tasks"?rvMissing(x):[];
+  const sel=(f,list,cur,blank)=>`<select class="pick ${cur?"neutral":"blank"}${miss.includes(f)?" rv-miss":""}" data-rvf="${f}" aria-label="${blank}"${dis}><option value="">${blank}</option>${list.map(o=>{const val=typeof o==="string"?o:o.v,l=typeof o==="string"?o:o.l;return `<option value="${esc(val)}"${val===cur?" selected":""}>${esc(l)}</option>`;}).join("")}</select>`;
+  const title=kind==="tasks"?(x.task||"Untitled"):x.title;const date=kind==="tasks"?x.date:x.date;const plat=kind==="tasks"?x.platform:x.plat;
+  const thumb=kind==="tasks"?(x.image?`<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy">`:""):(x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"");
+  return `<div class="rvr${on?" on":""}${kind==="tasks"&&!miss.length?" done":""}" data-rvrow="${esc(key)}"><input type="checkbox" class="rv-ck" data-rvpick="${esc(key)}"${on?" checked":""} aria-label="Select ${esc(title)}">
+    <span class="rvr-th">${thumb}<i class="code-chip p-${plat||"none"}">${esc(plat||"—")}</i></span>
+    <span class="rvr-t">${kind==="tasks"?`<button type="button" class="linkish" data-open="${x.id}"><b class="t">${esc(title)}</b></button>`:`<b>${esc(title)}</b>`}<small>${date?fmtDate(date)+", "+parts(date).y:"No date"}${kind==="tasks"?` · ${esc(groupOf(x.group).name)}${x.format?" · "+esc(x.format):""}`:` · ${esc(x.fmt)}${x.stat?" · "+esc(x.stat):""}`}${(kind==="tasks"?safeUrl(x.link):x.link)?` · <a href="${esc(kind==="tasks"?safeUrl(x.link):x.link)}" target="_blank" rel="noopener">View</a>`:""}</small>${kind==="tasks"?(miss.length?`<em class="rv-need">Needs ${miss.map(k=>(RV_FIELDS.find(f=>f[0]===k)||[0,k])[1].toLowerCase()).join(", ")}</em>`:`<em class="rv-ok">✓ Complete</em>`):""}</span>
+    <span class="rvr-f">${sel("group",GROUPS.map(g=>({v:g.key,l:g.name})),v.group,"Page")}${sel("pillar",PILLARS,v.pillar,"Pillar")}${sel("effort",EFFORTS,v.effort,"Effort")}${sel("aspect",ASPECTS,v.aspect,"Content format")}
+      ${kind==="tasks"?sel("format",fmtsFor(x.platform,x.format),x.format,"Platform format"):""}
+      <input class="cell-in rv-dest${miss.includes("dest")?" rv-miss":""}" data-rvf="dest" data-multi value="${esc(v.dest||"")}" placeholder="Destination" aria-label="Destination" autocomplete="off"${dis}>
+      <label class="aer-ck" title="Aerial"><input type="checkbox" data-rvf="aerial"${v.aerial?" checked":""}${dis}>🚁</label></span>
+    ${kind==="syncs"&&!readOnly?`<span class="rvr-a"><button type="button" class="btn sm primary" data-rvone="${esc(key)}">Add</button><button type="button" class="btn sm" data-rvskipone="${esc(key)}">Skip</button></span>`:""}</div>`;}
+function renderReview(kind){const box=$(kind==="tasks"?"prodReview":"prodSyncs");if(!box)return;const y=window.scrollY;const V=rvView[kind];const q=V.q.trim().toLowerCase();
+  let all=kind==="tasks"?rvTaskList().filter(r=>V.arc||!r.archived):rvSyncList();
+  const platOfX=x=>(kind==="tasks"?x.platform:x.plat)||"";const dateOfX=x=>x.date||"";const titleOfX=x=>kind==="tasks"?(x.task||""):x.title;
+  const yrs=[...new Set(all.map(x=>dateOfX(x).slice(0,4)).filter(Boolean))].sort().reverse();
+  const pc={};all.forEach(x=>{const k=platOfX(x);pc[k]=(pc[k]||0)+1;});
+  let list=all.filter(x=>(!V.plat||platOfX(x)===V.plat)&&(!V.yr||dateOfX(x).startsWith(V.yr))&&(!q||[titleOfX(x),kind==="tasks"?x.dest:"",kind==="tasks"?groupOf(x.group).name:""].join(" ").toLowerCase().includes(q))
+    &&(kind!=="tasks"||((!V.page||x.group===V.page)&&(!V.miss||rvMissing(x).includes(V.miss)||rvTouched.has(x.id)))));
+  const S={new:(a,b)=>dateOfX(b).localeCompare(dateOfX(a)),old:(a,b)=>(dateOfX(a)||"9").localeCompare(dateOfX(b)||"9"),az:(a,b)=>titleOfX(a).localeCompare(titleOfX(b)),views:(a,b)=>(b.views||num(b.metrics&&b.metrics.views)||0)-(a.views||num(a.metrics&&a.metrics.views)||0)};list.sort(S[V.sort]||S.new);
+  const keys=new Set(list.map(x=>kind==="tasks"?x.id:rvKey(x)));rvPick[kind].forEach(k=>{if(!keys.has(k))rvPick[kind].delete(k);});
+  const order=PLATFORMS.map(p=>p.code).concat([""]);const groups=order.map(code=>({code,items:list.filter(x=>platOfX(x)===code)})).filter(g=>g.items.length);
+  const chip=(v,l,n)=>`<button type="button" class="rv-pchip${V.plat===v?" on":""}" data-rvplat="${v}">${v?`<i class="code-chip p-${v}">${v}</i>`:""}${esc(l)} <b>${n}</b></button>`;
+  const opt=(list,cur,blank)=>`<option value="">${blank}</option>`+list.map(o=>{const val=typeof o==="string"?o:o.v,l=typeof o==="string"?o:o.l;return `<option value="${esc(val)}"${val===cur?" selected":""}>${esc(l)}</option>`;}).join("");
+  const n=rvPick[kind].size;
+  box.innerHTML=`<div class="rv-head"><h2 class="tc-h">${kind==="tasks"?`Review <span class="hl">content tasks</span>`:`Review <span class="hl">social syncs</span>`}</h2>
+      <p class="tc-sub">${kind==="tasks"?"Every task that's missing a main field, grouped by platform. Edit right in the list, or tick several and fill them in together. Tasks you finish stay here until you leave the page.":"Posts from Instagram, TikTok and YouTube that aren't tasks yet, grouped by platform. Pick their page and main fields here, then add them. They become Published tasks with their stats."}</p></div>
+    <div class="rv-plats">${chip("","All",all.length)}${order.filter(c=>pc[c]).map(c=>chip(c,c?platOf(c).name:"No platform",pc[c])).join("")}</div>
+    <div class="tc-bar rv-tools"><input class="cell-in cl-q" data-rvq value="${esc(V.q)}" placeholder="Search title${kind==="tasks"?", destination, page":""}…" aria-label="Search">
+      ${kind==="tasks"?`<select class="pick neutral" data-rvv="miss" aria-label="Missing field">${opt(RV_FIELDS.map(([k,l])=>({v:k,l:"Missing "+l.toLowerCase()})),V.miss,"Missing anything")}</select><select class="pick neutral" data-rvv="page" aria-label="Page">${opt(GROUPS.map(g=>({v:g.key,l:g.name})),V.page,"All pages")}</select>`:""}
+      <select class="pick neutral" data-rvv="yr" aria-label="Year">${opt(yrs,V.yr,"All years")}</select>
+      <label class="cl-sort">Sort <select class="pick neutral" data-rvv="sort">${[["new","Newest"],["old","Oldest"],["views","Most views"],["az","A–Z"]].map(([v,l])=>`<option value="${v}"${V.sort===v?" selected":""}>${l}</option>`).join("")}</select></label>
+      ${kind==="tasks"?`<label class="tc-tog"><input type="checkbox" data-rvarc${V.arc?" checked":""}><span>Include archived</span></label>`:""}</div>
+    ${readOnly?"":`<div class="rv-bulk${n?" on":""}" id="rvBulk"><span class="rv-bn"><b>${n}</b> selected</span><button type="button" class="btn sm" data-rvallshown>Select all shown</button><button type="button" class="btn sm" data-rvnone>Clear</button>
+      <span class="rv-bf"><select class="pick neutral" data-rvb="group" aria-label="Set page">${opt(GROUPS.map(g=>({v:g.key,l:g.name})),"","Page")}</select><select class="pick neutral" data-rvb="pillar">${opt(PILLARS,"","Pillar")}</select><select class="pick neutral" data-rvb="effort">${opt(EFFORTS,"","Effort")}</select><select class="pick neutral" data-rvb="aspect">${opt(ASPECTS,"","Content format")}</select>
+      <input class="cell-in rv-dest" data-rvb="dest" data-multi placeholder="Destination" autocomplete="off" aria-label="Destination for selected"><select class="pick neutral" data-rvb="aerial"><option value="">🚁 Aerial…</option><option value="1">🚁 Aerial: yes</option><option value="0">🚁 Aerial: no</option></select></span>
+      <button type="button" class="btn sm primary" data-rvapply>Apply to selected</button>${kind==="syncs"?`<button type="button" class="btn sm primary" data-rvaddsel>Add selected as tasks</button><button type="button" class="btn sm" data-rvskipsel>Skip selected</button>`:""}</div>`}
+    ${groups.length?groups.map(g=>{const lim=V.n[g.code]||40;return `<section class="card rv-grp"><header class="pl-head"><span class="code-chip p-${g.code||"none"}">${g.code||"—"}</span><h2>${esc(g.code?platOf(g.code).name:"No platform")}</h2><span class="count">${g.items.length}</span></header>
+      <div class="rv-rows">${g.items.slice(0,lim).map(x=>rvRowHTML(kind,x)).join("")}</div>${g.items.length>lim?`<div class="rv-more"><button type="button" class="btn sm" data-rvmore="${g.code}">Show 40 more (${g.items.length-lim} more)</button></div>`:""}</section>`;}).join("")
+      :`<section class="card br-empty"><h2>${kind==="tasks"?"All caught up ✓":"Nothing waiting ✓"}</h2><p>${kind==="tasks"?"Every task matching these filters has its pillar, effort, destination and formats filled in.":"No synced posts are waiting. Run ↻ Socials Sync on the Calendar Dashboard to check for new ones."}</p></section>`}`;
+  window.scrollTo(0,y);}
+function rvKind(el){return el.closest("#prodReview")?"tasks":el.closest("#prodSyncs")?"syncs":null;}
+function rvFind(kind,key){if(kind==="tasks")return rows.find(r=>r.id===key);return rvSyncList().find(x=>rvKey(x)===key);}
+function rvSet(kind,key,f,v){if(readOnly)return;if(kind==="tasks"){const r=rows.find(x=>x.id===key);if(!r)return;rvTouched.add(r.id);const patch={[f]:f==="aerial"?!!v:v};if(f==="group")patch.also=(r.also||[]).filter(k=>k!==v);update(r.id,patch,0);}
+  else{const d=Object.assign({},rvDraft[key]);d[f]=f==="aerial"?!!v:v;rvDraft[key]=d;rvDraftSave();}}
+function rvAddSync(key){const x=rvSyncList().find(o=>rvKey(o)===key);if(!x)return null;const v=rvVals("syncs",x);const g=v.group||"misc";let r=null;
+  if(x.src==="ig"){const it=igp.items[x.id];if(it)r=igpAdd(it,g);}else if(x.src==="tt"){const it=ttp.items[x.id];if(it)r=ttAdd(it,g);}else{const it=ytp.items[x.id];if(it)r=ytAdd(it,g);}
+  if(r){const patch={};["pillar","effort","dest"].forEach(k=>{if(v[k])patch[k]=v[k];});if(v.aspect)patch.aspect=v.aspect;if(v.aerial)patch.aerial=true;if(Object.keys(patch).length)update(r.id,patch,0);delete rvDraft[key];}
+  return r;}
+function rvBulkSync(){const box=$("rvBulk");if(!box)return;const k=rvKind(box);const n=rvPick[k].size;box.classList.toggle("on",!!n);const b=box.querySelector(".rv-bn b");if(b)b.textContent=n;
+  document.querySelectorAll(`#${k==="tasks"?"prodReview":"prodSyncs"} [data-rvpick]`).forEach(c=>{const on=rvPick[k].has(c.dataset.rvpick);c.checked=on;const row=c.closest(".rvr");if(row)row.classList.toggle("on",on);});}
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.closest)return;const k=rvKind(el);if(!k)return;
+  if(el.dataset.rvpick!=null){if(el.checked)rvPick[k].add(el.dataset.rvpick);else rvPick[k].delete(el.dataset.rvpick);rvBulkSync();return;}
+  if(el.dataset.rvf){const row=el.closest("[data-rvrow]");if(!row)return;const v=el.type==="checkbox"?el.checked:el.value;rvSet(k,row.dataset.rvrow,el.dataset.rvf,v);if(el.tagName==="SELECT")el.className="pick "+(el.value?"neutral":"blank");
+    if(k==="tasks"){const r=rows.find(x=>x.id===row.dataset.rvrow);if(r){const miss=rvMissing(r);row.classList.toggle("done",!miss.length);const em=row.querySelector(".rv-need,.rv-ok");if(em){em.className=miss.length?"rv-need":"rv-ok";em.textContent=miss.length?"Needs "+miss.map(m=>(RV_FIELDS.find(f=>f[0]===m)||[0,m])[1].toLowerCase()).join(", "):"✓ Complete";}
+      row.querySelectorAll("[data-rvf]").forEach(c=>c.classList.toggle("rv-miss",miss.includes(c.dataset.rvf)));}}
+    rvMenuCounts();return;}
+  if(el.dataset.rvv){rvView[k][el.dataset.rvv]=el.value;rvView[k].n={};renderReview(k);return;}
+  if(el.dataset.rvarc!=null){rvView.tasks.arc=el.checked;renderReview("tasks");return;}});
+let rvQT=null;document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||el.dataset.rvq==null)return;const k=rvKind(el);if(!k)return;rvView[k].q=el.value;clearTimeout(rvQT);rvQT=setTimeout(()=>{const pos=el.selectionStart;renderReview(k);const n=document.querySelector(`#${k==="tasks"?"prodReview":"prodSyncs"} [data-rvq]`);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos);}catch(x){}}},250);});
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest("[data-rvmgo]")){const m=$("rvMenu");if(m)m.open=false;return;}
+  const k=rvKind(t);if(!k)return;
+  const pl=t.closest("[data-rvplat]");if(pl){rvView[k].plat=pl.dataset.rvplat;rvView[k].n={};renderReview(k);return;}
+  const mo=t.closest("[data-rvmore]");if(mo){rvView[k].n[mo.dataset.rvmore]=(rvView[k].n[mo.dataset.rvmore]||40)+40;renderReview(k);return;}
+  if(t.closest("[data-rvallshown]")){document.querySelectorAll(`#${k==="tasks"?"prodReview":"prodSyncs"} [data-rvpick]`).forEach(c=>rvPick[k].add(c.dataset.rvpick));rvBulkSync();return;}
+  if(t.closest("[data-rvnone]")){rvPick[k].clear();rvBulkSync();return;}
+  if(t.closest("[data-rvapply]")&&!readOnly){const box=$("rvBulk");const vals={};box.querySelectorAll("[data-rvb]").forEach(c=>{if(c.value!=="")vals[c.dataset.rvb]=c.dataset.rvb==="aerial"?c.value==="1":c.value.trim();});
+    if(!Object.keys(vals).length){tvToast("Pick at least one field to set");return;}if(!rvPick[k].size){tvToast("Tick some posts first");return;}
+    const keys=[...rvPick[k]];keys.forEach(key=>Object.keys(vals).forEach(f=>rvSet(k,key,f,vals[f])));tvToast(`Updated ${keys.length} ${k==="tasks"?"task":"post"}${keys.length===1?"":"s"}`);renderReview(k);rvMenuCounts();return;}
+  const one=t.closest("[data-rvone]");if(one&&!readOnly){const r=rvAddSync(one.dataset.rvone);rvDraftSave();if(r)tvToast(`Added “${(r.task||"").slice(0,40)}” to ${groupOf(r.group).name}`);rvPick.syncs.delete(one.dataset.rvone);render();return;}
+  const sk1=t.closest("[data-rvskipone]");if(sk1&&!readOnly){const [src,id]=[sk1.dataset.rvskipone.slice(0,2),sk1.dataset.rvskipone.slice(3)];(src==="ig"?igpSkip([id]):src==="tt"?ttSkip([id]):ytSkip([id])).then(()=>render());return;}
+  if(t.closest("[data-rvaddsel]")&&!readOnly){const keys=[...rvPick.syncs];if(!keys.length)return;let n=0;keys.forEach(key=>{if(rvAddSync(key))n++;});rvDraftSave();rvPick.syncs.clear();tvToast(`Added ${n} post${n===1?"":"s"} as Published tasks`);render();return;}
+  if(t.closest("[data-rvskipsel]")&&!readOnly){const keys=[...rvPick.syncs];if(!keys.length)return;const by={ig:[],tt:[],yt:[]};keys.forEach(key=>by[key.slice(0,2)].push(key.slice(3)));rvPick.syncs.clear();
+    Promise.all([by.ig.length?igpSkip(by.ig):0,by.tt.length?ttSkip(by.tt):0,by.yt.length?ytSkip(by.yt):0]).then(()=>{tvToast(`Skipped ${keys.length}`);render();});return;}});
+document.addEventListener("click",e=>{const m=$("rvMenu");if(m&&m.open&&!m.contains(e.target))m.open=false;});
 let linkReturn=[];
 function renderDrawer(){ewFullSync();
   const r=rows.find(x=>x.id===openId);
