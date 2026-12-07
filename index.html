@@ -1898,7 +1898,7 @@ async function importFile(text){
   dirty=true;await persist();COLS.forEach(notify);syncSoon();return{n,p,s:Object.keys(o.stories||{}).length};
 }
 async function exportFile(){
-  const o={app:"blyssful-content-backup",v:1,exported:new Date().toISOString(),tasks:D.tasks,stories:D.stories,settings:Object.fromEntries(Object.entries(D.settings).filter(([k])=>k!=="igconn"&&k!=="ttconn")),photos:{}};
+  const o={app:"blyssful-content-backup",v:1,exported:new Date().toISOString(),tasks:D.tasks,stories:D.stories,settings:Object.fromEntries(Object.entries(D.settings).filter(([k])=>k!=="igconn"&&k!=="ttconn"&&k!=="ytconn")),photos:{}};
   if(idb){for(const k of await ikeys(PH)){const v=await iget(PH,k);if(v&&v.blob)o.photos[k]={t:v.type||"image/jpeg",b:b64e(new Uint8Array(await v.blob.arrayBuffer()))};}}
   const blob=new Blob([JSON.stringify(o)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="content-planner-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
@@ -2022,7 +2022,8 @@ const M={
   plays:{k:"plays",l:"Plays"},
   playTime:{k:"playTime",l:"Total play time",type:"text",ph:"e.g. 15h 23m 11s"},
   avgWatch:{k:"avgWatch",l:"Avg. watch time",type:"dec",ph:"seconds, e.g. 8.4"},
-  fullWatch:{k:"fullWatch",l:"Watched full video",type:"dec",ph:"%, e.g. 23.5"}
+  fullWatch:{k:"fullWatch",l:"Watched full video",type:"dec",ph:"%, e.g. 23.5"},
+  avgPct:{k:"avgPct",l:"Avg. % viewed",type:"dec",ph:"%, e.g. 54.2"}
 };
 const METRICS=Object.values(M);
 const BASE_SET=["reach","views","likes","comments","shares","saves","clicks","follows"];
@@ -2030,9 +2031,10 @@ const IG_VIDEO=["Reel","Short video","Long-form video","Live"];
 const IG_SET=["reach","views","likes","comments","shares","reposts","saves","clicks","follows"];
 const PLATFORM_METRICS={
   IG:IG_SET, IGS:["views","totalInter","profile","likes","comments","shares"],
-  TT:["views","plays","playTime","avgWatch","fullWatch","follows","reach","likes","shares","saves","comments"]
+  TT:["views","plays","playTime","avgWatch","fullWatch","follows","reach","likes","shares","saves","comments"],
+  YT:["views","playTime","avgWatch","avgPct","likes","comments","shares","follows"], YTS:["views","playTime","avgWatch","avgPct","likes","comments","shares","follows"]
 };
-const LABELS={TT:{views:"Video views",reach:"Viewers"},IG:{reach:"Viewers"},IGS:{comments:"Replies"}};
+const LABELS={YT:{playTime:"Watch time",follows:"Subscribers gained"},YTS:{playTime:"Watch time",follows:"Subscribers gained"},TT:{views:"Video views",reach:"Viewers"},IG:{reach:"Viewers"},IGS:{comments:"Replies"}};
 const isIGp=p=>p==="IG"||p==="IGS";
 const isTTPhoto=r=>r.platform==="TT"&&(r.format==="Carousel"||r.format==="Photo");
 const reachWord=r=>isIGp(r.platform)||r.platform==="TT"?"viewers":"reach";
@@ -2163,7 +2165,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&GROUPS.some(g=>g.key===k)))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&GROUPS.some(g=>g.key===k)))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", ytId:typeof o.ytId==="string"?o.ytId.slice(0,40):"", ytSynced:!!o.ytSynced, archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -2253,6 +2255,7 @@ async function connect(){
   db.doc("settings/trips").onSnapshot(snap=>{if(tripDirty)return;const d=snap.exists?snap.data():null;trips=normTrips(d&&d.items);if(!tripsReady){tripsReady=true;setTimeout(()=>bridgeReadTrips(),800);}if(current==="trips"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tripsBody")))renderTrips();},()=>{});
   db.doc("settings/dests").onSnapshot(snap=>{if(destDirty)return;dests=normDests(snap.exists?snap.data():null);if(current==="misc"&&!isEditing())render();},()=>{});
   db.doc("settings/archive").onSnapshot(snap=>{if(arcDirty)return;arcCfg=normArc(snap.exists?snap.data():null);if(current==="production"&&prodSub==="archive"&&!isEditing())renderArchive();},()=>{});
+  {let ytFirst=true;db.doc("settings/ytconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ytConn=d&&d.relay?d:null;if(ytFirst){ytFirst=false;ytHandlePending();if(ytConn&&ytConn.at)setTimeout(()=>ytSync(false),6000);}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
   {let ttFirst=true;db.doc("settings/ttconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ttConn=d&&d.relay?d:null;if(ttFirst){ttFirst=false;ttHandlePending();if(ttConn&&ttConn.at)setTimeout(()=>ttSync(false),4000);}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
@@ -2551,16 +2554,16 @@ function recapHTML(y,m,bare){
   </div>`;
 }
 let dashSync={busy:false,msg:""};
-function dashRecapHTML(y,m){const card=recapHTML(y,m,true);const ok=IG_LIVE&&(igConn||ttConn);const pend=(igConn?igpPending().length:0)+(ttConn?ttPending().length:0);
+function dashRecapHTML(y,m){const card=recapHTML(y,m,true);const ok=IG_LIVE&&(igConn||ttConn||ytConn);const pend=(igConn?igpPending().length:0)+(ttConn?ttPending().length:0)+(ytConn?ytPending().length:0);const conns=[igConn&&"Instagram",ttConn&&"TikTok",ytConn&&"YouTube"].filter(Boolean);const connTxt=conns.length>1?conns.slice(0,-1).join(", ")+" & "+conns[conns.length-1]:conns[0]||"";
   return `<h2 class="socials-title"><span class="hl">Monthly Recap</span></h2><section class="card recap-card">${card||`<div class="recap-block"><p class="empty">The recap fills in once this month starts.</p></div>`}
-    <div class="recap-ig"><button type="button" class="btn sm" data-stimport>${ok?(ttConn?"Instagram & TikTok sync":"Instagram sync"):"Import IG Stories"}${ok&&pend?` · ${pend} to review`:""}</button>
-      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy||ttState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy||ttState.busy?"Syncing…":ttConn&&igConn?"↻ Sync Instagram & TikTok":ttConn?"↻ Sync TikTok now":"↻ Sync Instagram now"}</button>
+    <div class="recap-ig"><button type="button" class="btn sm" data-stimport>${ok?connTxt+" sync":"Import IG Stories"}${ok&&pend?` · ${pend} to review`:""}</button>
+      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?"Syncing…":"↻ Sync "+connTxt}</button>
       <span class="recap-msg" role="status">${esc(dashSync.msg||(!IG_LIVE?"Instagram sync works in your GitHub planner.":!igConn?"Connect Instagram in Import IG Stories to sync automatically.":""))}</span></div></section>`;}
 document.addEventListener("click",async e=>{if(!e.target.closest("#dashIgSync"))return;if(dashSync.busy)return;
   dashSync={busy:true,msg:"Checking stories, posts and followers…"};render();
   try{localStorage.removeItem(IG_LAST);}catch(x){}
-  if(igConn){await igPosts(true);await igSync(true);}if(ttConn)await ttSync(true);
-  dashSync={busy:false,msg:[igConn?(igState.err||postState.err||((igState.msg||"")+(postState.msg?" "+postState.msg:""))):"",ttConn?(ttState.err||ttState.msg):""].filter(Boolean).join(" ")||"Synced."};render();});
+  if(igConn){await igPosts(true);await igSync(true);}if(ttConn)await ttSync(true);if(ytConn)await ytSync(true);
+  dashSync={busy:false,msg:[igConn?(igState.err||postState.err||((igState.msg||"")+(postState.msg?" "+postState.msg:""))):"",ttConn?(ttState.err||ttState.msg):"",ytConn?(ytState.err||ytState.msg):""].filter(Boolean).join(" ")||"Synced."};render();});
 function recapText(R){return `BlyssfulTravels · ${MN[R.m]} ${R.y} recap${R.soFar?" (so far)":""}
 • ${R.n} posts published
 • ${fmtCompact(R.views)} total views
@@ -3532,7 +3535,7 @@ function postedCapHTML(r){if(!r.igCaption)return "";const P=capParts(r.igCaption
     ${readOnly?"":`<div class="st-acts">${saved?`<span class="cap-ok">✓ Saved to your 📚 Library</span>`:`<button type="button" class="btn sm primary" data-capsave>📚 Save hook, caption &amp; hashtags to Library</button>`}${inDesc?"":`<button type="button" class="btn sm" data-capdesc>Copy into description</button>`}</div>`}
   </section>`;}
 /* ---------- review lists: tick several posts, then set their page / add / skip together ---------- */
-const rvSel={ig:new Set(),tt:new Set()};
+const rvSel={ig:new Set(),tt:new Set(),yt:new Set()};
 function rvBarHTML(k,opts){const n=rvSel[k].size;return `<div class="rv-bar${n?" on":""}" data-rvbar="${k}"><button type="button" class="btn sm" data-rvall="${k}">Select all shown</button>
   <span class="rv-sel"><b data-rvn="${k}">${n}</b> selected</span><label class="rv-pg">Page <select class="pick neutral" data-rvpage="${k}" aria-label="Page for the selected posts">${opts}</select></label>
   <button type="button" class="btn sm" data-rvset="${k}">Set page</button><button type="button" class="btn sm primary" data-rvadd="${k}">Add selected</button><button type="button" class="btn sm" data-rvskip="${k}">Skip selected</button><button type="button" class="btn sm" data-rvclear="${k}">Clear</button></div>`;}
@@ -3543,13 +3546,14 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
 document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#drawer"))return;
   const all=e.target.closest("[data-rvall]");if(all){const k=all.dataset.rvall;const ids=[...drawer.querySelectorAll(`[data-rvsel^="${k}|"]`)].map(c=>c.dataset.rvsel.slice(3));const every=ids.length&&ids.every(id=>rvSel[k].has(id));ids.forEach(id=>every?rvSel[k].delete(id):rvSel[k].add(id));rvSync(k);return;}
   const cl=e.target.closest("[data-rvclear]");if(cl){rvSel[cl.dataset.rvclear].clear();rvSync(cl.dataset.rvclear);return;}
-  const st=e.target.closest("[data-rvset]");if(st){const k=st.dataset.rvset;const g=(drawer.querySelector(`[data-rvpage="${k}"]`)||{}).value;if(!g||!rvSel[k].size)return;const map=k==="ig"?reviewGroup:ttGroup;
-    rvSel[k].forEach(id=>{map[id]=g;const sel=drawer.querySelector(k==="ig"?`[data-igpgroup="${id}"]`:`[data-ttgroup="${id}"]`);if(sel)sel.value=g;});tvToast(`Set ${rvSel[k].size} to ${groupOf(g).name}. Tap Add selected when you're ready`);return;}
+  const st=e.target.closest("[data-rvset]");if(st){const k=st.dataset.rvset;const g=(drawer.querySelector(`[data-rvpage="${k}"]`)||{}).value;if(!g||!rvSel[k].size)return;const map=k==="ig"?reviewGroup:k==="yt"?ytGroup:ttGroup;
+    rvSel[k].forEach(id=>{map[id]=g;const sel=drawer.querySelector(k==="ig"?`[data-igpgroup="${id}"]`:k==="yt"?`[data-ytgroup="${id}"]`:`[data-ttgroup="${id}"]`);if(sel)sel.value=g;});tvToast(`Set ${rvSel[k].size} to ${groupOf(g).name}. Tap Add selected when you're ready`);return;}
   const ad=e.target.closest("[data-rvadd]");if(ad&&!readOnly){const k=ad.dataset.rvadd;const ids=[...rvSel[k]];if(!ids.length)return;
     if(k==="ig"){const fb=reviewGroup._all||GROUPS[0].key;ids.forEach(id=>{const it=igp.items[id];if(it)igpAdd(it,reviewGroup[id]||fb);});}
+    else if(k==="yt"){const fb=ytGroup._all||GROUPS[0].key;ids.forEach(id=>{const v=ytp.items[id];if(v)ytAdd(v,ytGroup[id]||fb);});}
     else{const fb=ttGroup._all||GROUPS[0].key;ids.forEach(id=>{const v=ttp.items[id];if(v)ttAdd(v,ttGroup[id]||fb);});}
-    rvSel[k].clear();tvToast(`Added ${ids.length} ${k==="ig"?"post":"TikTok"}${ids.length===1?"":"s"} as Published tasks`);render();renderSide();return;}
-  const sk=e.target.closest("[data-rvskip]");if(sk&&!readOnly){const k=sk.dataset.rvskip;const ids=[...rvSel[k]];if(!ids.length)return;rvSel[k].clear();(k==="ig"?igpSkip(ids):ttSkip(ids)).then(()=>{tvToast(`Skipped ${ids.length}`);renderSide();});return;}});
+    rvSel[k].clear();tvToast(`Added ${ids.length} ${k==="ig"?"post":k==="yt"?"YouTube video":"TikTok"}${ids.length===1?"":"s"} as Published tasks`);render();renderSide();return;}
+  const sk=e.target.closest("[data-rvskip]");if(sk&&!readOnly){const k=sk.dataset.rvskip;const ids=[...rvSel[k]];if(!ids.length)return;rvSel[k].clear();(k==="ig"?igpSkip(ids):k==="yt"?ytSkip(ids):ttSkip(ids)).then(()=>{tvToast(`Skipped ${ids.length}`);renderSide();});return;}});
 function igpReviewList(){const l=igpPending();const yr=reviewGroup._yr||"";return yr?l.filter(it=>String(it.ts||"").slice(0,4)===yr):l;}
 function igpReviewHTML(){
   const all=igpPending();if(!all.length)return "";const l=igpReviewList();const yc={};all.forEach(it=>{const y=String(it.ts||"").slice(0,4);yc[y]=(yc[y]||0)+1;});
@@ -3735,7 +3739,7 @@ function importHTML(){
   const ds=stories.map(s=>s.date).sort();
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>${(igConn||ttConn)&&IG_LIVE?"Instagram & TikTok sync":"Import Instagram Stories"}</span></div><button class="icon-btn" id="dClose" aria-label="Close import">&times;</button></div>
   <div class="d-scroll" id="dScroll">
-    ${igSectionHTML()}${igpSectionHTML()}${ttSectionHTML()}
+    ${igSectionHTML()}${igpSectionHTML()}${ttSectionHTML()}${ytSectionHTML()}
     <section class="d-sec"><h3>1. Export from Meta <span>for older stories</span></h3><ol class="st-steps"><li>On a computer, open Meta Business Suite (business.facebook.com) and go to <b>Insights → Content</b>.</li><li>Filter the content type to <b>Stories</b> (Instagram) and set the date range you want.</li><li>Choose <b>Export data</b>, pick a CSV of the content-level data, and download it.</li></ol>
       <p class="hint">Do this about once a month so no stories are missed. Re-importing an overlapping file is safe: stories already here are updated, not doubled, and any you've made into tasks stay linked.</p></section>
     <section class="d-sec"><h3>2. Choose the file <span>${imp&&imp.name?esc(imp.name):""}</span></h3><button class="btn" id="stPick"${readOnly?" disabled":""}>Choose CSV or JSON file</button></section>
@@ -5156,6 +5160,135 @@ $("drawer").addEventListener("click",e=>{
   if(e.target.closest("#ttAddAll")){const g=($("ttAllGroup")||{}).value||GROUPS[0].key;ttPending().forEach(v=>ttAdd(v,ttGroup[v.id]||g));render();renderSide();return;}
 });
 $("drawer").addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.ttgroup){ttGroup[e.target.dataset.ttgroup]=e.target.value;}if(e.target.id==="ttAllGroup")ttGroup._all=e.target.value;});
+/* ---------- YouTube sync (YouTube Data + Analytics APIs; sign-in through your own Cloudflare relay) ----------
+   Follows YouTube's API rules: read-only, your own channel only, YouTube's numbers shown as-is (the planner doesn't
+   compute engagement rates from them), stats kept fresh on every sync, removed when a video is deleted from YouTube
+   for 30+ days, and everything YouTube-provided is deleted when you disconnect. */
+const YTP_KEY="blyssful-yt-media-v1",YT_PENDING="blyssful-yt-pending",YT_RELAY="blyssful-yt-relay",YT_KEYS=["views","playTime","avgWatch","avgPct","likes","comments","shares","follows"];
+let ytConn=null,ytState={busy:false,msg:"",err:""},ytGroup={};
+let ytp=(()=>{try{const v=JSON.parse(localStorage.getItem(YTP_KEY)||"null");if(v&&v.items)return v;}catch(e){}return{items:{},at:0,full:false};})();
+function ytpSave(){try{localStorage.setItem(YTP_KEY,JSON.stringify(ytp));}catch(e){}}
+function ytCapture(){const h=location.hash;if(h.indexOf("#ytauth=")!==0)return false;const v=h.slice(8);
+  try{if(v.indexOf("error:")===0)localStorage.setItem(YT_PENDING,JSON.stringify({error:decodeURIComponent(v.slice(6))}));
+    else{let x=v.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";localStorage.setItem(YT_PENDING,decodeURIComponent(escape(atob(x))));}}catch(e){}
+  try{history.replaceState(null,"","#production");}catch(e){location.hash="production";}return true;}
+ytCapture();
+window.addEventListener("hashchange",()=>{if(ytCapture()&&loaded)ytHandlePending();});
+async function ytSaveConn(c){ytConn=c;if(mode==="live"&&!readOnly){try{if(c)await db.doc("settings/ytconn").set(c);else await db.doc("settings/ytconn").delete();}catch(e){}}}
+async function ytRelay(path,body){const c=ytConn;let r;try{r=await fetch(c.relay.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}catch(e){const x=new Error("relay");x.relay=true;throw x;}
+  let j=null;try{j=await r.json();}catch(e){}if(!r.ok){const x=new Error((j&&(j.message||j.error))||("relay answered "+r.status));x.auth=r.status===401;x.code=j&&j.error;throw x;}return j;}
+async function ytToken(){const c=ytConn;if(!c)throw new Error("Not connected");if(c.exp&&Date.now()<c.exp-3*60e3)return c.at;
+  if(!c.rt){const x=new Error("sign in");x.auth=true;throw x;}
+  const j=await ytRelay("/refresh",{rt:c.rt});await ytSaveConn(Object.assign({},c,{at:j.at,exp:j.exp,rt:j.rt||c.rt,ok:Date.now()}));return j.at;}
+async function ytGet(url){const at=await ytToken();let r;try{r=await fetch(url,{headers:{Authorization:"Bearer "+at}});}catch(e){const x=new Error("blocked");x.blocked=true;throw x;}
+  let j=null;try{j=await r.json();}catch(e){}if(!r.ok){const er=(j&&j.error)||{};const x=new Error(er.message||("YouTube answered "+r.status));x.status=r.status;x.auth=r.status===401;x.quota=r.status===403&&/quota/i.test(JSON.stringify(er));throw x;}return j;}
+function ytErrText(e){if(e.relay)return "The planner couldn't reach your YouTube relay. Check the relay address (it ends in .workers.dev) and that the Worker is deployed.";
+  if(e.auth)return "YouTube needs you to sign in again. Tap Connect YouTube. (While your Google app is in Testing, Google asks about once a week.)";
+  if(e.quota)return "YouTube's daily limit was reached. What's done so far is saved; it will carry on tomorrow.";
+  if(e.blocked)return "Your browser couldn't reach YouTube from this page.";
+  return "YouTube said: "+(e.message||"something went wrong")+".";}
+async function ytHandlePending(){let p=null;try{p=JSON.parse(localStorage.getItem(YT_PENDING)||"null");}catch(e){}if(!p)return;try{localStorage.removeItem(YT_PENDING);}catch(e){}
+  if(p.error){ytState={busy:false,err:"YouTube sign-in didn't finish: "+p.error};return;}
+  let relay="";try{relay=localStorage.getItem(YT_RELAY)||"";}catch(e){}if(!relay&&ytConn)relay=ytConn.relay;
+  await ytSaveConn({relay,at:p.at,exp:p.exp,rt:p.rt||(ytConn&&ytConn.rt)||"",ok:Date.now(),title:"",added:Date.now(),skip:(ytConn&&ytConn.skip)||[]});
+  ytState={busy:false,msg:"YouTube connected."};ytSync(true);}
+const ytDur=d=>{const m=String(d||"").match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);return m?((+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)):0;};
+const ytIsShort=v=>v.dur>0&&v.dur<=180;
+const ytLocal=v=>{const d=new Date(v.ts);return isNaN(d)?null:{date:ymd(d.getFullYear(),d.getMonth(),d.getDate()),time:pad(d.getHours())+":"+pad(d.getMinutes()),t:d.getTime()};};
+const ytVidOf=u=>{const m=String(u||"").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:"";};
+const ytMin=m=>{m=Math.round(num(m));if(!m)return null;const h=Math.floor(m/60),x=m%60;return (h?h+"h ":"")+x+"m";};
+function ytMetrics(v){const a=v.an||{};const m={};const put=(k,x)=>{if(x!=null&&x!=="")m[k]=x;};
+  put("views",a.views!=null?num(a.views):v.views!=null?num(v.views):null);put("likes",a.likes!=null?num(a.likes):v.likes!=null?num(v.likes):null);put("comments",a.comments!=null?num(a.comments):v.comments!=null?num(v.comments):null);
+  put("shares",a.shares!=null?num(a.shares):null);put("playTime",a.minutes!=null?ytMin(a.minutes):null);put("avgWatch",a.avgDur!=null?num(a.avgDur):null);put("avgPct",a.avgPct!=null?Math.round(num(a.avgPct)*10)/10:null);put("follows",a.subs!=null?num(a.subs):null);return m;}
+function ytMatch(v){let r=rows.find(x=>x.ytId===v.id);if(r)return r;r=rows.find(x=>!x.ytId&&ytVidOf(x.link)===v.id);if(r)return r;
+  const L=ytLocal(v);if(!L)return null;const pl=ytIsShort(v)?"YTS":"YT";const c=rows.filter(x=>(x.platform===pl||(!x.platform&&false))&&!x.ytId&&x.date===L.date);return c.length===1?c[0]:null;}
+function ytApply(v){const r=ytMatch(v);if(!r)return false;const L=ytLocal(v);const nm=Object.assign({},r.metrics,ytMetrics(v));const patch={};
+  if(r.ytId!==v.id)patch.ytId=v.id;if(!r.ytSynced)patch.ytSynced=true;if(!safeUrl(r.link))patch.link=v.link;if(L&&r.date!==L.date)patch.date=L.date;if(L&&!r.time)patch.time=L.time;
+  if(!r.platform)patch.platform=ytIsShort(v)?"YTS":"YT";if(!r.format)patch.format=ytIsShort(v)?"Short video":"Long-form video";
+  if(v.desc&&!String(r.desc||"").trim())patch.desc=v.desc;
+  if(JSON.stringify(nm)!==JSON.stringify(r.metrics))patch.metrics=nm;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
+  if(Object.keys(patch).length){update(r.id,patch,0);if(patch.status&&L){r.stAt=Object.assign({},r.stAt,{Published:L.t});queueSave(r.id,0);}}
+  if(!r.image&&v.thumb&&!v.photo)ytQueueThumb(r.id,v.id);return true;}
+function ytPending(){const skip=new Set((ytConn&&ytConn.skip)||[]);return Object.values(ytp.items).filter(v=>!v.gone&&!skip.has(v.id)&&!rows.some(r=>r.ytId===v.id)).sort((a,b)=>a.ts<b.ts?1:-1);}
+let ytThumbQ=[],ytThumbRun=false;
+function ytQueueThumb(taskId,vid){if(!assets||ytThumbQ.some(q=>q.t===taskId))return;ytThumbQ.push({t:taskId,v:vid});ytThumbPump();}
+async function ytThumbPump(){if(ytThumbRun)return;ytThumbRun=true;
+  while(ytThumbQ.length){const q=ytThumbQ.shift();const r=rows.find(x=>x.id===q.t);const v=ytp.items[q.v];if(!r||r.image||!v||!v.thumb||!ytConn)continue;
+    try{const res=await fetch(ytConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.thumb));if(!res.ok)continue;const raw=await res.blob();let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
+      const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;const r2=rows.find(x=>x.id===q.t);if(r2&&!r2.image){update(q.t,{image:up.id},0);scheduleRender();}v.photo=1;}catch(e){}}
+  ytpSave();ytThumbRun=false;}
+/* strip YouTube-provided numbers from a task (used when a video has been gone from YouTube for 30+ days, or on disconnect) */
+function ytStrip(r){if(!r||!r.ytSynced)return;const m=Object.assign({},r.metrics);YT_KEYS.forEach(k=>delete m[k]);update(r.id,{metrics:m,ytSynced:false},0);}
+async function ytSync(manual){
+  if(!ytConn||!ytConn.relay||!IG_LIVE||readOnly||ytState.busy)return;
+  if(!manual&&ytp.at&&Date.now()-(ytp.at||0)<IGP_EVERY)return;
+  ytState={busy:true,msg:ytp.full?"Refreshing YouTube…":"Importing your YouTube videos…"};if(sideMode==="import")renderSide();
+  const API="https://www.googleapis.com/youtube/v3/";
+  try{
+    const ch=await ytGet(API+"channels?part=snippet,contentDetails,statistics&mine=true");const c=(ch.items||[])[0];if(!c)throw new Error("No YouTube channel found on this Google account");
+    const uploads=c.contentDetails&&c.contentDetails.relatedPlaylists&&c.contentDetails.relatedPlaylists.uploads;
+    if(c.statistics&&!c.statistics.hiddenSubscriberCount&&num(c.statistics.subscriberCount))setFollower("YT",String(c.statistics.subscriberCount));
+    if(ytConn.title!==c.snippet.title)await ytSaveConn(Object.assign({},ytConn,{title:c.snippet.title,ch:c.id}));
+    // every upload (cheap: 50 per request) so deleted videos can be noticed
+    const ids=[];let pt="";let pages=0;
+    do{const j=await ytGet(API+"playlistItems?part=contentDetails&maxResults=50&playlistId="+encodeURIComponent(uploads)+(pt?"&pageToken="+pt:""));(j.items||[]).forEach(it=>{const id=it.contentDetails&&it.contentDetails.videoId;if(id)ids.push(id);});pt=j.nextPageToken||"";pages++;}while(pt&&pages<200);
+    const seen=new Set(ids);
+    for(let i=0;i<ids.length;i+=50){const j=await ytGet(API+"videos?part=snippet,contentDetails,statistics,status&id="+ids.slice(i,i+50).join(","));
+      (j.items||[]).forEach(x=>{if(x.status&&x.status.privacyStatus==="private"){seen.delete(x.id);return;}const th=(x.snippet.thumbnails||{});const t=(th.maxres||th.standard||th.high||th.medium||th.default||{}).url||"";
+        const o=ytp.items[x.id]||{};ytp.items[x.id]=Object.assign(o,{id:x.id,ts:x.snippet.publishedAt,title:String(x.snippet.title||"").slice(0,300),desc:String(x.snippet.description||"").slice(0,2300),dur:ytDur(x.contentDetails&&x.contentDetails.duration),thumb:safeUrl(t),link:"https://www.youtube.com/watch?v="+x.id,
+          views:x.statistics&&x.statistics.viewCount,likes:x.statistics&&x.statistics.likeCount,comments:x.statistics&&x.statistics.commentCount,at:Date.now()});delete ytp.items[x.id].gone;});}
+    // owner analytics per video (all time)
+    try{let start=1;for(let n=0;n<20;n++){const q=new URLSearchParams({ids:"channel==MINE",startDate:"2005-02-14",endDate:TODAY,metrics:"views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares,subscribersGained",dimensions:"video",sort:"-views",maxResults:"200",startIndex:String(start)});
+        const j=await ytGet("https://youtubeanalytics.googleapis.com/v2/reports?"+q.toString());const hd=(j.columnHeaders||[]).map(h=>h.name);const R=j.rows||[];
+        R.forEach(row=>{const o={};hd.forEach((h,i)=>{o[h]=row[i];});const v=ytp.items[o.video];if(v)v.an={views:o.views,minutes:o.estimatedMinutesWatched,avgDur:o.averageViewDuration,avgPct:o.averageViewPercentage,likes:o.likes,comments:o.comments,shares:o.shares,subs:o.subscribersGained};});
+        if(R.length<200)break;start+=200;}}catch(e){if(e.auth)throw e;ytState.note="Watch-time stats weren't available this time.";}
+    // videos no longer on YouTube: keep the task; remove YouTube's numbers after 30 days (YouTube's rules)
+    Object.values(ytp.items).forEach(v=>{if(seen.has(v.id))return;if(!v.gone)v.gone=Date.now();
+      if(Date.now()-v.gone>30*864e5){const r=rows.find(x=>x.ytId===v.id);if(r)ytStrip(r);delete ytp.items[v.id];}});
+    ytp.full=true;ytp.at=Date.now();ytpSave();
+    let matched=0;Object.values(ytp.items).forEach(v=>{if(!v.gone&&ytApply(v))matched++;});
+    const pend=ytPending().length;ytState={busy:false,msg:`${seen.size} YouTube video${seen.size===1?"":"s"} found · ${matched} matched to your tasks${pend?` · ${pend} to review below`:""}.${ytState.note?" "+ytState.note:""}`};
+  }catch(e){ytpSave();ytState={busy:false,err:ytErrText(e)};}
+  scheduleRender();if(sideMode==="import")renderSide();}
+function ytAdd(v,group){const L=ytLocal(v);const short=ytIsShort(v);
+  const r=newTask(group,{task:String(v.title||"YouTube video").slice(0,200),date:L.date,time:L.time,platform:short?"YTS":"YT",format:short?"Short video":"Long-form video",aspect:short?"9:16":"16:9",status:"Published",link:v.link,ytId:v.id,ytSynced:true,desc:v.desc||"",pipe:Object.assign({},PIPE_DONE),metrics:ytMetrics(v)});
+  r.stAt={Published:L.t};queueSave(r.id,0);ytQueueThumb(r.id,v.id);return r;}
+async function ytSkip(ids){const c=Object.assign({},ytConn);c.skip=Array.from(new Set((c.skip||[]).concat(ids))).slice(-3000);await ytSaveConn(c);}
+async function ytDisconnect(){const c=ytConn;if(!c)return;try{if(c.rt||c.at)await ytRelay("/revoke",{token:c.rt||c.at});}catch(e){}
+  rows.filter(r=>r.ytSynced).forEach(ytStrip);ytp={items:{},at:0,full:false};try{localStorage.removeItem(YTP_KEY);if(c.relay)localStorage.setItem(YT_RELAY,c.relay);}catch(e){}
+  await ytSaveConn(null);ytConn=null;}
+function ytSectionHTML(){
+  if(!IG_LIVE)return `<section class="d-sec ig-conn"><h3>YouTube <span>GitHub planner only</span></h3><p class="hint" style="margin:0">YouTube sync works in your GitHub planner (alyspare.github.io/Content).</p></section>`;
+  const st=ytState.err?`<p class="pipe-note warn">⚠ ${esc(ytState.err)}</p>`:ytState.msg?`<p class="hint" style="margin:8px 0 0">${ytState.busy?"⏳ ":"✓ "}${esc(ytState.msg)}</p>`:"";
+  let relay="";try{relay=(ytConn&&ytConn.relay)||localStorage.getItem(YT_RELAY)||"";}catch(e){}
+  if(!ytConn||!ytConn.at)return `<section class="d-sec ig-conn yt-sec"><h3>YouTube <span>not connected</span></h3>
+    <p class="hint" style="margin:0 0 8px">Paste your YouTube relay address from Cloudflare (it looks like https://blyssful-youtube.yourname.workers.dev), then sign in with the Google account that owns your channel.</p>
+    <div class="link-in"><input type="url" id="ytRelay" value="${esc(relay)}" placeholder="https://…workers.dev" autocomplete="off" spellcheck="false" aria-label="YouTube relay address"${readOnly?" disabled":""}><button class="btn primary" id="ytGo"${readOnly?" disabled":""}>Connect YouTube</button></div>${st}</section>`;
+  const pend=ytPending();const opt=g=>GROUPS.map(x=>`<option value="${x.key}"${x.key===g?" selected":""}>${esc(x.name)}</option>`).join("");const bulk=ytGroup._all||GROUPS[0].key;
+  return `<section class="d-sec ig-conn yt-sec"><h3>YouTube · connected <span>${esc(ytConn.title||"")}</span></h3>
+    <p class="hint" style="margin:0 0 8px">Videos and Shorts sync with YouTube's own numbers: views, watch time, average view duration and % viewed, likes, comments, shares and subscribers gained, plus your subscriber count. Thumbnail impressions and click-through rate aren't available outside YouTube Studio. The planner doesn't calculate engagement rates from YouTube numbers.${ytp.at?` Last updated ${new Date(ytp.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`:""}</p>
+    <div class="st-acts"><button class="btn sm primary" id="ytNow"${ytState.busy?" disabled":""}>${ytState.busy?"Working…":"Sync YouTube now"}</button><button class="btn sm danger" id="ytOff">Disconnect YouTube</button></div>${st}
+    <p class="hint" style="margin:8px 0 0">Disconnecting signs the planner out of Google and deletes the YouTube numbers it saved. Your tasks, notes and clips stay.</p></section>
+  ${pend.length?`<section class="d-sec igp-rev"><h3>YouTube videos not in your planner <span>${pend.length} to review</span></h3>
+    <div class="igp-bulk"><label>Add all ${pend.length} to <select class="pick neutral" id="ytAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="ytAddAll">Add all</button></div>
+    ${rvBarHTML("yt",opt(bulk))}
+    <ul class="igp-list">${pend.slice(0,60).map(v=>{const L=ytLocal(v);const m=ytMetrics(v);const g=ytGroup[v.id]||bulk;
+      return `<li class="igp-item${rvSel.yt.has(v.id)?" rv-on":""}"><input type="checkbox" class="rv-ck" data-rvsel="yt|${v.id}"${rvSel.yt.has(v.id)?" checked":""} aria-label="Select this video"><span class="igp-th">${v.thumb&&ytConn?`<img src="${esc(ytConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.thumb))}" alt="" loading="lazy" onerror="this.remove()">`:""}<i class="igp-ico">${IC_REEL}</i></span>
+        <span class="igp-txt"><b>${esc(String(v.title||"YouTube video").slice(0,70))}</b><small>${ytIsShort(v)?"Short":"Video"} · ${L?fmtDate(L.date)+", "+parts(L.date).y:""}${m.views!=null?` · ${fmtCompact(m.views)} views`:""}${m.likes!=null?` · ${fmtCompact(m.likes)} likes`:""} · <a href="${esc(v.link)}" target="_blank" rel="noopener">View</a></small></span>
+        <span class="igp-acts"><select class="pick neutral" data-ytgroup="${v.id}" aria-label="Content group">${opt(g)}</select><button class="btn sm" data-ytadd="${v.id}">Add</button><button class="btn sm" data-ytskip="${v.id}">Skip</button></span></li>`;}).join("")}</ul>
+    ${pend.length>60?`<p class="hint">Showing the newest 60. Add or skip these to see the rest.</p>`:""}</section>`:""}`;
+}
+$("drawer").addEventListener("click",e=>{
+  if(e.target.closest("#ytGo")){const v=(($("ytRelay")||{}).value||"").trim().replace(/\/$/,"");if(!/^https:\/\/[^\s/]+\.[a-z]{2,}$/i.test(v)){ytState={busy:false,err:"Paste the relay address from Cloudflare, like https://blyssful-youtube.yourname.workers.dev"};renderSide();return;}
+    try{localStorage.setItem(YT_RELAY,v);}catch(x){}const back=location.origin+location.pathname;location.href=v+"/login?return="+encodeURIComponent(back);return;}
+  if(e.target.closest("#ytNow")){ytSync(true);return;}
+  const off=e.target.closest("#ytOff");if(off){if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="Tap again to disconnect";setTimeout(()=>{if(off.isConnected){off.classList.remove("armed");off.textContent="Disconnect YouTube";}},3500);return;}
+    off.disabled=true;ytDisconnect().then(()=>{ytState={busy:false,msg:"Disconnected. The planner signed out of Google and deleted the YouTube numbers it saved. Your tasks stay."};render();renderSide();});return;}
+  const ad=e.target.closest("[data-ytadd]");if(ad){const v=ytp.items[ad.dataset.ytadd];if(v){const sel=drawer.querySelector(`[data-ytgroup="${v.id}"]`);ytAdd(v,sel?sel.value:GROUPS[0].key);render();renderSide();}return;}
+  const sk=e.target.closest("[data-ytskip]");if(sk){ytSkip([sk.dataset.ytskip]).then(()=>renderSide());return;}
+  if(e.target.closest("#ytAddAll")){const g=($("ytAllGroup")||{}).value||GROUPS[0].key;ytPending().forEach(v=>ytAdd(v,ytGroup[v.id]||g));render();renderSide();return;}
+});
+$("drawer").addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.ytgroup){ytGroup[e.target.dataset.ytgroup]=e.target.value;}if(e.target.id==="ytAllGroup")ytGroup._all=e.target.value;});
 
 /* ---------- Editing Workflow (per task): clip log for the edit ---------- */
 const EW_COLS=[{k:"f",l:"Filename",ph:"IMG_4821.MOV"},{k:"dest",l:"Destination",ph:""},{k:"clip",l:"Clip Frame / Clip Time",ph:"0:12–0:18"},{k:"shot",l:"Shot Type",ph:"Pan up"},{k:"with",l:"Shot With",ph:"Sony"},{k:"loc",l:"File Location",ph:"Drive › SXM › Day 2"}];

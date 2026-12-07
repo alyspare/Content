@@ -26,13 +26,13 @@
   <p>The Blyssful Travels Content Studio is a private content planner used only by its owner to plan posts and review the performance of the Blyssful Travels social media accounts. It is not offered to the public, and it does not connect to anyone else's account.</p>
 
   <h2>What information the app accesses</h2>
-  <p>When the owner connects their own Instagram professional account or TikTok account, the app reads:</p>
+  <p>When the owner connects their own Instagram professional account, TikTok account or YouTube channel, the app reads:</p>
   <ul>
     <li>Basic account details (username, account ID, follower and like counts).</li>
     <li>The owner's own stories, posts and videos, such as the post date, link, caption and preview or cover image.</li>
     <li>Insights for that content, such as views, reach, likes, comments, replies, shares, profile visits and follows.</li>
   </ul>
-  <p>The app does not read direct messages, does not publish or change anything on Instagram or TikTok, and does not access other people's accounts or personal information.</p>
+  <p>The app does not read direct messages, does not publish or change anything on Instagram, TikTok or YouTube, and does not access other people's accounts or personal information.</p>
 
   <h2>How the information is used</h2>
   <p>The information is used only to fill in the owner's content planner, for example to log story results and compare how posts performed. It is not sold, shared, used for advertising or given to any third party.</p>
@@ -42,9 +42,18 @@
     <li>Data is stored in the owner's own browser and in a private, encrypted backup in the owner's own GitHub account, so the planner can sync between the owner's devices.</li>
     <li>The Instagram access token is stored encrypted and is used only to request the owner's own data from Instagram.</li>
     <li>For TikTok, a small relay owned by the account owner (a Cloudflare Worker) holds the app key and passes requests to TikTok. It does not store any data.</li>
+    <li>For YouTube, a separate relay owned by the account owner handles the Google sign-in only. It does not store any data.</li>
     <li>No other server or database receives this information.</li>
   </ul>
 
+  <h2 id="youtube">YouTube API Services</h2>
+  <p>This app uses YouTube API Services to read the owner's own YouTube channel: the list of uploaded videos and Shorts, their titles, descriptions, thumbnails and public counts, and the owner's YouTube Analytics (views, watch time, average view duration and percentage viewed, likes, comments, shares and subscribers gained). Access is read-only.</p>
+  <ul>
+    <li>By using the YouTube features of this app, you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>.</li>
+    <li>Google's handling of data is described in the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</li>
+    <li>YouTube data is used only to show the owner their own statistics in the planner. It is refreshed whenever the planner syncs, removed for videos that have been deleted from YouTube for more than 30 days, and deleted from the planner when YouTube is disconnected.</li>
+    <li>Access can be revoked at any time through the Google security settings page at <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener">security.google.com/settings/security/permissions</a>, or with "Disconnect YouTube" in the planner. After access is revoked, stored YouTube data is deleted within 7 days.</li>
+  </ul>
   <h2 id="data-deletion">Data deletion</h2>
   <p>To remove access and delete data:</p>
   <ul>
