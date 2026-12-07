@@ -1516,6 +1516,17 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
   .m-out b{font-size:18px}
 }
 
+
+.socm{position:relative;display:inline-block}
+.socm summary{list-style:none;cursor:pointer}.socm summary::-webkit-details-marker{display:none}
+.socm-pop{position:absolute;left:0;bottom:calc(100% + 6px);z-index:30;width:min(290px,calc(100vw - 40px));background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:6px;display:grid;gap:2px;text-align:left}
+.rv-soc .socm-pop{bottom:auto;top:calc(100% + 6px)}
+.socm-i{display:grid;gap:2px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.socm-i:hover:not(:disabled){background:#FDF6F9}.socm-i:disabled{opacity:.55;cursor:default}
+.socm-i b{font-size:14px}.socm-i small,.socm-ev small{font-size:11.5px;color:var(--muted);font-weight:500}
+.socm-ev{display:grid;gap:6px;border-top:1px solid var(--line);margin-top:4px;padding:10px 12px 8px;font-size:12.5px;font-weight:700}
+.socm-ev .pick{height:34px;width:100%}
+.rv-soc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.rv-soc .recap-msg{color:var(--on-bg);font-size:12.5px}
 /* ===== iPhone (≤640px) QC pass ===== */
 @media (max-width:640px){
   .top{flex-wrap:nowrap!important;gap:8px;padding:14px 0 8px}
@@ -1900,7 +1911,7 @@ async function syncNow(){
     if(remote&&remote.rev!==me.rev){
       let R;try{R=await dec(c.key,remote);}catch(e){throw err("lock");}
       D=merge(D,R);persistSoon();COLS.forEach(notify);
-      const same=sig({t:D.tasks,s:D.stories,g:D.settings,d:D.dead,p:D.photos})===sig({t:R.tasks||{},s:R.stories||{},g:R.settings||{},d:R.dead||{},p:R.photos||{}});
+      const same=JSON.stringify({t:D.tasks,s:D.stories,g:D.settings,d:D.dead,p:D.photos})===JSON.stringify({t:R.tasks||{},s:R.stories||{},g:R.settings||{},d:R.dead||{},p:R.photos||{}});
       if(same){me.rev=remote.rev;dirty=false;}else dirty=true;
     }else if(!remote)dirty=true;
     await photosUp(c);
@@ -2345,8 +2356,8 @@ async function connect(){
   db.doc("settings/trips").onSnapshot(snap=>{if(tripDirty)return;const d=snap.exists?snap.data():null;trips=normTrips(d&&d.items);if(!tripsReady){tripsReady=true;setTimeout(()=>bridgeReadTrips(),800);}if(current==="trips"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tripsBody")))renderTrips();},()=>{});
   db.doc("settings/dests").onSnapshot(snap=>{if(destDirty)return;dests=normDests(snap.exists?snap.data():null);if(current==="misc"&&!isEditing())render();},()=>{});
   db.doc("settings/archive").onSnapshot(snap=>{if(arcDirty)return;arcCfg=normArc(snap.exists?snap.data():null);if(current==="production"&&prodSub==="archive"&&!isEditing())renderArchive();},()=>{});
-  {let ytFirst=true;db.doc("settings/ytconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ytConn=d&&d.relay?d:null;if(ytFirst){ytFirst=false;ytHandlePending();if(ytConn&&ytConn.at)setTimeout(()=>ytSync(false),6000);}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
-  {let ttFirst=true;db.doc("settings/ttconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ttConn=d&&d.relay?d:null;if(ttFirst){ttFirst=false;ttHandlePending();if(ttConn&&ttConn.at)setTimeout(()=>ttSync(false),4000);}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
+  {let ytFirst=true;db.doc("settings/ytconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ytConn=d&&d.relay?d:null;if(ytFirst){ytFirst=false;ytHandlePending();}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
+  {let ttFirst=true;db.doc("settings/ttconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ttConn=d&&d.relay?d:null;if(ttFirst){ttFirst=false;ttHandlePending();}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
   db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=4)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:4}).catch(()=>{});scheduleRender();}},()=>{});
@@ -2644,10 +2655,29 @@ function recapHTML(y,m,bare){
   </div>`;
 }
 let dashSync={busy:false,msg:""};
+const SOC_EVERY_KEY="blyssful-soc-every";
+function socEvery(){let h=5;try{const v=localStorage.getItem(SOC_EVERY_KEY);if(v!=null&&v!=="")h=+v;}catch(e){}return isFinite(h)&&h>=0?h:5;}
+const socAgo=t=>{if(!t||t<1e11)return "not yet";const m=Math.round((Date.now()-t)/60000);if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<48)return h+(h===1?" hour ago":" hours ago");return Math.round(h/24)+" days ago";};
+const socBusy=()=>dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy;
+function socMenuHTML(){const igT=Math.max(igp.at||0,(()=>{try{return +localStorage.getItem(IG_LAST)||0;}catch(e){return 0;}})());
+  const items=[igConn&&["ig","Instagram",igT,igState.busy||postState.busy],ttConn&&["tt","TikTok",ttp.at,ttState.busy],ytConn&&["yt","YouTube",ytp.at,ytState.busy]].filter(Boolean);if(!items.length)return "";const ev=socEvery();
+  return `<details class="socm"><summary class="btn sm">Sync one <span aria-hidden="true">▾</span></summary><div class="socm-pop">${items.map(([k,l,t,b])=>`<button type="button" class="socm-i" data-socone="${k}"${socBusy()?" disabled":""}><b>${b?"Syncing "+l+"…":"↻ Sync "+l}</b><small>Last synced ${socAgo(t)}</small></button>`).join("")}
+    ${ttConn||ytConn?`<label class="socm-ev"><span>Auto-sync TikTok &amp; YouTube</span><select class="pick neutral" data-socevery>${[[0,"Only when I tap"],[3,"Every 3 hours"],[5,"Every 5 hours"],[8,"Every 8 hours"],[12,"Every 12 hours"],[24,"Once a day"]].map(([v,l])=>`<option value="${v}"${v===ev?" selected":""}>${l}</option>`).join("")}</select><small>They no longer sync when the planner opens. Instagram stories still check on open.</small></label>`:""}</div></details>`;}
+function socAfter(){render();if(sideMode==="import")renderSide();}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-socone]");if(!b||socBusy())return;const k=b.dataset.socone;const d=b.closest("details");if(d)d.open=false;
+  const name={ig:"Instagram",tt:"TikTok",yt:"YouTube"}[k];dashSync={busy:true,msg:`Syncing ${name}…`};socAfter();
+  try{if(k==="ig"){try{localStorage.removeItem(IG_LAST);}catch(x){}await igPosts(true);await igSync(true);}else if(k==="tt")await ttSync(true);else await ytSync(true);}catch(x){}
+  const m=k==="ig"?(igState.err||postState.err||((igState.msg||"")+(postState.msg?" "+postState.msg:""))):k==="tt"?(ttState.err||ttState.msg):(ytState.err||ytState.msg);
+  dashSync={busy:false,msg:m||name+" synced."};socAfter();});
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.socevery==null)return;try{localStorage.setItem(SOC_EVERY_KEY,el.value);}catch(x){}const v=+el.value;tvToast(v?`TikTok & YouTube will sync in the background ${v===24?"once a day":"every "+v+" hours"}`:"TikTok & YouTube will only sync when you tap");});
+function socAutoTick(){if(document.hidden||readOnly||!IG_LIVE||socBusy()||isEditing())return;const h=socEvery();if(!h)return;const ms=h*3600e3,due=x=>Date.now()-(x||0)>=ms;
+  if(ttConn&&ttConn.at&&due(ttp.at))ttSync(false).then(()=>{if(!isEditing())socAfter();});
+  else if(ytConn&&ytConn.at&&due(ytp.at))ytSync(false).then(()=>{if(!isEditing())socAfter();});}
+setTimeout(()=>{socAutoTick();setInterval(socAutoTick,10*60e3);},3*60e3);
 function dashRecapHTML(y,m){const card=recapHTML(y,m,true);const ok=IG_LIVE&&(igConn||ttConn||ytConn);const pend=(igConn?igpPending().length:0)+(ttConn?ttPending().length:0)+(ytConn?ytPending().length:0);const conns=[igConn&&"Instagram",ttConn&&"TikTok",ytConn&&"YouTube"].filter(Boolean);const connTxt=conns.length>1?conns.slice(0,-1).join(", ")+" & "+conns[conns.length-1]:conns[0]||"";
   return `<h2 class="socials-title"><span class="hl">Monthly Recap</span></h2><section class="card recap-card">${card||`<div class="recap-block"><p class="empty">The recap fills in once this month starts.</p></div>`}
     <div class="recap-ig">${ok?`<a class="btn sm${pend?" primary":""}" href="#production/syncs">Review Social Syncs${pend?` · ${pend}`:""}</a>`:""}<button type="button" class="btn sm" data-stimport>${ok?"Sync settings":"Import IG Stories"}</button>
-      <button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?"Syncing…":"↻ Socials Sync"}</button>
+      ${ok?socMenuHTML():""}<button type="button" class="btn sm primary" id="dashIgSync"${!ok||dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?" disabled":""}>${dashSync.busy||igState.busy||postState.busy||ttState.busy||ytState.busy?"Syncing…":"↻ Socials Sync"}</button>
       <span class="recap-msg" role="status">${esc(dashSync.msg||(!IG_LIVE?"Instagram sync works in your GitHub planner.":!igConn?"Connect Instagram in Import IG Stories to sync automatically.":""))}</span></div></section>`;}
 document.addEventListener("click",async e=>{if(!e.target.closest("#dashIgSync"))return;if(dashSync.busy)return;
   dashSync={busy:true,msg:"Checking stories, posts and followers…"};render();
@@ -2841,6 +2871,8 @@ function show(view){
   igDetail=GROUPS.some(g=>g.key===view)?sub:null;prodSub=view==="production"&&(sub==="feed"||sub==="archive"||sub==="clips"||sub==="review"||sub==="syncs")?sub:null;tripSub=view==="trips"?sub:null;if(!prodSub)feedArrange=false;
   current=view;
   document.querySelectorAll(".view").forEach(s=>{s.hidden=s.id!=="view-"+view;});
+  GROUPS.forEach(g=>{if(g.key!==view){const s=$("view-"+g.key);if(s&&s.firstChild)s.innerHTML="";}});
+  [["prodReview","review"],["prodSyncs","syncs"],["prodClips","clips"]].forEach(([id,k])=>{if(prodSub!==k){const s=$(id);if(s&&s.firstChild)s.innerHTML="";}});
   document.querySelectorAll("[data-calsub]").forEach(a=>{if(a.dataset.calsub===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   document.querySelectorAll("#pages a,#menuList a").forEach(a=>{if(a.dataset.view===navKey(view))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   render();
@@ -3529,8 +3561,8 @@ function igpApply(it){
   if(Object.keys(patch).length){update(r.id,patch,0);if(patch.status&&L){r.stAt=Object.assign({},r.stAt,{Published:L.t});queueSave(r.id,0);}}
   return true;
 }
-function igpPending(){const skip=new Set((igConn&&igConn.skip)||[]);
-  return Object.values(igp.items).filter(it=>it.ts&&it.ts.slice(0,10)>=IGP_SINCE&&!skip.has(it.id)&&!rows.some(r=>r.igId===it.id)).sort((a,b)=>a.ts<b.ts?1:-1);}
+function igpPending(){const skip=new Set((igConn&&igConn.skip)||[]);const linked=new Set(rows.map(r=>r.igId).filter(Boolean));
+  return Object.values(igp.items).filter(it=>it.ts&&it.ts.slice(0,10)>=IGP_SINCE&&!skip.has(it.id)&&!linked.has(it.id)).sort((a,b)=>a.ts<b.ts?1:-1);}
 async function igPosts(manual){
   const c=igConn;if(!c||!IG_LIVE||readOnly||postState.busy)return;
   if(!manual&&igp.full&&Date.now()-(igp.at||0)<IGP_EVERY)return;
@@ -4024,7 +4056,7 @@ function ideaRowHTML(r,blocks){
 }
 /* "All tasks" section: minimize and how many to show, remembered on this device */
 const AKEY="blyssful-allview-v1";let allViews={};try{allViews=JSON.parse(localStorage.getItem(AKEY)||"{}")||{};}catch(e){}
-function allView(key){const v=allViews[key]||{};return{open:v.open!==false,n:[10,25].includes(v.n)?v.n:0};}
+function allView(key){const v=allViews[key]||{};return{open:v.open!==false,n:v.n===0?0:[10,25].includes(v.n)?v.n:25};}
 function setAllView(key,p){allViews[key]=Object.assign(allView(key),p);try{localStorage.setItem(AKEY,JSON.stringify(allViews));}catch(e){}}
 const justAdded=new Set();
 /* Ideation content groups (places or categories inside a page), saved with the planner */
@@ -5190,7 +5222,7 @@ function ttApply(v){const r=ttMatch(v);if(!r)return false;const L=ttLocal(v);con
   if(JSON.stringify(nm)!==JSON.stringify(r.metrics))patch.metrics=nm;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
   if(Object.keys(patch).length){update(r.id,patch,0);if(patch.status&&L){r.stAt=Object.assign({},r.stAt,{Published:L.t});queueSave(r.id,0);}}
   if(!r.image&&v.cover_image_url&&!v.photo)ttQueueCover(r.id,v.id);return true;}
-function ttPending(){const skip=new Set((ttConn&&ttConn.skip)||[]);return Object.values(ttp.items).filter(v=>{const L=ttLocal(v);return L&&L.date>=IGP_SINCE&&!skip.has(v.id)&&!rows.some(r=>r.ttId===v.id);}).sort((a,b)=>b.create_time-a.create_time);}
+function ttPending(){const skip=new Set((ttConn&&ttConn.skip)||[]);const linked=new Set(rows.map(r=>r.ttId).filter(Boolean));return Object.values(ttp.items).filter(v=>{if(skip.has(v.id)||linked.has(v.id))return false;const L=ttLocal(v);return L&&L.date>=IGP_SINCE;}).sort((a,b)=>b.create_time-a.create_time);}
 let ttCoverQ=[],ttCoverRun=false;
 function ttQueueCover(taskId,vid){if(!assets||ttCoverQ.some(q=>q.t===taskId))return;ttCoverQ.push({t:taskId,v:vid});ttCoverPump();}
 async function ttCoverPump(){if(ttCoverRun)return;ttCoverRun=true;
@@ -5200,7 +5232,7 @@ async function ttCoverPump(){if(ttCoverRun)return;ttCoverRun=true;
   ttpSave();ttCoverRun=false;}
 async function ttSync(manual){
   if(!ttConn||!ttConn.relay||!IG_LIVE||readOnly||ttState.busy)return;
-  if(!manual&&ttp.full&&Date.now()-(ttp.at||0)<IGP_EVERY)return;
+  if(!manual){const h=socEvery();if(!h||(ttp.full&&Date.now()-(ttp.at||0)<h*3600e3))return;}
   ttState={busy:true,msg:ttp.full?"Refreshing TikTok…":"Importing all your TikToks…"};if(sideMode==="import")renderSide();
   try{
     let at=await ttToken();
@@ -5299,7 +5331,7 @@ function ytApply(v){const r=ytMatch(v);if(!r)return false;const L=ytLocal(v);con
   if(JSON.stringify(nm)!==JSON.stringify(r.metrics))patch.metrics=nm;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
   if(Object.keys(patch).length){update(r.id,patch,0);if(patch.status&&L){r.stAt=Object.assign({},r.stAt,{Published:L.t});queueSave(r.id,0);}}
   if(!r.image&&v.thumb&&!v.photo)ytQueueThumb(r.id,v.id);return true;}
-function ytPending(){const skip=new Set((ytConn&&ytConn.skip)||[]);return Object.values(ytp.items).filter(v=>!v.gone&&!skip.has(v.id)&&!rows.some(r=>r.ytId===v.id)).sort((a,b)=>a.ts<b.ts?1:-1);}
+function ytPending(){const skip=new Set((ytConn&&ytConn.skip)||[]);const linked=new Set(rows.map(r=>r.ytId).filter(Boolean));return Object.values(ytp.items).filter(v=>!v.gone&&!skip.has(v.id)&&!linked.has(v.id)).sort((a,b)=>a.ts<b.ts?1:-1);}
 let ytThumbQ=[],ytThumbRun=false;
 function ytQueueThumb(taskId,vid){if(!assets||ytThumbQ.some(q=>q.t===taskId))return;ytThumbQ.push({t:taskId,v:vid});ytThumbPump();}
 async function ytThumbPump(){if(ytThumbRun)return;ytThumbRun=true;
@@ -5311,7 +5343,7 @@ async function ytThumbPump(){if(ytThumbRun)return;ytThumbRun=true;
 function ytStrip(r){if(!r||!r.ytSynced)return;const m=Object.assign({},r.metrics);YT_KEYS.forEach(k=>delete m[k]);update(r.id,{metrics:m,ytSynced:false},0);}
 async function ytSync(manual){
   if(!ytConn||!ytConn.relay||!IG_LIVE||readOnly||ytState.busy)return;
-  if(!manual&&ytp.at&&Date.now()-(ytp.at||0)<IGP_EVERY)return;
+  if(!manual){const h=socEvery();if(!h||(ytp.at&&Date.now()-(ytp.at||0)<h*3600e3))return;}
   ytState={busy:true,msg:ytp.full?"Refreshing YouTube…":"Importing your YouTube videos…"};if(sideMode==="import")renderSide();
   const API="https://www.googleapis.com/youtube/v3/";
   try{
@@ -6046,7 +6078,7 @@ function renderReview(kind){const box=$(kind==="tasks"?"prodReview":"prodSyncs")
   const opt=(list,cur,blank)=>`<option value="">${blank}</option>`+list.map(o=>{const val=typeof o==="string"?o:o.v,l=typeof o==="string"?o:o.l;return `<option value="${esc(val)}"${val===cur?" selected":""}>${esc(l)}</option>`;}).join("");
   const n=rvPick[kind].size;
   box.innerHTML=`<div class="rv-head"><h2 class="tc-h">${kind==="tasks"?`Review <span class="hl">content tasks</span>`:`Review <span class="hl">social syncs</span>`}</h2>
-      <p class="tc-sub">${kind==="tasks"?"Every task that's missing a main field, grouped by platform. Edit right in the list, or tick several and fill them in together. Once a task has all its main fields, it leaves this list.":"Posts from Instagram, TikTok and YouTube that aren't tasks yet, grouped by platform. Pick their page and main fields here, then add them. They become Published tasks with their stats."}</p></div>
+      <p class="tc-sub">${kind==="tasks"?"Every task that's missing a main field, grouped by platform. Edit right in the list, or tick several and fill them in together. Once a task has all its main fields, it leaves this list.":"Posts from Instagram, TikTok and YouTube that aren't tasks yet, grouped by platform. Pick their page and main fields here, then add them. They become Published tasks with their stats."}</p>${kind==="syncs"&&IG_LIVE&&(igConn||ttConn||ytConn)?`<div class="rv-soc"><button type="button" class="btn sm primary" id="dashIgSync"${socBusy()?" disabled":""}>${socBusy()?"Syncing…":"↻ Socials Sync"}</button>${socMenuHTML()}<span class="recap-msg" role="status">${esc(dashSync.msg||"")}</span></div>`:""}</div>
     <div class="rv-plats">${chip("","All",all.length)}${order.filter(c=>pc[c]).map(c=>chip(c,c?platOf(c).name:"No platform",pc[c])).join("")}</div>
     <div class="tc-bar rv-tools"><input class="cell-in cl-q" data-rvq value="${esc(V.q)}" placeholder="Search title${kind==="tasks"?", destination, page":""}…" aria-label="Search">
       ${kind==="tasks"?`<select class="pick neutral" data-rvv="miss" aria-label="Missing field">${opt(RV_FIELDS.map(([k,l])=>({v:k,l:"Missing "+l.toLowerCase()})),V.miss,"Missing anything")}</select><select class="pick neutral" data-rvv="page" aria-label="Page">${opt(GROUPS.map(g=>({v:g.key,l:g.name})),V.page,"All pages")}</select>`:""}
