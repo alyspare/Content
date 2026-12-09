@@ -1793,7 +1793,7 @@ async function persist(){saveT=null;
   try{if(idb)await iput(KV,"data",D);else localStorage.setItem("contentPlanner.data.v1",JSON.stringify(D));}
   catch(e){note("This device is out of space, so a change may not have saved. Remove some old photos or stories.");}
 }
-function persistSoon(){clearTimeout(saveT);saveT=setTimeout(persist,600);}
+function persistSoon(){clearTimeout(saveT);saveT=setTimeout(persist,200);}
 async function load(){
   try{idb=await openIDB();}catch(e){idb=null;}
   let d=null;
@@ -5233,11 +5233,22 @@ function ttApply(v){const r=ttMatch(v);if(!r)return false;const L=ttLocal(v);con
 function ttPending(){const skip=new Set((ttConn&&ttConn.skip)||[]);const linked=new Set(rows.map(r=>r.ttId).filter(Boolean));return Object.values(ttp.items).filter(v=>{if(skip.has(v.id)||linked.has(v.id))return false;const L=ttLocal(v);return L&&L.date>=IGP_SINCE;}).sort((a,b)=>b.create_time-a.create_time);}
 let ttCoverQ=[],ttCoverRun=false;
 function ttQueueCover(taskId,vid){if(!assets||ttCoverQ.some(q=>q.t===taskId))return;ttCoverQ.push({t:taskId,v:vid});ttCoverPump();}
-async function ttCoverPump(){if(ttCoverRun)return;ttCoverRun=true;
+/* TikTok cover links are signed and expire after a few days; get fresh ones by re-reading the video list */
+const ttCoverExpired=u=>{const m=/[?&]x-expires=(\d+)/.exec(u||"");return !!m&&(+m[1])*1000<Date.now()+120e3;};
+let ttFreshRun=null;
+function ttFreshCovers(ids){if(ttFreshRun)return ttFreshRun;if(!ttConn||!ttConn.at||!IG_LIVE)return Promise.resolve();
+  ttFreshRun=(async()=>{const need=new Set(ids);let cursor=0,more=true,pages=0;
+    while(more&&need.size&&pages<60){pages++;const at=await ttToken();const j=await ttPost("/videos",{at,cursor});const d=(j&&j.data)||{};
+      (d.videos||[]).forEach(v=>{ttp.items[v.id]=Object.assign(ttp.items[v.id]||{},v);need.delete(v.id);});more=!!d.has_more;cursor=d.cursor;}
+    ttpSave();})().catch(()=>{}).finally(()=>{ttFreshRun=null;});return ttFreshRun;}
+function ttFixPreviews(){const list=rows.filter(r=>r.ttId&&!r.image&&ttp.items[r.ttId]);prevStat.tt={ok:0,fail:0,why:""};list.forEach(r=>{const v=ttp.items[r.ttId];if(v)delete v.photo;ttQueueCover(r.id,r.ttId);});return list.length;}
+async function ttCoverPump(){if(ttCoverRun)return;ttCoverRun=true;const retry=[];
   while(ttCoverQ.length){const q=ttCoverQ.shift();const r=rows.find(x=>x.id===q.t);const v=ttp.items[q.v];if(!r||r.image||!v||!v.cover_image_url||!ttConn)continue;
-    try{const res=await fetch(ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url));if(!res.ok)continue;const raw=await res.blob();let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
-      const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;const r2=rows.find(x=>x.id===q.t);if(r2&&!r2.image){update(q.t,{image:up.id},0);scheduleRender();}v.photo=1;}catch(e){}}
-  ttpSave();ttCoverRun=false;}
+    if(!q.r&&ttCoverExpired(v.cover_image_url)){retry.push(q);continue;}
+    try{let raw;try{raw=await prevFetch(ttConn.relay,[v.cover_image_url]);}catch(e){if(!q.r){retry.push(q);continue;}throw e;}let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
+      const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;const r2=rows.find(x=>x.id===q.t);if(r2&&!r2.image){update(q.t,{image:up.id},0);scheduleRender();}v.photo=1;prevDone("tt",true);}catch(e){if(!q.r)retry.push(q);else prevDone("tt",false,e.why||e.message);}}
+  ttpSave();ttCoverRun=false;if(prevStat.tt&&!retry.length){ttState={busy:false,msg:prevMsg("tt","TikTok")};if(sideMode==="import")renderSide();}
+  if(retry.length){await ttFreshCovers(retry.map(q=>q.v));retry.forEach(q=>{q.r=1;ttCoverQ.push(q);});ttCoverPump();}}
 async function ttSync(manual){
   if(!ttConn||!ttConn.relay||!IG_LIVE||readOnly||ttState.busy)return;
   if(!manual){const h=socEvery();if(!h||(ttp.full&&Date.now()-(ttp.at||0)<h*3600e3))return;}
@@ -5270,7 +5281,7 @@ function ttSectionHTML(){
   const pend=ttPending();const opt=g=>GROUPS.map(x=>`<option value="${x.key}"${x.key===g?" selected":""}>${esc(x.name)}</option>`).join("");const bulk=ttGroup._all||GROUPS[0].key;
   return `<section class="d-sec ig-conn tt-sec"><h3>TikTok · connected <span>${ttConn.username?"@"+esc(ttConn.username):""}</span></h3>
     <p class="hint" style="margin:0 0 8px">Videos, captions, views, likes, comments, shares and cover images sync, plus daily follower and like counts. Recent videos refresh every few hours when you open the planner.${ttp.at?` Last updated ${new Date(ttp.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`:""} TikTok doesn't share watch time or reach this way, so add those by hand if you want them.</p>
-    <div class="st-acts"><button class="btn sm primary" id="ttNow"${ttState.busy?" disabled":""}>${ttState.busy?"Working…":"Sync TikTok now"}</button><button class="btn sm danger" id="ttOff">Disconnect TikTok</button></div>${st}</section>
+    <div class="st-acts"><button class="btn sm primary" id="ttNow"${ttState.busy?" disabled":""}>${ttState.busy?"Working…":"Sync TikTok now"}</button>${(()=>{const n=rows.filter(r=>r.ttId&&!r.image).length;return n?`<button class="btn sm" id="ttFixPrev">Fill in ${n} missing TikTok preview${n===1?"":"s"}</button>`:"";})()}<button class="btn sm danger" id="ttOff">Disconnect TikTok</button></div>${st}</section>
   ${pend.length?`<section class="d-sec igp-rev"><h3>TikToks not in your planner <span>${pend.length} to review</span></h3>
     <div class="igp-bulk"><label>Add all ${pend.length} to <select class="pick neutral" id="ttAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="ttAddAll">Add all</button></div>
     ${rvBarHTML("tt",opt(bulk))}
@@ -5283,6 +5294,7 @@ $("drawer").addEventListener("click",e=>{
   if(e.target.closest("#ttGo")){const v=(($("ttRelay")||{}).value||"").trim().replace(/\/$/,"");if(!/^https:\/\/[^\s/]+\.workers\.dev$/i.test(v)&&!/^https:\/\/[^\s/]+\.[a-z]{2,}$/i.test(v)){ttState={busy:false,err:"Paste the relay address from Cloudflare, like https://blyssful-tiktok.yourname.workers.dev"};renderSide();return;}
     try{localStorage.setItem(TT_RELAY,v);}catch(x){}const back=location.origin+location.pathname;location.href=v+"/login?return="+encodeURIComponent(back);return;}
   if(e.target.closest("#ttNow")){ttSync(true);return;}
+  if(e.target.closest("#ttFixPrev")){const n=ttFixPreviews();ttState={busy:false,msg:n?`Getting ${n} TikTok preview${n===1?"":"s"}… (older ones take a minute while fresh links are fetched)`:"Every synced TikTok already has a preview."};renderSide();return;}
   const off=e.target.closest("#ttOff");if(off){if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="Tap again to disconnect";setTimeout(()=>{if(off.isConnected){off.classList.remove("armed");off.textContent="Disconnect TikTok";}},3500);return;}
     const relay=ttConn&&ttConn.relay;ttConn=null;ttState={busy:false,msg:"Disconnected. Your TikTok sign-in was deleted; synced videos stay."};try{if(relay)localStorage.setItem(TT_RELAY,relay);}catch(x){}if(mode==="live")db.doc("settings/ttconn").delete().catch(()=>{});renderSide();return;}
   const ad=e.target.closest("[data-ttadd]");if(ad){const v=ttp.items[ad.dataset.ttadd];if(v){const sel=drawer.querySelector(`[data-ttgroup="${v.id}"]`);ttAdd(v,sel?sel.value:GROUPS[0].key);render();renderSide();}return;}
@@ -5342,11 +5354,18 @@ function ytApply(v){const r=ytMatch(v);if(!r)return false;const L=ytLocal(v);con
 function ytPending(){const skip=new Set((ytConn&&ytConn.skip)||[]);const linked=new Set(rows.map(r=>r.ytId).filter(Boolean));return Object.values(ytp.items).filter(v=>!v.gone&&!skip.has(v.id)&&!linked.has(v.id)).sort((a,b)=>a.ts<b.ts?1:-1);}
 let ytThumbQ=[],ytThumbRun=false;
 function ytQueueThumb(taskId,vid){if(!assets||ytThumbQ.some(q=>q.t===taskId))return;ytThumbQ.push({t:taskId,v:vid});ytThumbPump();}
+let prevStat={yt:null,tt:null};
+async function prevFetch(relay,urls){let why="";for(const u of urls){if(!u)continue;for(const via of [relay?relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(u):"",u]){if(!via)continue;
+    try{const res=await fetch(via,{referrerPolicy:"no-referrer"});if(res.ok){const b=await res.blob();if(b&&b.size>0&&/^image\//.test(b.type||"image/"))return b;why="empty image";}else why=via===u?"blocked by the image site":"relay answered "+res.status;}catch(e){why=via===u?"blocked by the image site":"relay not reachable";}}}
+  const er=new Error(why||"no image");er.why=why;throw er;}
+function prevDone(k,ok,err){const st=prevStat[k];if(!st)return;if(ok)st.ok++;else{st.fail++;if(err)st.why=err;}}
+function prevMsg(k,name){const st=prevStat[k];if(!st)return "";return `${st.ok} ${name} preview${st.ok===1?"":"s"} saved${st.fail?` · ${st.fail} couldn't load (${st.why||"unknown reason"})`:""}.`;}
 async function ytThumbPump(){if(ytThumbRun)return;ytThumbRun=true;
-  while(ytThumbQ.length){const q=ytThumbQ.shift();const r=rows.find(x=>x.id===q.t);const v=ytp.items[q.v];if(!r||r.image||!v||!v.thumb||!ytConn)continue;
-    try{const res=await fetch(ytConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.thumb));if(!res.ok)continue;const raw=await res.blob();let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
-      const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;const r2=rows.find(x=>x.id===q.t);if(r2&&!r2.image){update(q.t,{image:up.id},0);scheduleRender();}v.photo=1;}catch(e){}}
-  ytpSave();ytThumbRun=false;}
+  while(ytThumbQ.length){const q=ytThumbQ.shift();const r=rows.find(x=>x.id===q.t);const v=ytp.items[q.v];if(!r||r.image||!v||!ytConn)continue;
+    try{const raw=await prevFetch(ytConn.relay,[v.thumb,"https://i.ytimg.com/vi/"+encodeURIComponent(v.id)+"/hqdefault.jpg"]);let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
+      const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;const r2=rows.find(x=>x.id===q.t);if(r2&&!r2.image){update(q.t,{image:up.id},0);scheduleRender();}v.photo=1;prevDone("yt",true);}catch(e){prevDone("yt",false,e.why||e.message);}}
+  ytpSave();ytThumbRun=false;if(prevStat.yt){ytState={busy:false,msg:prevMsg("yt","YouTube")};if(sideMode==="import")renderSide();}}
+function ytFixPreviews(){const list=rows.filter(r=>r.ytId&&!r.image&&ytp.items[r.ytId]);prevStat.yt={ok:0,fail:0,why:""};list.forEach(r=>{const v=ytp.items[r.ytId];if(v)delete v.photo;ytQueueThumb(r.id,r.ytId);});return list.length;}
 /* strip YouTube-provided numbers from a task (used when a video has been gone from YouTube for 30+ days, or on disconnect) */
 function ytStrip(r){if(!r||!r.ytSynced)return;const m=Object.assign({},r.metrics);YT_KEYS.forEach(k=>delete m[k]);update(r.id,{metrics:m,ytSynced:false},0);}
 async function ytSync(manual){
@@ -5397,7 +5416,7 @@ function ytSectionHTML(){
   const pend=ytPending();const opt=g=>GROUPS.map(x=>`<option value="${x.key}"${x.key===g?" selected":""}>${esc(x.name)}</option>`).join("");const bulk=ytGroup._all||GROUPS[0].key;
   return `<section class="d-sec ig-conn yt-sec"><h3>YouTube · connected <span>${esc(ytConn.title||"")}</span></h3>
     <p class="hint" style="margin:0 0 8px">Videos and Shorts sync with YouTube's own numbers: views, watch time, average view duration and % viewed, likes, comments, shares and subscribers gained, plus your subscriber count. Thumbnail impressions and click-through rate aren't available outside YouTube Studio. The planner doesn't calculate engagement rates from YouTube numbers.${ytp.at?` Last updated ${new Date(ytp.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`:""}</p>
-    <div class="st-acts"><button class="btn sm primary" id="ytNow"${ytState.busy?" disabled":""}>${ytState.busy?"Working…":"Sync YouTube now"}</button><button class="btn sm danger" id="ytOff">Disconnect YouTube</button></div>${st}
+    <div class="st-acts"><button class="btn sm primary" id="ytNow"${ytState.busy?" disabled":""}>${ytState.busy?"Working…":"Sync YouTube now"}</button>${(()=>{const n=rows.filter(r=>r.ytId&&!r.image).length;return n?`<button class="btn sm" id="ytFixPrev">Fill in ${n} missing YouTube preview${n===1?"":"s"}</button>`:"";})()}<button class="btn sm danger" id="ytOff">Disconnect YouTube</button></div>${st}
     <p class="hint" style="margin:8px 0 0">Disconnecting signs the planner out of Google and deletes the YouTube numbers it saved. Your tasks, notes and clips stay.</p></section>
   ${pend.length?`<section class="d-sec igp-rev"><h3>YouTube videos not in your planner <span>${pend.length} to review</span></h3>
     <div class="igp-bulk"><label>Add all ${pend.length} to <select class="pick neutral" id="ytAllGroup">${opt(bulk)}</select></label><button class="btn sm primary" id="ytAddAll">Add all</button></div>
@@ -5412,6 +5431,7 @@ $("drawer").addEventListener("click",e=>{
   if(e.target.closest("#ytGo")){const v=(($("ytRelay")||{}).value||"").trim().replace(/\/$/,"");if(!/^https:\/\/[^\s/]+\.[a-z]{2,}$/i.test(v)){ytState={busy:false,err:"Paste the relay address from Cloudflare, like https://blyssful-youtube.yourname.workers.dev"};renderSide();return;}
     try{localStorage.setItem(YT_RELAY,v);}catch(x){}const back=location.origin+location.pathname;location.href=v+"/login?return="+encodeURIComponent(back);return;}
   if(e.target.closest("#ytNow")){ytSync(true);return;}
+  if(e.target.closest("#ytFixPrev")){const n=ytFixPreviews();ytState={busy:false,msg:n?`Getting ${n} YouTube preview${n===1?"":"s"}…`:"Every synced YouTube video already has a preview."};renderSide();return;}
   const off=e.target.closest("#ytOff");if(off){if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="Tap again to disconnect";setTimeout(()=>{if(off.isConnected){off.classList.remove("armed");off.textContent="Disconnect YouTube";}},3500);return;}
     off.disabled=true;ytDisconnect().then(()=>{ytState={busy:false,msg:"Disconnected. The planner signed out of Google and deleted the YouTube numbers it saved. Your tasks stay."};render();renderSide();});return;}
   const ad=e.target.closest("[data-ytadd]");if(ad){const v=ytp.items[ad.dataset.ytadd];if(v){const sel=drawer.querySelector(`[data-ytgroup="${v.id}"]`);ytAdd(v,sel?sel.value:GROUPS[0].key);render();renderSide();}return;}
@@ -6053,8 +6073,8 @@ const rvMissing=r=>RV_FIELDS.filter(([k])=>k==="aspect"?(r.platform!=="BL"&&!r.a
 const rvTaskList=()=>rows.filter(r=>r.status&&rvMissing(r).length);
 function rvSyncList(){const out=[];
   if(igConn)igpPending().forEach(it=>{const L=igLocal(it.ts);if(!L)return;const m=igpToMetrics(it);const f=igFmt(it);out.push({src:"ig",id:it.id,plat:"IG",fmt:f,title:(it.cap||"").split("\n")[0].slice(0,90)||f,date:L.date,thumb:it.thumb||"",link:it.link,views:num(m.views)||num(m.reach)||0,stat:[m.reach!=null?fmtCompact(m.reach)+" viewers":"",m.likes!=null?fmtCompact(m.likes)+" likes":""].filter(Boolean).join(" · "),aspect:f==="Reel"?"9:16":""});});
-  if(ttConn)ttPending().forEach(v=>{const L=ttLocal(v);if(!L)return;out.push({src:"tt",id:v.id,plat:"TT",fmt:ttFmt(v),title:String(v.video_description||v.title||"").split("\n")[0].slice(0,90)||"TikTok video",date:L.date,thumb:v.cover_image_url&&ttConn?ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url):"",link:safeUrl(v.share_url),views:num(v.view_count),stat:`${fmtCompact(num(v.view_count))} views · ${fmtCompact(num(v.like_count))} likes`,aspect:"9:16"});});
-  if(typeof ytConn!=="undefined"&&ytConn)ytPending().forEach(v=>{const L=ytLocal(v);if(!L)return;const m=ytMetrics(v);const sh=ytIsShort(v);out.push({src:"yt",id:v.id,plat:sh?"YTS":"YT",fmt:sh?"Short video":"Long-form video",title:String(v.title||"YouTube video").slice(0,90),date:L.date,thumb:v.thumb&&ytConn?ytConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.thumb):"",link:v.link,views:num(m.views),stat:`${fmtCompact(num(m.views))} views${m.likes!=null?" · "+fmtCompact(m.likes)+" likes":""}`,aspect:sh?"9:16":"16:9"});});
+  if(ttConn)ttPending().forEach(v=>{const L=ttLocal(v);if(!L)return;out.push({src:"tt",id:v.id,plat:"TT",fmt:ttFmt(v),title:String(v.video_description||v.title||"").split("\n")[0].slice(0,90)||"TikTok video",date:L.date,thumb:v.cover_image_url&&ttConn?ttConn.relay.replace(/\/$/,"")+"/img?u="+encodeURIComponent(v.cover_image_url):"",thumb2:safeUrl(v.cover_image_url)||"",link:safeUrl(v.share_url),views:num(v.view_count),stat:`${fmtCompact(num(v.view_count))} views · ${fmtCompact(num(v.like_count))} likes`,aspect:"9:16"});});
+  if(typeof ytConn!=="undefined"&&ytConn)ytPending().forEach(v=>{const L=ytLocal(v);if(!L)return;const m=ytMetrics(v);const sh=ytIsShort(v);out.push({src:"yt",id:v.id,plat:sh?"YTS":"YT",fmt:sh?"Short video":"Long-form video",title:String(v.title||"YouTube video").slice(0,90),date:L.date,thumb:safeUrl(v.thumb)||("https://i.ytimg.com/vi/"+encodeURIComponent(v.id)+"/hqdefault.jpg"),thumb2:"",link:v.link,views:num(m.views),stat:`${fmtCompact(num(m.views))} views${m.likes!=null?" · "+fmtCompact(m.likes)+" likes":""}`,aspect:sh?"9:16":"16:9"});});
   return out;}
 const rvKey=x=>x.src+"|"+x.id;
 function rvVals(kind,x){if(kind==="tasks")return x;const d=rvDraft[rvKey(x)]||{};return {group:d.group||"",pillar:d.pillar||"",effort:d.effort||"",aspect:d.aspect!=null?d.aspect:x.aspect,dest:d.dest||"",aerial:!!d.aerial};}
@@ -6063,7 +6083,7 @@ function rvMenuCounts(){const a=$("rvmTasks"),b=$("rvmSyncs");if(a){const n=rows
 function rvRowHTML(kind,x){const v=rvVals(kind,x);const key=kind==="tasks"?x.id:rvKey(x);const on=rvPick[kind].has(key);const dis=readOnly?" disabled":"";const miss=kind==="tasks"?rvMissing(x):[];
   const sel=(f,list,cur,blank)=>`<select class="pick ${cur?"neutral":"blank"}${miss.includes(f)?" rv-miss":""}" data-rvf="${f}" aria-label="${blank}"${dis}><option value="">${blank}</option>${list.map(o=>{const val=typeof o==="string"?o:o.v,l=typeof o==="string"?o:o.l;return `<option value="${esc(val)}"${val===cur?" selected":""}>${esc(l)}</option>`;}).join("")}</select>`;
   const title=kind==="tasks"?(x.task||"Untitled"):x.title;const date=kind==="tasks"?x.date:x.date;const plat=kind==="tasks"?x.platform:x.plat;
-  const thumb=kind==="tasks"?(x.image?`<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy">`:""):(x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"");
+  const thumb=kind==="tasks"?(x.image?`<img src="${esc(imgSrc(x.image))}" alt="" loading="lazy">`:""):(x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"${x.thumb2?` data-alt="${esc(x.thumb2)}"`:""} onerror="if(this.dataset.alt&&!this.dataset.f){this.dataset.f=1;this.src=this.dataset.alt;}else this.remove();">`:"");
   return `<div class="rvr${on?" on":""}${kind==="tasks"&&!miss.length?" done":""}" data-rvrow="${esc(key)}"><input type="checkbox" class="rv-ck" data-rvpick="${esc(key)}"${on?" checked":""} aria-label="Select ${esc(title)}">
     <span class="rvr-th">${thumb}<i class="code-chip p-${plat||"none"}">${esc(plat||"—")}</i></span>
     <span class="rvr-t">${kind==="tasks"?`<button type="button" class="linkish" data-open="${x.id}"><b class="t">${esc(title)}</b></button>`:`<b>${esc(title)}</b>`}<small>${date?fmtDate(date)+", "+parts(date).y:"No date"}${kind==="tasks"?` · ${esc(groupOf(x.group).name)}${x.format?" · "+esc(x.format):""}`:` · ${esc(x.fmt)}${x.stat?" · "+esc(x.stat):""}`}${(kind==="tasks"?safeUrl(x.link):x.link)?` · <a href="${esc(kind==="tasks"?safeUrl(x.link):x.link)}" target="_blank" rel="noopener">View</a>`:""}</small>${kind==="tasks"?(miss.length?`<em class="rv-need">Needs ${miss.map(k=>(RV_FIELDS.find(f=>f[0]===k)||[0,k])[1].toLowerCase()).join(", ")}</em>`:`<em class="rv-ok">✓ Complete</em>`):""}</span>
@@ -6100,7 +6120,9 @@ function renderReview(kind){const box=$(kind==="tasks"?"prodReview":"prodSyncs")
     ${groups.length?groups.map(g=>{const lim=V.n[g.code]||40;return `<section class="card rv-grp"><header class="pl-head"><span class="code-chip p-${g.code||"none"}">${g.code||"—"}</span><h2>${esc(g.code?platOf(g.code).name:"No platform")}</h2><span class="count">${g.items.length}</span></header>
       <div class="rv-rows">${g.items.slice(0,lim).map(x=>rvRowHTML(kind,x)).join("")}</div>${g.items.length>lim?`<div class="rv-more"><button type="button" class="btn sm" data-rvmore="${g.code}">Show 40 more (${g.items.length-lim} more)</button></div>`:""}</section>`;}).join("")
       :`<section class="card br-empty"><h2>${kind==="tasks"?"All caught up ✓":"Nothing waiting ✓"}</h2><p>${kind==="tasks"?"Every task matching these filters has its pillar, effort, destination and formats filled in.":"No synced posts are waiting. Run ↻ Socials Sync on the Calendar Dashboard to check for new ones."}</p></section>`}`;
-  window.scrollTo(0,y);}
+  window.scrollTo(0,y);
+  if(kind==="syncs"&&ttConn&&!ttFreshRun){const old=list.filter(x=>x.src==="tt"&&ttCoverExpired((ttp.items[x.id]||{}).cover_image_url)).slice(0,200).map(x=>x.id);if(old.length&&!rvTtTried){rvTtTried=true;ttFreshCovers(old).then(()=>{if(current==="production"&&prodSub==="syncs")renderReview("syncs");});}}}
+let rvTtTried=false;
 function rvKind(el){return el.closest("#prodReview")?"tasks":el.closest("#prodSyncs")?"syncs":null;}
 function rvFind(kind,key){if(kind==="tasks")return rows.find(r=>r.id===key);return rvSyncList().find(x=>rvKey(x)===key);}
 function rvSet(kind,key,f,v){if(readOnly)return;if(kind==="tasks"){const r=rows.find(x=>x.id===key);if(!r)return;rvTouched.add(r.id);const patch={[f]:f==="aerial"?!!v:v};if(f==="group")patch.also=(r.also||[]).filter(k=>k!==v);update(r.id,patch,0);}
