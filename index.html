@@ -1527,6 +1527,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .socm-ev{display:grid;gap:6px;border-top:1px solid var(--line);margin-top:4px;padding:10px 12px 8px;font-size:12.5px;font-weight:700}
 .socm-ev .pick{height:34px;width:100%}
 .rv-soc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.rv-soc .recap-msg{color:var(--on-bg);font-size:12.5px}
+.pil-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.rp-ck{margin-left:10px;font-weight:600}.pil-cell .rp-ck{margin-left:0}
 /* ===== iPhone (≤640px) QC pass ===== */
 @media (max-width:640px){
   .top{flex-wrap:nowrap!important;gap:8px;padding:14px 0 8px}
@@ -2089,7 +2090,7 @@ const PLATFORMS=[
   {code:"YT",short:"YouTube",name:"YouTube",mid:"var(--yt-mid)"},
   {code:"BL",short:"Blog",name:"Blog",mid:"var(--bl-mid)"}
 ];
-const PILLARS=["Travel Tips","Trendy","Editorial","Production Piece","Lifestyle","Misc"];
+const PILLARS=["Travel Tips","Trendy","Editorial","Production Piece","Lifestyle","Inspirational","Misc"];
 const STATUSES=[
   {key:"Idea",section:"Ideas",letter:"I",mid:"var(--idea-mid)"},
   {key:"Drafting",section:"Drafting",letter:"D",mid:"var(--draft-mid)"},
@@ -2098,8 +2099,8 @@ const STATUSES=[
   {key:"Published",section:"Published",letter:"P",mid:"var(--pub-mid)"}
 ];
 const EFFORTS=["Low","Medium","High"];
-const FORMATS=["Reel","Short video","Long-form video","Carousel","Photo","Collage","Story","Repost","Blog post","Multimedia","Live"];
-const PLAT_FORMATS={IG:["Reel","Photo","Carousel"],IGS:["Short video","Photo","Collage","Repost"],TT:["Short video","Long-form video","Photo","Carousel","Story","Live"],YTS:["Short video"],YT:["Short video","Long-form video"],BL:["Blog post","Multimedia"]};
+const FORMATS=["Reel","Short video","Long-form video","Carousel","Photo","Collage","Story","Blog post","Multimedia","Live"];
+const PLAT_FORMATS={IG:["Reel","Photo","Carousel"],IGS:["Short video","Photo","Collage"],TT:["Short video","Long-form video","Photo","Carousel","Story","Live"],YTS:["Short video"],YT:["Short video","Long-form video"],BL:["Blog post","Multimedia"]};
 const fmtsFor=(pl,cur)=>{const l=PLAT_FORMATS[pl]||FORMATS;return cur&&!l.includes(cur)?l.concat([cur]):l;};
 const ASPECTS=[{v:"4:5",l:"4:5 (Portrait)"},{v:"9:16",l:"9:16 (Portrait)"},{v:"1:1",l:"1:1 (Square)"},{v:"16:9",l:"16:9 (Landscape)"}];
 const GROUPS=[
@@ -2262,6 +2263,7 @@ function normalizeRaw(o){
     id:o.id, group:GROUPS.some(g=>g.key===o.group)?o.group:"sxm",
     task:String(o.task||""), date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:"",
     pillar:PILLARS.includes(o.pillar)?o.pillar:"", dest:String(o.dest||""),
+    repost:!!o.repost||o.format==="Repost"||o.pillar==="Repost", ...((o.format==="Repost"||o.pillar==="Repost")&&!o.repost?{_repMig:true}:{}),
     platform:platOf(o.platform)?o.platform:"", effort:EFFORTS.includes(o.effort)?o.effort:"",
     status:STATUSES.some(s=>s.key===o.status)?o.status:(o.status===""?"":"Idea"), format:FORMATS.includes(o.format)?o.format:"",
     sfx:!!o.sfx, desc:String(o.desc||""), aspect:ASPECTS.some(a=>a.v===o.aspect)?o.aspect:"",
@@ -2342,6 +2344,7 @@ function onSnap(snap){
   rows=next;
   if(!snap.metadata||!snap.metadata.fromCache){loaded=true;stalled=false;clearTimeout(loadTimer);if(!arcRan){arcRan=true;setTimeout(arcAuto,2000);}}
   mode="live";setSync();refreshNotice();scheduleRender();
+  if(!readOnly){const mig=rows.filter(r=>r._repMig&&!dirty.has(r.id)&&!inflight.has(r.id));if(mig.length)setTimeout(()=>mig.forEach(r=>{if(r._repMig){delete r._repMig;update(r.id,{repost:true,format:r.format,pillar:r.pillar},0);}}),1500);}
 }
 let loadTimer=null;
 async function connect(){
@@ -3602,8 +3605,15 @@ async function igPosts(manual){
 }
 const PIPE_DONE={filmed:true,saved:true,edited:true,caption:true};
 let igPhotoQ=[], igPhotoRun=false, igPhotoNote="";
-async function igDownload(u){if(!u||!assets)return null;let res;try{res=await fetch(u,{referrerPolicy:"no-referrer"});}catch(e){igPhotoNote="Instagram's image server wouldn't let the planner download preview photos. Tell Claude \"photos were blocked\".";return null;}
-  if(!res.ok)return null;const raw=await res.blob();let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
+async function igDownload(u){if(!u||!assets)return null;
+  /* Instagram's image links expire (stories after about a day), so a copy is saved while the link still works.
+     If the browser can't download it directly, try your TikTok or YouTube relay (they pass Instagram images through once updated). */
+  const relays=[typeof ttConn!=="undefined"&&ttConn&&ttConn.relay,typeof ytConn!=="undefined"&&ytConn&&ytConn.relay].filter(Boolean);
+  let raw=null,why="";
+  for(const via of [u].concat(relays.map(r=>r.replace(/\/$/,"")+"/img?u="+encodeURIComponent(u)))){
+    try{const res=await fetch(via,{referrerPolicy:"no-referrer"});if(res.ok){const b=await res.blob();if(b&&b.size>0&&/^image\//.test(b.type||"image/")){raw=b;break;}why="empty image";}else why=via===u?"Instagram answered "+res.status:"relay answered "+res.status;}
+    catch(e){why=via===u?"blocked by Instagram's image server":"relay not reachable";}}
+  if(!raw){igPhotoNote=`A preview photo couldn't be saved (${why}). Tell Claude "${why}".`;return null;}let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
   const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;return up.id;}
 function igStoryToTask(s){if(!s||readOnly)return false;
   let r=s.taskId?rows.find(x=>x.id===s.taskId):null;
@@ -4245,7 +4255,7 @@ function rowHTML(r,t){
     <td><select class="pick ${platClass(r.platform)}" id="${p}platform-${r.id}" data-field="platform" aria-label="Platform"${dis}>${opts(platOpts,r.platform,"Pick platform")}</select></td>
     <td><select class="pick ${neutral(r.format)}" id="${p}format-${r.id}" data-field="format" aria-label="Platform Format"${dis}>${opts(fmtsFor(r.platform,r.format),r.format,"Pick format")}</select></td>
     <td><select class="pick neutral" id="${p}group-${r.id}" data-field="group" aria-label="Content group"${dis}>${opts(GROUPS.map(x=>({v:x.key,l:x.name})),r.group)}</select></td>
-    <td><select class="pick ${neutral(r.pillar)}" id="${p}pillar-${r.id}" data-field="pillar" aria-label="Pillar"${dis}>${opts(PILLARS,r.pillar,"Pick pillar")}</select></td>
+    <td><span class="pil-cell"><select class="pick ${neutral(r.pillar)}" id="${p}pillar-${r.id}" data-field="pillar" aria-label="Pillar"${dis}>${opts(PILLARS,r.pillar,"Pick pillar")}</select>${r.platform==="IGS"||r.repost?`<label class="sfx rp-ck" title="Repost"><input type="checkbox" data-field="repost"${r.repost?" checked":""} aria-label="Repost"${dis}><span>Repost</span></label>`:""}</span></td>
     <td><select class="pick ${effClass(r.effort)}" id="${p}effort-${r.id}" data-field="effort" aria-label="Effort"${dis}>${opts(EFFORTS,r.effort,"Pick effort")}</select></td>
     <td><button class="open-btn" data-open="${r.id}" aria-label="Open sub-tasks for ${esc(r.task||"task")}">${s.total?`<span class="mini-prog"><i><span style="width:${s.done/s.total*100}%"></span></i>${s.done}/${s.total}</span>`:"Add"}</button></td>
     ${t==="published"?"":`<td style="white-space:nowrap">${pipeDots(r)}</td>`}
@@ -4884,6 +4894,7 @@ const BODY_T={"Travel Tips":["Save this for your {dest} trip 📌 {task}: here's
   "Editorial":["{task}. Some places stay with you, and {dest} is one of them.","Golden hour, slow mornings and {task}. This is {dest}.","{dest}, through my lens: {task}."],
   "Trendy":["POV: {task} in {dest} ✨","Tell me you're in {dest} without telling me 👀 {task}","Not me finding {task} in {dest} 🙈"],
   "Production Piece":["{task}: a little film from {dest} 🎬","Every frame from {dest}: {task}."],
+  "Inspirational":["Your sign to finally book {dest} ✨ {task}","{task}. Proof that the trip you keep putting off is worth it.","Let {dest} remind you why we travel: {task}."],
   "Lifestyle":["Days like this in {dest} 🤍 {task}","A little slice of my {dest} life: {task}."],
   "_":["{task} in {dest} ✨","{dest} moments: {task}.","Here's {task}, straight from {dest}."]};
 const CTA_D=["Save this for later 📌","Send this to your travel buddy ✈️","Follow @blyssfultravels for more {dest} guides","Which one would you try first? Tell me below 👇"];
@@ -6069,7 +6080,7 @@ let rvView={tasks:{plat:"",page:"",miss:"",yr:"",q:"",sort:"new",arc:true,n:{}},
 const rvPick={tasks:new Set(),syncs:new Set()};let rvTouched=new Set();
 let rvDraft={};try{rvDraft=JSON.parse(localStorage.getItem("blyssful-rv-draft")||"{}")||{};}catch(e){}
 function rvDraftSave(){try{localStorage.setItem("blyssful-rv-draft",JSON.stringify(rvDraft));}catch(e){}}
-const rvMissing=r=>RV_FIELDS.filter(([k])=>k==="aspect"?(r.platform!=="BL"&&!r.aspect):k==="dest"?(r.group==="misc"&&r.format!=="Repost"&&!destKeys(r.dest).length):!r[k]).map(([k])=>k);
+const rvMissing=r=>RV_FIELDS.filter(([k])=>k==="aspect"?(r.platform!=="BL"&&!r.aspect):k==="dest"?(r.group==="misc"&&!r.repost&&!destKeys(r.dest).length):k==="format"?(!r.repost&&!r.format):!r[k]).map(([k])=>k);
 const rvTaskList=()=>rows.filter(r=>r.status&&rvMissing(r).length);
 function rvSyncList(){const out=[];
   if(igConn)igpPending().forEach(it=>{const L=igLocal(it.ts);if(!L)return;const m=igpToMetrics(it);const f=igFmt(it);out.push({src:"ig",id:it.id,plat:"IG",fmt:f,title:(it.cap||"").split("\n")[0].slice(0,90)||f,date:L.date,thumb:it.thumb||"",link:it.link,views:num(m.views)||num(m.reach)||0,stat:[m.reach!=null?fmtCompact(m.reach)+" viewers":"",m.likes!=null?fmtCompact(m.likes)+" likes":""].filter(Boolean).join(" · "),aspect:f==="Reel"?"9:16":""});});
@@ -6106,7 +6117,7 @@ function renderReview(kind){const box=$(kind==="tasks"?"prodReview":"prodSyncs")
   const opt=(list,cur,blank)=>`<option value="">${blank}</option>`+list.map(o=>{const val=typeof o==="string"?o:o.v,l=typeof o==="string"?o:o.l;return `<option value="${esc(val)}"${val===cur?" selected":""}>${esc(l)}</option>`;}).join("");
   const n=rvPick[kind].size;
   box.innerHTML=`<div class="rv-head"><h2 class="tc-h">${kind==="tasks"?`Review <span class="hl">content tasks</span>`:`Review <span class="hl">social syncs</span>`}</h2>
-      <p class="tc-sub">${kind==="tasks"?"Every task that's missing a main field, grouped by platform. Destination is only needed for Travel Misc tasks (not reposts), since every other page already has its destination. Edit right in the list, or tick several and fill them in together. Once a task has all its main fields, it leaves this list.":"Posts from Instagram, TikTok and YouTube that aren't tasks yet, grouped by platform. Pick their page and main fields here, then add them. They become Published tasks with their stats."}</p>${kind==="syncs"&&IG_LIVE&&(igConn||ttConn||ytConn)?`<div class="rv-soc"><button type="button" class="btn sm primary" id="dashIgSync"${socBusy()?" disabled":""}>${socBusy()?"Syncing…":"↻ Socials Sync"}</button>${socMenuHTML()}<span class="recap-msg" role="status">${esc(dashSync.msg||"")}</span></div>`:""}</div>
+      <p class="tc-sub">${kind==="tasks"?"Every task that's missing a main field, grouped by platform. Destination is only needed for Travel Misc tasks, since every other page already has its destination. Reposts don't need a destination or platform format. Edit right in the list, or tick several and fill them in together. Once a task has all its main fields, it leaves this list.":"Posts from Instagram, TikTok and YouTube that aren't tasks yet, grouped by platform. Pick their page and main fields here, then add them. They become Published tasks with their stats."}</p>${kind==="syncs"&&IG_LIVE&&(igConn||ttConn||ytConn)?`<div class="rv-soc"><button type="button" class="btn sm primary" id="dashIgSync"${socBusy()?" disabled":""}>${socBusy()?"Syncing…":"↻ Socials Sync"}</button>${socMenuHTML()}<span class="recap-msg" role="status">${esc(dashSync.msg||"")}</span></div>`:""}</div>
     <div class="rv-plats">${chip("","All",all.length)}${order.filter(c=>pc[c]).map(c=>chip(c,c?platOf(c).name:"No platform",pc[c])).join("")}</div>
     <div class="tc-bar rv-tools"><input class="cell-in cl-q" data-rvq value="${esc(V.q)}" placeholder="Search title${kind==="tasks"?", destination, page":""}…" aria-label="Search">
       ${kind==="tasks"?`<select class="pick neutral" data-rvv="miss" aria-label="Missing field">${opt(RV_FIELDS.map(([k,l])=>({v:k,l:"Missing "+l.toLowerCase()})),V.miss,"Missing anything")}</select><select class="pick neutral" data-rvv="page" aria-label="Page">${opt(GROUPS.map(g=>({v:g.key,l:g.name})),V.page,"All pages")}</select>`:""}
@@ -6188,7 +6199,7 @@ function renderDrawer(){ewFullSync();
           <div><dt><label for="dTime">Post time</label></dt><dd><input class="cell-in" type="time" id="dTime" data-f="time" value="${esc(r.time)}" style="width:146px"${dis}>${bestTimeHintHTML(r)}</dd></div>
           <div><dt><label for="dStatus">Status</label></dt><dd><select class="pick ${statClass(r.status)}" id="dStatus" data-f="status"${dis}>${opts(STATUSES.map(x=>x.key),r.status,idea?"Ideation · pick to make it a task":"")}</select></dd></div>
           <div><dt><label for="dPlatform">Platform</label></dt><dd><select class="pick ${platClass(r.platform)}" id="dPlatform" data-f="platform"${dis}>${opts(platOpts,r.platform,"Pick platform")}</select></dd></div>
-          <div><dt><label for="dPillar">Pillar</label></dt><dd><select class="pick ${neutral(r.pillar)}" id="dPillar" data-f="pillar"${dis}>${opts(PILLARS,r.pillar,"Pick pillar")}</select></dd></div>
+          <div><dt><label for="dPillar">Pillar</label></dt><dd><select class="pick ${neutral(r.pillar)}" id="dPillar" data-f="pillar"${dis}>${opts(PILLARS,r.pillar,"Pick pillar")}</select>${r.platform==="IGS"||r.repost?`<label class="sfx rp-ck"><input type="checkbox" id="dRepost" data-f="repost"${r.repost?" checked":""}${dis}><span>Repost</span></label>`:""}</dd></div>
           <div><dt><label for="dFormat">Platform Format</label></dt><dd><select class="pick ${neutral(r.format)}" id="dFormat" data-f="format"${dis}>${opts(fmtsFor(r.platform,r.format),r.format,"Pick format")}</select></dd></div>
           <div><dt><label for="dAspect">Content Format</label></dt><dd><select class="pick ${neutral(r.aspect)}" id="dAspect" data-f="aspect"${dis}>${opts(ASPECTS,r.aspect,"Pick size")}</select></dd></div>
           <div><dt><label for="dEffort">Effort</label></dt><dd><select class="pick ${effClass(r.effort)}" id="dEffort" data-f="effort"${dis}>${opts(EFFORTS,r.effort,"Pick effort")}</select></dd></div>
@@ -6301,6 +6312,7 @@ drawer.addEventListener("change",e=>{
   if(f==="collabWith"){const v=el.value.split(/[\s,]+/).filter(Boolean).map(h=>h.startsWith("@")?h:"@"+h).join(", ");el.value=v;update(r.id,{collabWith:v},0);return;}
   if(el.dataset.pipe){const k=el.dataset.pipe;update(r.id,{pipe:Object.assign({},r.pipe,{[k]:el.checked})},0);renderDrawer();render();const a=drawer.querySelector(`[data-pipe="${k}"]`);if(a)a.focus({preventScroll:true});return;}
   if(el.dataset.burl!=null){const u=safeUrl(el.value.trim());let a=el.parentNode.querySelector("a.btn");if(u){if(!a){a=document.createElement("a");a.className="btn sm";a.target="_blank";a.rel="noopener";a.textContent="Open";el.after(a);}a.href=u;}else if(a)a.remove();return;}
+  if(f==="repost"){update(r.id,{repost:el.checked},0);render();return;}
   if(f==="aerial"){update(r.id,{aerial:el.checked},0);renderDrawer();render();const a=$("dAerial");if(a)a.focus({preventScroll:true});return;}
   if(f==="sfx"){update(r.id,{sfx:el.checked},0);el.nextElementSibling.textContent=el.checked?"Yes":"No";render();return;}
   if(f==="group"){update(r.id,{group:el.value,also:(r.also||[]).filter(k=>k!==el.value)},0);render();renderDrawer();const g=$("dGroup");if(g)g.focus({preventScroll:true});return;}
