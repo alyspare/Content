@@ -1530,6 +1530,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .pil-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.rp-ck{margin-left:10px;font-weight:600}.pil-cell .rp-ck{margin-left:0}
 .arc-yr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:6px 0}.arc-sec .btn{margin-top:4px}
 .st-yrs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.st-yrs .rv-pchip{color:var(--ink);background:var(--wash);padding:0 12px;border-color:var(--line)}.st-yrs .rv-pchip.on{background:var(--ink);color:#fff}.st-newonly{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--ink)}
+.st-merge{border:2px solid #E7A9C4;border-radius:14px;padding:12px 14px;background:#FDF6F9;margin-top:8px}.st-merge p{margin:0 0 10px;font-size:13.5px}.st-backlog .st-steps li{margin:4px 0}
 /* ===== iPhone (≤640px) QC pass ===== */
 @media (max-width:640px){
   .top{flex-wrap:nowrap!important;gap:8px;padding:14px 0 8px}
@@ -3888,9 +3889,9 @@ function importHTML(){
   if(imp&&imp.rows){
     const b=impBuild();const ds=b.out.map(s=>s.date).sort();const tv=b.out.reduce((t,s)=>t+s.views,0),ti=b.out.reduce((t,s)=>t+s.inter,0);
     const opt=k=>`<option value="">— not in file —</option>`+imp.headers.map((h,i)=>`<option value="${i}"${String(imp.map[k])===String(i)?" selected":""}>${esc(h||"Column "+(i+1))}</option>`).join("");
-    body+=`<section class="d-sec"><h3>3. Check the columns <span>matched automatically</span></h3><div class="st-map">${SF.map(f=>`<label for="map-${f.k}"><span>${f.l}${f.opt?" <i>(optional)</i>":""}</span><select class="ctl" id="map-${f.k}" data-map="${f.k}">${opt(f.k)}</select></label>`).join("")}</div>
+    body+=`<section class="d-sec"><h3>Check the columns <span>matched automatically</span></h3><div class="st-map">${SF.map(f=>`<label for="map-${f.k}"><span>${f.l}${f.opt?" <i>(optional)</i>":""}</span><select class="ctl" id="map-${f.k}" data-map="${f.k}">${opt(f.k)}</select></label>`).join("")}</div>
       <p class="hint">If Interactions isn't in the file, likes + replies + shares are added up instead. If Post type is matched, only rows that say Story are imported.</p></section>
-      <section class="d-sec"><h3>4. Import</h3><p class="st-sum">${b.out.length?`<b>${b.out.length}</b> stories found${ds.length?` · ${fmtLong(ds[0])} – ${fmtLong(ds[ds.length-1])}`:""} · <b>${fmtNum(tv)||0}</b> views · <b>${fmtNum(ti)||0}</b> interactions`:"No stories found yet. Check that Publish date/time points at the column with the story's date."}${b.skipType?`<br>${b.skipType} non-story rows skipped.`:""}${b.skipDate?`<br>${b.skipDate} rows skipped because the date couldn't be read.`:""}</p>
+      <section class="d-sec"><h3>Import the stats</h3><p class="st-sum">${b.out.length?`<b>${b.out.length}</b> stories found${ds.length?` · ${fmtLong(ds[0])} – ${fmtLong(ds[ds.length-1])}`:""} · <b>${fmtNum(tv)||0}</b> views · <b>${fmtNum(ti)||0}</b> interactions`:"No stories found yet. Check that Publish date/time points at the column with the story's date."}${b.skipType?`<br>${b.skipType} non-story rows skipped.`:""}${b.skipDate?`<br>${b.skipDate} rows skipped because the date couldn't be read.`:""}</p>
       ${imp.finished?`<p class="idea-note"><b>Imported ${imp.done-(imp.fail||0)} stories.</b>${imp.fail?` ${imp.fail} didn't save; import the file again to retry.`:""} Totals now show in Analytics for, on both dashboards.</p>`:""}
       <button class="btn primary" id="stImport"${!b.out.length||imp.busy||readOnly?" disabled":""}>${imp.busy?`Importing… <span id="stProg">${imp.done||0}/${imp.total}</span>`:`Import ${b.out.length} stories`}</button></section>`;
   }
@@ -3898,28 +3899,82 @@ function importHTML(){
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>${(igConn||ttConn)&&IG_LIVE?"Instagram & TikTok sync":"Import Instagram Stories"}</span></div><button class="icon-btn" id="dClose" aria-label="Close import">&times;</button></div>
   <div class="d-scroll" id="dScroll">
     ${igSectionHTML()}${igpSectionHTML()}${ttSectionHTML()}${ytSectionHTML()}
-    ${arcHTML()}
-    <section class="d-sec"><h3>1. Export from Meta <span>for older stories</span></h3><ol class="st-steps"><li>On a computer, open Meta Business Suite (business.facebook.com) and go to <b>Insights → Content</b>.</li><li>Filter the content type to <b>Stories</b> (Instagram) and set the date range you want.</li><li>Choose <b>Export data</b>, pick a CSV of the content-level data, and download it.</li></ol>
+    ${stBacklogHTML()}${arcHTML()}
+    <section class="d-sec"><h3>Step 2 · Meta stats (CSV) <span>export from Meta Business Suite</span></h3><ol class="st-steps"><li>On a computer, open Meta Business Suite (business.facebook.com) and go to <b>Insights → Content</b>.</li><li>Filter the content type to <b>Stories</b> (Instagram) and set the date range you want.</li><li>Choose <b>Export data</b>, pick a CSV of the content-level data, and download it.</li></ol>
       <p class="hint">Do this about once a month so no stories are missed. Re-importing an overlapping file is safe: stories already here are updated, not doubled, and any you've made into tasks stay linked.</p></section>
-    <section class="d-sec"><h3>2. Choose the file <span>${imp&&imp.name?esc(imp.name):""}</span></h3><button class="btn" id="stPick"${readOnly?" disabled":""}>Choose CSV or JSON file</button></section>
+    <section class="d-sec"><h3>Choose the CSV files <span>${imp&&imp.name?esc(imp.name):""}</span></h3><button class="btn" id="stPick"${readOnly?" disabled":""}>Choose CSV files</button><p class="hint">Pick all your Meta exports at once. Stats attach to the matching stories from your Instagram download, even when Meta's times are in a different time zone.</p></section>
     ${body}
     <section class="d-sec"><h3>Imported so far <span>${stories.length} stor${stories.length===1?"y":"ies"}</span></h3><p class="hint" style="margin:0 0 8px">${ds.length?`${fmtLong(ds[0])} – ${fmtLong(ds[ds.length-1])}`:"Nothing imported yet."}</p>${stories.length&&!readOnly?`<button class="btn sm danger" id="stClear">Remove all imported stories</button>`:""}</section>
   </div>`;
 }
-document.body.insertAdjacentHTML("beforeend",`<input type="file" id="stFile" accept=".csv,text/csv,.txt,.tsv,.json,application/json" hidden>`);
+document.body.insertAdjacentHTML("beforeend",`<input type="file" id="stFile" accept=".csv,text/csv,.txt,.tsv,.json,application/json" multiple hidden>`);
 $("stFile").addEventListener("change",async e=>{
-  const f=e.target.files&&e.target.files[0];if(!f)return;
-  try{
-    const buf=await f.arrayBuffer();const u=new Uint8Array(buf);
-    let text=u[0]===0xFF&&u[1]===0xFE?new TextDecoder("utf-16le").decode(buf):u[0]===0xFE&&u[1]===0xFF?new TextDecoder("utf-16be").decode(buf):new TextDecoder("utf-8").decode(buf);
-    text=text.replace(/^﻿/,"");
-    const t0=text.trim();
-    const all=/^[\[{]/.test(t0)?jsonTable(JSON.parse(t0)):parseCSV(text);if(all.length<2)throw new Error("empty");
-    let hi=all.findIndex(r=>r.some(c=>/views|publish|impressions/i.test(c)));if(hi<0)hi=0;
-    imp={name:f.name,headers:all[hi].map(h=>String(h).trim()),rows:all.slice(hi+1)};imp.map=guessMap(imp.headers);
+  const files=[...(e.target.files||[])];if(!files.length)return;const f=files[0];
+  try{let base=null,rowsAll=[],bad=0;
+    for(const file of files){try{
+      const buf=await file.arrayBuffer();const u=new Uint8Array(buf);
+      let text=u[0]===0xFF&&u[1]===0xFE?new TextDecoder("utf-16le").decode(buf):u[0]===0xFE&&u[1]===0xFF?new TextDecoder("utf-16be").decode(buf):new TextDecoder("utf-8").decode(buf);
+      text=text.replace(/^﻿/,"");
+      const t0=text.trim();
+      const all=/^[\[{]/.test(t0)?jsonTable(JSON.parse(t0)):parseCSV(text);if(all.length<2)throw new Error("empty");
+      let hi=all.findIndex(r=>r.some(c=>/views|publish|impressions/i.test(c)));if(hi<0)hi=0;
+      const H=all[hi].map(h=>String(h).trim());
+      if(!base){base=H;rowsAll=all.slice(hi+1);}
+      else{const ix=base.map(h=>H.findIndex(x=>x.toLowerCase()===h.toLowerCase()));all.slice(hi+1).forEach(r=>rowsAll.push(ix.map(i=>i<0?"":r[i])));}
+    }catch(x){bad++;}}
+    if(!base)throw new Error("none");
+    imp={name:files.length===1?f.name:`${files.length} files${bad?` (${bad} couldn't be read)`:""}`,headers:base,rows:rowsAll};imp.map=guessMap(imp.headers);
   }catch(err){imp={name:f.name,err:"That file couldn't be read. Choose the CSV, or the stories .json file from inside the unzipped download, and try again."};}
   if(sideMode==="import")renderSide();
 });
+/* ---------- Pair Meta stats (CSV) with stories from the Instagram download ----------
+   Meta's CSV and Instagram's download can be in different time zones, so the planner looks for the
+   hour offset that lines up the most stories, then pairs each one with the story closest in time. */
+const stHas=s=>!!(num(s.views)||num(s.reach)||num(s.inter));
+function stMin(s){const m=/^(\d{1,2}):(\d{2})/.exec(s.time||"");if(!m||!/^\d{4}-\d{2}-\d{2}$/.test(s.date||""))return null;const [y,mo,d]=s.date.split("-").map(Number);return Date.UTC(y,mo-1,d,+m[1],+m[2])/60000;}
+function stPair(A,B){
+  const bt=B.map(s=>[stMin(s),s]).filter(x=>x[0]!=null).sort((x,y)=>x[0]-y[0]);const at=A.map(s=>[stMin(s),s]);
+  const near=(t)=>{let lo=0,hi=bt.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(bt[mid][0]<t)lo=mid+1;else hi=mid;}return lo;};
+  const hit=(t,tol,used)=>{let best=null,bd=tol+1;if(!bt.length)return null;const i=near(t);for(let j=Math.max(0,i-3);j<=Math.min(bt.length-1,i+3);j++){const d=Math.abs(bt[j][0]-t);if(d<bd&&(!used||!used.has(bt[j][1].id))){bd=d;best=bt[j][1];}}return best;};
+  let off=0,bestN=0;
+  if(bt.length)for(let o=-14*60;o<=14*60;o+=30){let n=0;at.forEach(([t])=>{if(t!=null&&hit(t+o,3))n++;});if(n>bestN||(n===bestN&&n&&Math.abs(o)<Math.abs(off))){bestN=n;off=o;}}
+  const used=new Set(),pairs=[];
+  at.filter(x=>x[0]!=null).sort((x,y)=>x[0]-y[0]).forEach(([t,a])=>{const b=hit(t+off,3,used)||(bestN?hit(t+off+60,3,used)||hit(t+off-60,3,used):null);if(b){used.add(b.id);pairs.push([a,b]);}});
+  // rows with a date but no time: pair only when that day has exactly one story left on each side
+  const byDay=(l,f)=>{const m={};l.forEach(s=>{if(f(s))(m[s.date]=m[s.date]||[]).push(s);});return m;};
+  const aDay=byDay(A,s=>stMin(s)==null&&s.date),bDay=byDay(B,s=>!used.has(s.id));
+  Object.keys(aDay).forEach(d=>{if(aDay[d].length===1&&bDay[d]&&bDay[d].length===1){used.add(bDay[d][0].id);pairs.push([aDay[d][0],bDay[d][0]]);}});
+  return {pairs,off:bestN?off:0};}
+function stDupPairs(){return stPair(stories.filter(s=>!s.image&&stHas(s)),stories.filter(s=>s.image&&!stHas(s)));}
+const ST_STATS=["views","reach","inter","likes","replies","shares","profile","follows","nav","link","desc"];
+async function stMergeDupes(){if(readOnly)return {n:0,t:0};const {pairs}=stDupPairs();let n=0,t=0;
+  for(const [a,p] of pairs){
+    const tA=a.taskId?rows.find(r=>r.id===a.taskId):null,tB=p.taskId?rows.find(r=>r.id===p.taskId):null;
+    const keep=Object.assign({},p,{alias:[...new Set((p.alias||[]).concat(a.alias||[],[a.id]))].slice(-8)});ST_STATS.forEach(k=>{if(a[k]!=null&&a[k]!==""&&(keep[k]==null||keep[k]===""||(typeof keep[k]==="number"&&!keep[k])))keep[k]=a[k];});
+    let task=tB||tA||null;
+    if(tA&&tB&&tA.id!==tB.id){const patch={};const skip=new Set(["id","created","image","metrics","stAt","task","date","time","platform","status"]);const empty=v=>v==null||v===""||v===false||(Array.isArray(v)&&!v.length)||(typeof v==="object"&&!Array.isArray(v)&&v&&!Object.keys(v).length);
+      Object.keys(tA).forEach(k=>{if(skip.has(k)||k.startsWith("_"))return;if(empty(tB[k])&&!empty(tA[k]))patch[k]=tA[k];});
+      if(/^IG Story ·/.test(tB.task||"")&&tA.task&&!/^IG Story ·/.test(tA.task))patch.task=tA.task;
+      if(Object.keys(patch).length)update(tB.id,patch,0);removeTask(tA.id);t++;}
+    else if(tA&&!tB){const patch={};if(p.image&&!tA.image)patch.image=p.image;if(Object.keys(patch).length)update(tA.id,patch,0);}
+    keep.taskId=task?task.id:"";
+    stories=stories.filter(x=>x.id!==a.id).map(x=>x.id===keep.id?keep:x);
+    await saveStory(keep);if(mode==="live"){try{await db.collection("stories").doc(a.id).delete();}catch(e){}}
+    if(keep.taskId)igStoryToTask(keep);n++;}
+  if(mode!=="live")saveStoriesLocal();render();return {n,t};}
+let stMergeMsg="";
+document.addEventListener("click",async e=>{if(!e.target.closest)return;
+  const m=e.target.closest("#stMerge");if(m&&!readOnly){m.disabled=true;m.textContent="Merging…";const r=await stMergeDupes();stMergeMsg=`Merged ${r.n} stor${r.n===1?"y":"ies"}${r.t?` and ${r.t} doubled task${r.t===1?"":"s"}`:""}. Each one now has its picture and its stats.`;if(sideMode==="import")renderSide();return;}
+  if(e.target.closest("[data-stcsv]")){if(sideMode!=="import")openSide("import");$("stFile").value="";$("stFile").click();return;}});
+function stBacklogHTML(){const pics=stories.filter(s=>s.image&&!stHas(s)).length;const {pairs,off}=stDupPairs();
+  const offTxt=off?` Meta's file was ${Math.abs(off)%60?Math.abs(off/60).toFixed(1):Math.abs(off/60)} hour${Math.abs(off)===60?"":"s"} ${off>0?"behind":"ahead of"} Instagram's download, so the times are lined up for you.`:"";
+  return `<section class="d-sec st-backlog"><h3>IG Stories backlog <span>${stories.length} stor${stories.length===1?"y":"ies"}</span></h3>
+    <ol class="st-steps"><li><b>Step 1 · Instagram download (ZIP)</b> brings in every past story with its picture. <a href="#arcSec" class="inline-link" data-arcjump>Go to step 1 ↓</a></li><li><b>Step 2 · Meta stats (CSV)</b> adds views, reach and interactions to those same stories. You can choose several CSV files at once. <button type="button" class="inline-link" data-stcsv>Choose Meta CSV files</button></li></ol>
+    ${pics?`<p class="hint">${pics} stor${pics===1?"y has":"ies have"} a picture but no stats yet${pairs.length?"":". Add the Meta CSV for those dates and they'll attach automatically"}.</p>`:""}
+    ${pairs.length?`<div class="st-merge"><p><b>${pairs.length} stor${pairs.length===1?"y was":"ies were"} doubled</b>: once from the Instagram download (with the picture) and once from the Meta CSV (with the stats).${offTxt} Merging keeps one story and one task for each, with the picture, the stats and anything you filled in.</p><button type="button" class="btn primary" id="stMerge">Merge ${pairs.length} doubled stor${pairs.length===1?"y":"ies"}</button></div>`:stMergeMsg?`<p class="idea-note">✓ ${esc(stMergeMsg)}</p>`:""}
+  </section>`;}
+document.addEventListener("click",e=>{const j=e.target.closest&&e.target.closest("[data-arcjump]");if(!j)return;e.preventDefault();const s=$("arcSec");if(s)s.scrollIntoView({block:"start",behavior:"smooth"});});
+
 /* ---------- Archived stories from Instagram's "Download your information" ZIP ----------
    Reads only the parts it needs straight from the ZIP (works with multi-GB downloads and split parts),
    finds stories.json, then saves a small preview of each story so it never expires. */
@@ -3992,9 +4047,9 @@ function arcHTML(){let b="";
     b=`<p class="st-sum"><b>${all.length}</b> archived stories found${all.length?` · ${fmtLong(all[0].date)} – ${fmtLong(all[all.length-1].date)}`:""}</p>
       <label class="arc-yr">Import stories from <select class="pick neutral" id="arcYr"${arc.busy?" disabled":""}><option value="">All years</option>${arc.years.map(y=>`<option value="${y}"${y===yr?" selected":""}>${y} on</option>`).join("")}</select></label>
       <p class="hint">${have?`${have} already have a picture · `:""}${match?`${match} are already in your planner and will get their picture · `:""}${neu} new${miss?` · ${miss} picture${miss===1?"":"s"} not in these files (choose all the ZIP parts)`:""}</p>
-      ${arc.finished?`<p class="idea-note"><b>Saved ${arc.done-(arc.fail||0)} archived stor${arc.done-(arc.fail||0)===1?"y":"ies"}.</b>${arc.fail?` ${arc.fail} picture${arc.fail===1?"":"s"} couldn't be read (often HEIC photos or unusual videos); those stories were still added.`:""} Instagram's download has no views, so add stats with the CSV below.</p>`:""}
+      ${arc.finished?`<p class="idea-note"><b>Saved ${arc.done-(arc.fail||0)} archived stor${arc.done-(arc.fail||0)===1?"y":"ies"}.</b>${arc.fail?` ${arc.fail} picture${arc.fail===1?"":"s"} couldn't be read (often HEIC photos or unusual videos); those stories were still added.`:""} Instagram's download has no views. <button type="button" class="inline-link" data-stcsv>Next: add the Meta stats CSV files →</button></p>`:""}
       ${arc.busy?`<button class="btn" id="arcStop">Stop · <span id="arcProg">${arc.done||0}/${arc.total}</span></button>`:`<button class="btn primary" id="arcGo"${!todo||readOnly?" disabled":""}>${todo?`Save ${todo} stor${todo===1?"y":"ies"} with pictures`:"Everything here is already saved ✓"}</button>`}`;}
-  return `<section class="d-sec arc-sec"><h3>Archived stories <span>from your Instagram download</span></h3>
+  return `<section class="d-sec arc-sec" id="arcSec"><h3>Step 1 · Instagram download (ZIP) <span>past stories with pictures</span></h3>
     <ol class="st-steps"><li>In Instagram, go to <b>Accounts Center → Your information and permissions → Download your information</b>.</li><li>Choose your Instagram account, <b>Some of your information → Content</b> (Stories is inside it), format <b>JSON</b>, media quality <b>Lower</b>, date range <b>All time</b>.</li><li>When the email arrives, download every ZIP part. Don't unzip them.</li></ol>
     <button class="btn" id="arcPick"${readOnly||(arc&&arc.busy)?" disabled":""}>Choose ZIP file${arc&&arc.names?`s · ${esc(arc.names.length===1?arc.names[0]:arc.names.length+" parts")}`:"s"}</button>
     <p class="hint">A small picture of each story is saved in your planner so it never expires. Stories that are already here (synced or from the CSV) get their picture added instead of being doubled.</p>${b}</section>`;}
@@ -4022,9 +4077,11 @@ function jsonTable(data){
 async function doImport(){
   if(!imp||imp.busy||readOnly)return;const {out}=impBuild();if(!out.length)return;
   const byId=new Map(stories.map(s=>[s.id,s]));
-  const tmin=x=>{const m=/^(\d\d):(\d\d)/.exec(x||"");return m?+m[1]*60+ +m[2]:null;};
-  out.forEach(s=>{if(byId.has(s.id))return;const t=tmin(s.time);const a=t==null?null:stories.find(x=>x.src==="archive"&&x.date===s.date&&tmin(x.time)!=null&&Math.abs(tmin(x.time)-t)<=2);if(a){s.id=a.id;s.src="archive";}});
-  const items=out.map(s=>{const old=byId.get(s.id);if(!old)return s;["taskId","image","thumbUrl","type"].forEach(k=>{if(old[k]&&!s[k])s[k]=old[k];});return s;});
+  const alias=new Map();stories.forEach(x=>(x.alias||[]).forEach(a=>alias.set(a,x.id)));
+  out.forEach(s=>{if(!byId.has(s.id)&&alias.has(s.id)){s._orig=s.id;s.id=alias.get(s.id);}});
+  {const ids=new Set(out.map(o=>o.id));const A=out.filter(s=>!byId.has(s.id)),B=stories.filter(x=>x.image&&!ids.has(x.id));stPair(A,B).pairs.forEach(([s,b])=>{s._orig=s.id;s.id=b.id;s.src=b.src||s.src;});}
+  out.forEach(s=>{if(s._orig){const b=byId.get(s.id);s.alias=[...new Set(((b&&b.alias)||[]).concat(s._orig))].slice(-8);delete s._orig;}});
+  const items=out.map(s=>{const old=byId.get(s.id);if(!old)return s;["taskId","image","thumbUrl","type","src"].forEach(k=>{if(old[k]&&!s[k])s[k]=old[k];});if(s.alias&&old.image){s.date=old.date;s.time=old.time;}return s;});
   imp.busy=true;imp.finished=false;imp.done=0;imp.fail=0;imp.total=items.length;renderSide();
   if(mode!=="live"){items.forEach(s=>byId.set(s.id,s));stories=[...byId.values()];saveStoriesLocal();imp.done=items.length;}
   else{let i=0;const worker=async()=>{while(i<items.length){const s=items[i++];try{await db.collection("stories").doc(s.id).set(storyDoc(s));}catch(e){imp.fail++;}imp.done++;const p=$("stProg");if(p)p.textContent=imp.done+"/"+imp.total;}};await Promise.all(Array.from({length:6},worker));}
