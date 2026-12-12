@@ -599,7 +599,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .rv-bulk{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff}
 .rv-bulk:not(.on) .btn{color:var(--ink)}
 .rv-bulk.on{position:sticky;top:6px;z-index:6;background:#F7E1EA;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.rv-bulk:not(.on) .rv-bf,.rv-bulk:not(.on) [data-rvapply],.rv-bulk:not(.on) [data-rvaddsel],.rv-bulk:not(.on) [data-rvskipsel],.rv-bulk:not(.on) [data-rvnone]{display:none}
+.rv-bulk:not(.on) .rv-bf,.rv-bulk:not(.on) [data-rvapply],.rv-bulk:not(.on) [data-rvaddsel],.rv-bulk:not(.on) [data-rvskipsel],.rv-bulk:not(.on) [data-rvnone],.rv-bulk:not(.on) [data-rvbclear]{display:none}
 .rv-bn{font-size:13px;font-weight:600}.rv-bf{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rv-dest{width:150px;height:30px;background:#fff;border:1px solid var(--line)!important}
 .rv-grp{margin:0 0 14px;overflow:visible}
@@ -3187,8 +3187,8 @@ function yRanges(mode,q){
   if(mode==="year")return{cur:[ymd(y,0,1),ymd(y,11,31)],prev:[ymd(y-1,0,1),ymd(y-1,11,31)],label:String(y),plabel:String(y-1)};
   if(mode==="q"){const py=q?y:y-1,pq=q?q-1:3;
     return{cur:[firstOf(y,q*3),addDays(firstOf(y,q*3+3),-1)],prev:[firstOf(py,pq*3),addDays(firstOf(py,pq*3+3),-1)],label:"Q"+(q+1)+" "+y,plabel:"Q"+(pq+1)+" "+py};}
-  const n=+mode,s=addDays(TODAY,-(n-1));
-  return{cur:[s,TODAY],prev:[addDays(s,-n),addDays(s,-1)],label:"Last "+n+" days",plabel:"the "+n+" days before"};
+  const end=ymd(y,11,31)<TODAY?ymd(y,11,31):TODAY;const n=+mode,s=addDays(end,-(n-1));const past=end!==TODAY;
+  return{cur:[s,end],prev:[addDays(s,-n),addDays(s,-1)],label:past?"Last "+n+" days of "+y:"Last "+n+" days",plabel:"the "+n+" days before",end};
 }
 let tRange="year",tQuarter=yQuarter,tRank="er";
 $("ytQ").value=String(tQuarter);
@@ -3327,7 +3327,7 @@ function renderYearAnalytics(){
   document.querySelectorAll("#yaSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.yr===yRange)));
   $("yaQ").hidden=yRange!=="q";
   $("yaTitle").textContent=R.label;
-  $("yaSub").textContent=`${fmtLong(R.cur[0])} – ${fmtLong(R.cur[1])}, compared with ${R.plabel} (${fmtLong(R.prev[0])} – ${fmtLong(R.prev[1])}).${/^\d+$/.test(yRange)?" Day ranges count back from today.":""}`;
+  $("yaSub").textContent=`${fmtLong(R.cur[0])} – ${fmtLong(R.cur[1])}, compared with ${R.plabel} (${fmtLong(R.prev[0])} – ${fmtLong(R.prev[1])}).${/^\d+$/.test(yRange)?(R.end&&R.end!==TODAY?" Day ranges count back from "+fmtLong(R.end)+", the end of "+YEARS[yi]+".":" Day ranges count back from today."):""}`;
   const tiles=`<div class="cmp-tiles">`+
     cmpTile("t-blue","Posts planned",c.total,p.total,fmtCount)+
     cmpTile("t-green","Published",c.published,p.published,fmtCount)+
@@ -3822,7 +3822,7 @@ function stBulkHTML(list){if(!stSelMode)return "";
   const sel=list.filter(s=>stSel.has(s.id));const un=sel.filter(s=>!stLinked(s)).length,ln=sel.length-un;const B=stBulk;
   return `<div class="st-bulk" role="region" aria-label="Edit selected stories">
     <div class="st-bulk-top"><b>${sel.length} selected</b><span class="muted">${un} new · ${ln} already tasks</span>
-      <button type="button" class="inline-link" data-stselall="new">Select all new</button><button type="button" class="inline-link" data-stselall="all">Select all</button><button type="button" class="inline-link st-bfold" data-stbfold>${stBulkMin?"Show fields ▾":"Hide fields ▴"}</button>${sel.length?`<button type="button" class="inline-link" data-stselall="none">Clear</button>`:""}</div>
+      <button type="button" class="inline-link" data-stselall="new">Select all new</button><button type="button" class="inline-link" data-stselall="all">Select all</button><button type="button" class="inline-link" data-stbclear>Clear fields</button><button type="button" class="inline-link st-bfold" data-stbfold>${stBulkMin?"Show fields ▾":"Hide fields ▴"}</button>${sel.length?`<button type="button" class="inline-link" data-stselall="none">Clear</button>`:""}</div>
     <div class="st-acts">${un?`<button type="button" class="btn sm primary" data-stmake${B.group&&!(B.group==="misc"&&!B.dest&&!B.repost)?"":" disabled"}>Make ${un} task${un===1?"":"s"}</button>`:""}${(()=>{const ns=sel.filter(s=>!stLinked(s)&&stSuggest(s.date)).length;return ns?`<button type="button" class="btn sm primary" data-stmakesug>💡 Make ${un} with suggestions${ns<un?` (${ns} have one)`:""}</button>`:"";})()}${un?`<button type="button" class="btn sm" data-stskipsel>Skip ${un}</button>`:""}${ln?`<button type="button" class="btn sm" data-stapply>Apply to ${ln} existing task${ln===1?"":"s"}</button>`:""}${!sel.length?`<span class="muted" style="font-size:12px">Tick stories above to edit them together.</span>`:""}${un&&!B.group?`<span class="muted" style="font-size:12px">Pick a content group to make tasks.</span>`:""}${un&&(!B.pillar||!B.effort)?`<span class="st-needtxt st-soft">Tip: pick a Pillar and Effort too, and these tasks won't need a second pass in Content tasks.</span>`:""}${un&&B.group==="misc"&&!B.dest&&!B.repost?`<span class="st-needtxt">Travel Misc tasks need a destination (or tick Repost), so they don't come back in Content task review.</span>`:""}</div>
     ${stBulkMin?"":`    <div class="st-bulk-grid">
       <label>Content group<select class="pick neutral" data-stb="group"><option value="">${un?"Pick group":"Keep as is"}</option>${GROUPS.map(g=>`<option value="${g.key}"${B.group===g.key?" selected":""}>${esc(g.name)}</option>`).join("")}</select></label>
@@ -3849,6 +3849,7 @@ function stBulkRun(make){
 }
 function stRefresh(){if(sideMode)renderSide();else if(openDay)renderDayDrawer();else if(stPageOn())renderStoriesPage();}
 document.addEventListener("click",e=>{if(!drawer.contains(e.target)&&!(e.target.closest&&e.target.closest("#stPage")))return;
+  if(e.target.closest("[data-stbclear]")){stBulk={group:"",pillar:"",effort:"",dest:"",format:"",aerial:false,repost:false,status:"Published"};stMsg="";stRefresh();return;}
   if(e.target.closest("[data-stbfold]")){stBulkMin=!stBulkMin;try{localStorage.setItem("blyssful-st-bfold",stBulkMin?"1":"0");}catch(x){}stRefresh();return;}
   if(e.target.closest("[data-stselmode]")){stSelMode=!stSelMode;stSel.clear();stMsg="";stRefresh();return;}
   const sa=e.target.closest("[data-stselall]");if(sa){const vis=stOn()?stPanelList().map(x=>x.id):Array.from(drawer.querySelectorAll("[data-stpick]")).map(x=>x.dataset.stpick);stSel.clear();if(sa.dataset.stselall!=="none")vis.forEach(id=>{const s=stories.find(x=>x.id===id);if(s&&(sa.dataset.stselall==="all"||!stDone(s)))stSel.add(id);});stMsg="";stRefresh();return;}
@@ -6412,7 +6413,7 @@ function renderReview(kind){const box=$(kind==="tasks"?"prodReview":"prodSyncs")
       <select class="pick neutral" data-rvv="yr" aria-label="Year">${opt(yrs,V.yr,"All years")}</select>
       <label class="cl-sort">Sort <select class="pick neutral" data-rvv="sort">${[["new","Newest"],["old","Oldest"],["views","Most views"],["az","A–Z"]].map(([v,l])=>`<option value="${v}"${V.sort===v?" selected":""}>${l}</option>`).join("")}</select></label>
       ${kind==="tasks"?`<label class="tc-tog"><input type="checkbox" data-rvarc${V.arc?" checked":""}><span>Include archived</span></label>`:""}</div>
-    ${readOnly?"":`<div class="rv-bulk${n?" on":""}" id="rvBulk"><span class="rv-bn"><b>${n}</b> selected</span><button type="button" class="btn sm" data-rvallshown>Select all shown</button><button type="button" class="btn sm" data-rvnone>Clear</button>
+    ${readOnly?"":`<div class="rv-bulk${n?" on":""}" id="rvBulk"><span class="rv-bn"><b>${n}</b> selected</span><button type="button" class="btn sm" data-rvallshown>Select all shown</button><button type="button" class="btn sm" data-rvnone>Clear</button><button type="button" class="btn sm" data-rvbclear>Clear fields</button>
       <span class="rv-bf"><select class="pick neutral" data-rvb="group" aria-label="Set page">${opt(GROUPS.map(g=>({v:g.key,l:g.name})),"","Page")}</select><select class="pick neutral" data-rvb="pillar">${opt(PILLARS,"","Pillar")}</select><select class="pick neutral" data-rvb="effort">${opt(EFFORTS,"","Effort")}</select><select class="pick neutral" data-rvb="aspect">${opt(ASPECTS,"","Content format")}</select>
       <input class="cell-in rv-dest" data-rvb="dest" data-multi placeholder="Destination" autocomplete="off" aria-label="Destination for selected"><select class="pick neutral" data-rvb="aerial"><option value="">🚁 Aerial…</option><option value="1">🚁 Aerial: yes</option><option value="0">🚁 Aerial: no</option></select></span>
       <button type="button" class="btn sm primary" data-rvapply>Apply to selected</button>${kind==="syncs"?`<button type="button" class="btn sm primary" data-rvaddsel>Add selected as tasks</button><button type="button" class="btn sm" data-rvskipsel>Skip selected</button>`:""}</div>`}
@@ -6452,6 +6453,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
   const mo=t.closest("[data-rvmore]");if(mo){rvView[k].n[mo.dataset.rvmore]=(rvView[k].n[mo.dataset.rvmore]||40)+40;renderReview(k);return;}
   if(t.closest("[data-rvallshown]")){document.querySelectorAll(`#${k==="tasks"?"prodReview":"prodSyncs"} [data-rvpick]`).forEach(c=>rvPick[k].add(c.dataset.rvpick));rvBulkSync();return;}
   if(t.closest("[data-rvnone]")){rvPick[k].clear();rvBulkSync();return;}
+  if(t.closest("[data-rvbclear]")){const box=$("rvBulk");if(box)box.querySelectorAll("[data-rvb]").forEach(c=>{c.value="";if(c.tagName==="SELECT")c.selectedIndex=0;});return;}
   if(t.closest("[data-rvapply]")&&!readOnly){const box=$("rvBulk");const vals={};box.querySelectorAll("[data-rvb]").forEach(c=>{if(c.value!=="")vals[c.dataset.rvb]=c.dataset.rvb==="aerial"?c.value==="1":c.value.trim();});
     if(!Object.keys(vals).length){tvToast("Pick at least one field to set");return;}if(!rvPick[k].size){tvToast("Tick some posts first");return;}
     const keys=[...rvPick[k]];keys.forEach(key=>Object.keys(vals).forEach(f=>rvSet(k,key,f,vals[f])));let doneN=0;if(k==="tasks")keys.forEach(id=>{const r=rows.find(x=>x.id===id);if(r&&!rvMissing(r).length){doneN++;rvPick.tasks.delete(id);}});tvToast(`Updated ${keys.length} ${k==="tasks"?"task":"post"}${keys.length===1?"":"s"}${doneN?` · ${doneN} complete and off the list`:""}`);renderReview(k);rvMenuCounts();return;}
