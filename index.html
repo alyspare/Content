@@ -1529,6 +1529,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .rv-soc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.rv-soc .recap-msg{color:var(--on-bg);font-size:12.5px}
 .pil-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.rp-ck{margin-left:10px;font-weight:600}.pil-cell .rp-ck{margin-left:0}
 .arc-yr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:6px 0}.arc-sec .btn{margin-top:4px}
+.st-yrs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.st-yrs .rv-pchip{color:var(--ink);background:var(--wash);padding:0 12px;border-color:var(--line)}.st-yrs .rv-pchip.on{background:var(--ink);color:#fff}.st-newonly{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--ink)}
 /* ===== iPhone (≤640px) QC pass ===== */
 @media (max-width:640px){
   .top{flex-wrap:nowrap!important;gap:8px;padding:14px 0 8px}
@@ -3733,7 +3734,7 @@ function saveStoriesLocal(){try{localStorage.setItem(SKEY,JSON.stringify(stories
 function loadStoriesLocal(){try{const v=JSON.parse(localStorage.getItem(SKEY)||"null");return Array.isArray(v)?v:[];}catch(e){return [];}}
 async function saveStory(s){if(mode!=="live"){saveStoriesLocal();return;}try{await db.collection("stories").doc(s.id).set(storyDoc(s));}catch(e){}}
 function storyStats(a,b){const l=stories.filter(s=>s.date>=a&&s.date<=b);return{n:l.length,views:l.reduce((t,s)=>t+num(s.views),0),inter:l.reduce((t,s)=>t+num(s.inter),0),list:l};}
-const stBtns=(a,b,label)=>`<div class="st-acts"><button class="btn sm" data-stimport>${igConn&&IG_LIVE?`Instagram sync${igpPending().length?` · ${igpPending().length} to review`:""}`:"Import IG Stories"}</button>${stories.length?`<button class="btn sm" data-stbrowse data-a="${a}" data-b="${b}" data-l="${esc(label)}">Browse stories</button>`:""}</div>`;
+const stBtns=(a,b,label)=>`<div class="st-acts"><button class="btn sm" data-stimport>${igConn&&IG_LIVE?`Instagram sync${igpPending().length?` · ${igpPending().length} to review`:""}`:"Import IG Stories"}</button>${stories.length?`<button class="btn sm" data-stbrowse data-a="${a}" data-b="${b}" data-l="${esc(label)}">Browse stories</button><button class="btn sm" data-stbrowse data-a="0000-01-01" data-b="9999-12-31" data-l="All time">All stories</button>`:""}</div>`;
 function storiesYearHTML(R){
   const c=storyStats(R.cur[0],R.cur[1]),p=storyStats(R.prev[0],R.prev[1]);
   let table="";
@@ -3753,11 +3754,11 @@ function storiesRailHTML(y,m){
 }
 function storyRowHTML(s){
   const linked=s.taskId&&rows.some(r=>r.id===s.taskId);const u=safeUrl(s.link);
-  return `<li class="st-row${stSelMode?" st-selmode":""}${stSel.has(s.id)?" sel":""}">${stSelMode?`<label class="st-cb"><input type="checkbox" data-stpick="${s.id}"${stSel.has(s.id)?" checked":""} aria-label="Select story from ${fmtDate(s.date)}"></label>`:""}<div class="st-when">${s.image||s.thumbUrl?`<img class="st-thumb" src="${esc(s.image?imgSrc(s.image):s.thumbUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<b>${fmtDate(s.date)}</b><span>${esc(s.time||"")}</span></div>
-    <div class="st-nums"><span><b>${fmtNum(s.views)||0}</b> views</span><span><b>${fmtNum(s.inter)||0}</b> interactions</span><span class="muted">${num(s.likes)} likes · ${num(s.replies)} replies · ${num(s.shares)} shares${num(s.profile)?" · "+num(s.profile)+" profile":""}</span>${s.desc?`<span class="st-desc">${esc(s.desc)}</span>`:""}</div>
+  return `<li class="st-row${stSelMode?" st-selmode":""}${stSel.has(s.id)?" sel":""}">${stSelMode?`<label class="st-cb"><input type="checkbox" data-stpick="${s.id}"${stSel.has(s.id)?" checked":""} aria-label="Select story from ${fmtDate(s.date)}"></label>`:""}<div class="st-when">${s.image||s.thumbUrl?`<img class="st-thumb" src="${esc(s.image?imgSrc(s.image):s.thumbUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<b>${fmtDate(s.date)}${s.date.slice(0,4)!==TODAY.slice(0,4)?", "+s.date.slice(0,4):""}</b><span>${esc(s.time||"")}</span></div>
+    <div class="st-nums"><span><b>${fmtNum(s.views)||0}</b> views</span><span><b>${fmtNum(s.inter)||0}</b> interactions</span><span class="muted">${num(storyLikes(s))} likes · ${num(s.replies)} replies · ${num(s.shares)} shares${num(s.profile)?" · "+num(s.profile)+" profile":""}</span>${s.desc?`<span class="st-desc">${esc(s.desc)}</span>`:""}</div>
     <div class="st-act">${u?`<a class="post-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Open story">&#8599;</a>`:""}${linked?`<button class="btn sm" data-opentask="${s.taskId}">Open task</button>`:readOnly?"":`<button class="btn sm" data-mktask="${s.id}">Make task</button>`}</div></li>`;
 }
-let stSelMode=false,stSel=new Set(),stBulk={group:"",pillar:"",dest:"",format:"",aerial:false,status:"Published"},stMsg="";
+let stSelMode=false,stSel=new Set(),stBulk={group:"",pillar:"",dest:"",format:"",aerial:false,repost:false,status:"Published"},stMsg="";
 function storyTaskFields(s){return{task:s.desc?s.desc.slice(0,80):"IG Story · "+fmtDate(s.date),date:s.date,time:s.time||"",platform:"IGS",format:s.type==="Video"?"Short video":s.type==="Photo"?"Photo":"Short video",status:"Published",link:s.link||"",image:s.image||"",pipe:Object.assign({},PIPE_DONE),
   metrics:{views:s.views||null,reach:s.reach||s.views||null,totalInter:s.inter||null,likes:s.likes||null,comments:s.replies||null,shares:s.shares||null,profile:s.profile||null,follows:s.follows||null}};}
 const stLinked=s=>!!(s.taskId&&rows.some(r=>r.id===s.taskId));
@@ -3774,6 +3775,7 @@ function stBulkHTML(list){if(!stSelMode)return "";
       <label>Destination<input class="cell-in" data-stb="dest" value="${esc(B.dest)}" placeholder="Keep as is"></label>
       <label>Status<select class="pick neutral" data-stb="status">${STATUSES.map(x=>`<option${B.status===x.key?" selected":""}>${esc(x.key)}</option>`).join("")}</select></label>
       <label class="st-aer"><input type="checkbox" data-stb="aerial"${B.aerial?" checked":""}> 🚁 Aerial</label>
+      <label class="st-aer"><input type="checkbox" data-stb="repost"${B.repost?" checked":""}> Repost</label>
     </div>
     <div class="st-acts">${un?`<button type="button" class="btn sm primary" data-stmake${B.group?"":" disabled"}>Make ${un} task${un===1?"":"s"}</button>`:""}${ln?`<button type="button" class="btn sm" data-stapply>Apply to ${ln} existing task${ln===1?"":"s"}</button>`:""}${!sel.length?`<span class="muted" style="font-size:12px">Tick stories above to edit them together.</span>`:""}${un&&!B.group?`<span class="muted" style="font-size:12px">Pick a content group to make tasks.</span>`:""}</div>
     ${stMsg?`<p class="hint" style="margin:6px 0 0">✓ ${esc(stMsg)}</p>`:""}
@@ -3782,9 +3784,9 @@ function stBulkRun(make){
   const sel=stories.filter(s=>stSel.has(s.id));const B=stBulk;let n=0;
   sel.forEach(s=>{
     if(!stLinked(s)){if(!make||!B.group)return;const f=storyTaskFields(s);
-      const r=newTask(B.group,Object.assign(f,{status:B.status||"Published",pillar:B.pillar||"",dest:B.dest||groupOf(B.group).def||"",aerial:!!B.aerial,format:B.format||f.format}));
+      const r=newTask(B.group,Object.assign(f,{status:B.status||"Published",pillar:B.pillar||"",dest:B.dest||groupOf(B.group).def||"",aerial:!!B.aerial,repost:!!B.repost,format:B.format||f.format}));
       s.taskId=r.id;saveStory(s);n++;}
-    else if(!make){const t=rows.find(r=>r.id===s.taskId);const patch={};if(B.group)patch.group=B.group;if(B.pillar)patch.pillar=B.pillar;if(B.dest)patch.dest=B.dest;if(B.format)patch.format=B.format;if(B.aerial)patch.aerial=true;if(B.status&&B.status!==t.status)patch.status=B.status;
+    else if(!make){const t=rows.find(r=>r.id===s.taskId);const patch={};if(B.group)patch.group=B.group;if(B.pillar)patch.pillar=B.pillar;if(B.dest)patch.dest=B.dest;if(B.format)patch.format=B.format;if(B.aerial)patch.aerial=true;if(B.repost)patch.repost=true;if(B.status&&B.status!==t.status)patch.status=B.status;
       if(Object.keys(patch).length){update(t.id,patch,0);n++;}}
   });
   stMsg=make?`Made ${n} task${n===1?"":"s"} from your stories.`:`Updated ${n} task${n===1?"":"s"}.`;stSel.clear();render();
@@ -3792,7 +3794,7 @@ function stBulkRun(make){
 function stRefresh(){if(sideMode)renderSide();else if(openDay)renderDayDrawer();}
 document.addEventListener("click",e=>{if(!drawer.contains(e.target))return;
   if(e.target.closest("[data-stselmode]")){stSelMode=!stSelMode;stSel.clear();stMsg="";stRefresh();return;}
-  const sa=e.target.closest("[data-stselall]");if(sa){const vis=Array.from(drawer.querySelectorAll("[data-stpick]")).map(x=>x.dataset.stpick);stSel.clear();if(sa.dataset.stselall!=="none")vis.forEach(id=>{const s=stories.find(x=>x.id===id);if(s&&(sa.dataset.stselall==="all"||!stLinked(s)))stSel.add(id);});stMsg="";stRefresh();return;}
+  const sa=e.target.closest("[data-stselall]");if(sa){const vis=sideMode==="stories"?stPanelList().map(x=>x.id):Array.from(drawer.querySelectorAll("[data-stpick]")).map(x=>x.dataset.stpick);stSel.clear();if(sa.dataset.stselall!=="none")vis.forEach(id=>{const s=stories.find(x=>x.id===id);if(s&&(sa.dataset.stselall==="all"||!stLinked(s)))stSel.add(id);});stMsg="";stRefresh();return;}
   if(e.target.closest("[data-stmake]")){stBulkRun(true);stRefresh();return;}
   if(e.target.closest("[data-stapply]")){stBulkRun(false);stRefresh();return;}
 });
@@ -3809,7 +3811,23 @@ function openSide(kind,arg){
   const c=$("dClose");if(c)c.focus({preventScroll:true});
 }
 function renderSide(){ewPopHide();ewFullSync();const sc=($("dScroll")||{}).scrollTop||0;drawer.innerHTML=sideMode==="editwf"?ewHTML():sideMode==="feeddraft"?feedDraftSideHTML():sideMode==="posts"?postsSideHTML():sideMode==="brand"?brandSideHTML():sideMode==="import"?importHTML():sideMode==="library"?libManageHTML():storiesListHTML();const n=$("dScroll");if(n)n.scrollTop=sc;}
+function stPanelList(){const A=sideArg||{};return stories.filter(s=>s.date>=A.a&&s.date<=A.b&&(!A.yr||s.date.startsWith(A.yr))&&(!A.newOnly||!stLinked(s))).sort((x,y)=>(y.date+(y.time||""))<(x.date+(x.time||""))?-1:1);}
+document.addEventListener("click",e=>{if(sideMode!=="stories"||!e.target.closest)return;const A=sideArg||(sideArg={});
+  const y=e.target.closest("[data-styr]");if(y){A.yr=y.dataset.styr;A.n=0;renderSide();return;}
+  if(e.target.closest("[data-stmore]")){A.n=(A.n||100)+100;renderSide();return;}});
+document.addEventListener("change",e=>{if(sideMode==="stories"&&e.target.id==="stNewOnly"){const A=sideArg||(sideArg={});A.newOnly=e.target.checked;A.n=0;renderSide();}});
 function storiesListHTML(){
+  const A=sideArg||{};const {label}=A;const inRange=stories.filter(s=>s.date>=A.a&&s.date<=A.b);const ds=inRange.map(s=>s.date).sort();
+  const a=ds.length&&A.a<ds[0]?ds[0]:A.a,b=ds.length&&A.b>ds[ds.length-1]?ds[ds.length-1]:A.b;
+  const years=[...new Set(ds.map(d=>d.slice(0,4)))].sort().reverse();const lim=A.n||100;
+  const all=stPanelList();const l=all.slice(0,lim);const t={views:all.reduce((x,s)=>x+num(s.views),0),inter:all.reduce((x,s)=>x+num(s.inter),0)};
+  const yc=years.length>1?`<div class="st-yrs"><button type="button" class="rv-pchip${!A.yr?" on":""}" data-styr="">All <b>${inRange.length}</b></button>${years.map(y=>`<button type="button" class="rv-pchip${A.yr===y?" on":""}" data-styr="${y}">${y} <b>${inRange.filter(s=>s.date.startsWith(y)).length}</b></button>`).join("")}</div>`:"";
+  return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>Stories · ${esc(label||"")}</span><span class="pill t-pink">${all.length}</span></div><button class="icon-btn" id="dClose" aria-label="Close stories">&times;</button></div>
+    <div class="d-scroll" id="dScroll"><p class="st-sum"><b>${fmtNum(t.views)||0}</b> views · <b>${fmtNum(t.inter)||0}</b> interactions${ds.length?` · ${fmtLong(a)} – ${fmtLong(b)}`:""}</p>${yc}
+    <label class="tc-tog st-newonly"><input type="checkbox" id="stNewOnly"${A.newOnly?" checked":""}><span>Only stories that aren't tasks yet</span></label>
+    ${all.length?`<div class="st-acts" style="margin:0 0 10px">${stSelBtn()}<span class="muted" style="font-size:12px;align-self:center">${all.filter(x=>!stLinked(x)).length} not made into tasks yet</span></div>${stBulkHTML(all)}<ul class="st-list">${l.map(storyRowHTML).join("")}</ul>${all.length>lim?`<div class="rv-more"><button type="button" class="btn sm" data-stmore>Show 100 more (${all.length-lim} more)</button></div>`:""}`:`<p class="empty">${A.newOnly?"Every story here is already a task ✓":"No stories in this period."}</p>`}</div>`;
+}
+function storiesListHTML_old(){
   const {a,b,label}=sideArg||{};const l=stories.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(y.date+(y.time||""))<(x.date+(x.time||""))?-1:1);const t=storyStats(a,b);
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>Stories · ${esc(label||"")}</span><span class="pill t-pink">${l.length}</span></div><button class="icon-btn" id="dClose" aria-label="Close stories">&times;</button></div>
     <div class="d-scroll" id="dScroll"><p class="st-sum"><b>${fmtNum(t.views)||0}</b> views · <b>${fmtNum(t.inter)||0}</b> interactions · ${fmtLong(a)} – ${fmtLong(b)}</p>
