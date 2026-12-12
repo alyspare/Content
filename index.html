@@ -1569,6 +1569,9 @@ a.btn.primary{color:#fff}a.btn:hover{text-decoration:none}
 .st-need input{box-shadow:0 0 0 2px #EC8A35}.st-needtxt{font-size:12px;color:#B4561A;font-weight:600}
 @media (max-width:640px){.inbox-tabs a{font-size:13px;padding:8px 9px}}
 .st-want select{box-shadow:0 0 0 2px #F3C58F}.st-soft{color:var(--muted);font-weight:500}
+/* bulk Destination: blue when it will be applied, gray placeholder when it won't */
+.st-bulk-grid [data-stb="dest"],.rv-bf [data-rvb="dest"]{color:var(--muted)}
+.st-bulk-grid [data-stb="dest"]:not(:placeholder-shown),.rv-bf [data-rvb="dest"]:not(:placeholder-shown){color:#1F5FAD;font-weight:700;background:#EEF4FC;border-color:#B9D0EE}
 /* ===== iPhone (≤640px) QC pass ===== */
 @media (max-width:640px){
   .top{flex-wrap:nowrap!important;gap:8px;padding:14px 0 8px}
@@ -3849,7 +3852,7 @@ function stBulkRun(make){
 }
 function stRefresh(){if(sideMode)renderSide();else if(openDay)renderDayDrawer();else if(stPageOn())renderStoriesPage();}
 document.addEventListener("click",e=>{if(!drawer.contains(e.target)&&!(e.target.closest&&e.target.closest("#stPage")))return;
-  if(e.target.closest("[data-stbclear]")){stBulk={group:"",pillar:"",effort:"",dest:"",format:"",aerial:false,repost:false,status:"Published"};stMsg="";stRefresh();return;}
+  if(e.target.closest("[data-stbclear]")){ewPopHide();stBulk={group:"",pillar:"",effort:"",dest:"",format:"",aerial:false,repost:false,status:"Published"};stMsg="";stRefresh();return;}
   if(e.target.closest("[data-stbfold]")){stBulkMin=!stBulkMin;try{localStorage.setItem("blyssful-st-bfold",stBulkMin?"1":"0");}catch(x){}stRefresh();return;}
   if(e.target.closest("[data-stselmode]")){stSelMode=!stSelMode;stSel.clear();stMsg="";stRefresh();return;}
   const sa=e.target.closest("[data-stselall]");if(sa){const vis=stOn()?stPanelList().map(x=>x.id):Array.from(drawer.querySelectorAll("[data-stpick]")).map(x=>x.dataset.stpick);stSel.clear();if(sa.dataset.stselall!=="none")vis.forEach(id=>{const s=stories.find(x=>x.id===id);if(s&&(sa.dataset.stselall==="all"||!stDone(s)))stSel.add(id);});stMsg="";stRefresh();return;}
@@ -3858,9 +3861,13 @@ document.addEventListener("click",e=>{if(!drawer.contains(e.target)&&!(e.target.
 });
 document.addEventListener("change",e=>{if(!drawer.contains(e.target)&&!(e.target.closest&&e.target.closest("#stPage")))return;
   const pk=e.target.closest("[data-stpick]");if(pk){if(pk.checked)stSel.add(pk.dataset.stpick);else stSel.delete(pk.dataset.stpick);stMsg="";stRefresh();const n=document.querySelector(`[data-stpick="${pk.dataset.stpick}"]`);if(n&&refocusOk(n))n.focus({preventScroll:true});return;}
-  const f=e.target.dataset&&e.target.dataset.stb;if(f){stBulk=Object.assign({},stBulk,{[f]:e.target.type==="checkbox"?e.target.checked:e.target.value});stRefresh();}
+  const f=e.target.dataset&&e.target.dataset.stb;if(f){stBulk=Object.assign({},stBulk,{[f]:e.target.type==="checkbox"?e.target.checked:e.target.value});if(f==="dest")stBulkLite();else stRefresh();}
 });
-document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.stb;if(f==="dest")stBulk=Object.assign({},stBulk,{dest:e.target.value});});
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.stb;if(f==="dest"){stBulk=Object.assign({},stBulk,{dest:e.target.value});stBulkLite();}});
+/* typing a destination updates the buttons in place (a full redraw here would swallow the next tap, like Clear fields) */
+function stBulkLite(){const B=stBulk,box=document.querySelector(".st-bulk");if(!box)return;const need=B.group==="misc"&&!B.dest&&!B.repost;
+  const mk=box.querySelector("[data-stmake]");if(mk)mk.disabled=!B.group||need;const lab=box.querySelector('[data-stb="dest"]');if(lab&&lab.parentElement)lab.parentElement.classList.toggle("st-need",need);
+  box.querySelectorAll(".st-needtxt:not(.st-soft)").forEach(x=>{x.hidden=!need;});}
 function dayStoriesHTML(d){const l=stories.filter(s=>s.date===d).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);if(!l.length)return "";const t=storyStats(d,d);
   return `<section class="d-sec"><h3>Instagram Stories <span>${l.length} · ${fmtNum(t.views)||0} views · ${fmtNum(t.inter)||0} interactions</span></h3>${l.length>1||stSelMode?`<div class="st-acts" style="margin:0 0 8px">${stSelBtn()}</div>`:""}<ul class="st-list">${l.map(storyRowHTML).join("")}</ul>${stBulkHTML(l)}<p class="hint">Stories count toward the Stories totals. Make one a task only when you want to plan or track it on its own.</p></section>`;}
 function openSide(kind,arg){
@@ -6453,7 +6460,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
   const mo=t.closest("[data-rvmore]");if(mo){rvView[k].n[mo.dataset.rvmore]=(rvView[k].n[mo.dataset.rvmore]||40)+40;renderReview(k);return;}
   if(t.closest("[data-rvallshown]")){document.querySelectorAll(`#${k==="tasks"?"prodReview":"prodSyncs"} [data-rvpick]`).forEach(c=>rvPick[k].add(c.dataset.rvpick));rvBulkSync();return;}
   if(t.closest("[data-rvnone]")){rvPick[k].clear();rvBulkSync();return;}
-  if(t.closest("[data-rvbclear]")){const box=$("rvBulk");if(box)box.querySelectorAll("[data-rvb]").forEach(c=>{c.value="";if(c.tagName==="SELECT")c.selectedIndex=0;});return;}
+  if(t.closest("[data-rvbclear]")){ewPopHide();const box=$("rvBulk");if(box)box.querySelectorAll("[data-rvb]").forEach(c=>{c.value="";if(c.tagName==="SELECT")c.selectedIndex=0;});return;}
   if(t.closest("[data-rvapply]")&&!readOnly){const box=$("rvBulk");const vals={};box.querySelectorAll("[data-rvb]").forEach(c=>{if(c.value!=="")vals[c.dataset.rvb]=c.dataset.rvb==="aerial"?c.value==="1":c.value.trim();});
     if(!Object.keys(vals).length){tvToast("Pick at least one field to set");return;}if(!rvPick[k].size){tvToast("Tick some posts first");return;}
     const keys=[...rvPick[k]];keys.forEach(key=>Object.keys(vals).forEach(f=>rvSet(k,key,f,vals[f])));let doneN=0;if(k==="tasks")keys.forEach(id=>{const r=rows.find(x=>x.id===id);if(r&&!rvMissing(r).length){doneN++;rvPick.tasks.delete(id);}});tvToast(`Updated ${keys.length} ${k==="tasks"?"task":"post"}${keys.length===1?"":"s"}${doneN?` · ${doneN} complete and off the list`:""}`);renderReview(k);rvMenuCounts();return;}
