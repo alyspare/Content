@@ -1528,6 +1528,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 .socm-ev .pick{height:34px;width:100%}
 .rv-soc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.rv-soc .recap-msg{color:var(--on-bg);font-size:12.5px}
 .pil-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.rp-ck{margin-left:10px;font-weight:600}.pil-cell .rp-ck{margin-left:0}
+.arc-yr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:6px 0}.arc-sec .btn{margin-top:4px}
 /* ===== iPhone (≤640px) QC pass ===== */
 @media (max-width:640px){
   .top{flex-wrap:nowrap!important;gap:8px;padding:14px 0 8px}
@@ -3877,6 +3878,7 @@ function importHTML(){
   return `<div class="d-top"><div class="d-crumb"><span class="code-chip p-IGS">IGS</span><span>${(igConn||ttConn)&&IG_LIVE?"Instagram & TikTok sync":"Import Instagram Stories"}</span></div><button class="icon-btn" id="dClose" aria-label="Close import">&times;</button></div>
   <div class="d-scroll" id="dScroll">
     ${igSectionHTML()}${igpSectionHTML()}${ttSectionHTML()}${ytSectionHTML()}
+    ${arcHTML()}
     <section class="d-sec"><h3>1. Export from Meta <span>for older stories</span></h3><ol class="st-steps"><li>On a computer, open Meta Business Suite (business.facebook.com) and go to <b>Insights → Content</b>.</li><li>Filter the content type to <b>Stories</b> (Instagram) and set the date range you want.</li><li>Choose <b>Export data</b>, pick a CSV of the content-level data, and download it.</li></ol>
       <p class="hint">Do this about once a month so no stories are missed. Re-importing an overlapping file is safe: stories already here are updated, not doubled, and any you've made into tasks stay linked.</p></section>
     <section class="d-sec"><h3>2. Choose the file <span>${imp&&imp.name?esc(imp.name):""}</span></h3><button class="btn" id="stPick"${readOnly?" disabled":""}>Choose CSV or JSON file</button></section>
@@ -3898,6 +3900,90 @@ $("stFile").addEventListener("change",async e=>{
   }catch(err){imp={name:f.name,err:"That file couldn't be read. Choose the CSV, or the stories .json file from inside the unzipped download, and try again."};}
   if(sideMode==="import")renderSide();
 });
+/* ---------- Archived stories from Instagram's "Download your information" ZIP ----------
+   Reads only the parts it needs straight from the ZIP (works with multi-GB downloads and split parts),
+   finds stories.json, then saves a small preview of each story so it never expires. */
+let arc=null;
+document.body.insertAdjacentHTML("beforeend",`<input type="file" id="arcFile" accept=".zip,application/zip,application/x-zip-compressed" multiple hidden>`);
+const zU16=(d,o)=>d.getUint16(o,true),zU32=(d,o)=>d.getUint32(o,true),zU64=(d,o)=>d.getUint32(o,true)+d.getUint32(o+4,true)*4294967296;
+async function zBytes(file,start,len){return new DataView(await file.slice(start,start+len).arrayBuffer());}
+async function zipIndex(file){
+  const tailLen=Math.min(file.size,65557);const tail=await zBytes(file,file.size-tailLen,tailLen);let eo=-1;
+  for(let i=tailLen-22;i>=0;i--){if(zU32(tail,i)===0x06054b50){eo=i;break;}}
+  if(eo<0)throw new Error("not a zip");
+  let count=zU16(tail,eo+10),cdSize=zU32(tail,eo+12),cdOff=zU32(tail,eo+16);
+  if(count===0xFFFF||cdSize===0xFFFFFFFF||cdOff===0xFFFFFFFF){ // ZIP64
+    const lo=eo-20;if(lo>=0&&zU32(tail,lo)===0x07064b50){const z64off=zU64(tail,lo+8);const z=await zBytes(file,z64off,56);if(zU32(z,0)===0x06064b50){count=zU64(z,32);cdSize=zU64(z,40);cdOff=zU64(z,48);}}}
+  const cd=await zBytes(file,cdOff,cdSize);const dec=new TextDecoder();const out=[];let p=0;
+  for(let n=0;n<count&&p+46<=cdSize;n++){if(zU32(cd,p)!==0x02014b50)break;
+    const method=zU16(cd,p+10);let comp=zU32(cd,p+20),size=zU32(cd,p+24);const nl=zU16(cd,p+28),xl=zU16(cd,p+30),cl=zU16(cd,p+32);let off=zU32(cd,p+42);
+    const name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+    let x=p+46+nl;const xe=x+xl;while(x+4<=xe){const id=zU16(cd,x),sz=zU16(cd,x+2);if(id===1){let q=x+4;if(size===0xFFFFFFFF){size=zU64(cd,q);q+=8;}if(comp===0xFFFFFFFF){comp=zU64(cd,q);q+=8;}if(off===0xFFFFFFFF){off=zU64(cd,q);}}x+=4+sz;}
+    if(!name.endsWith("/"))out.push({file,name,method,comp,size,off});p+=46+nl+xl+cl;}
+  return out;}
+async function zipRead(e){
+  const lh=await zBytes(e.file,e.off,30);if(zU32(lh,0)!==0x04034b50)throw new Error("bad entry");
+  const start=e.off+30+zU16(lh,26)+zU16(lh,28);const raw=e.file.slice(start,start+e.comp);
+  if(e.method===0)return raw;if(e.method!==8)throw new Error("unsupported compression");
+  if(typeof DecompressionStream==="undefined")throw new Error("this browser can't unzip; update iOS/Safari or use a computer");
+  return await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();}
+function arcStories(json){const out=[];const walk=(v,d)=>{if(d>6||!v||typeof v!=="object")return;if(Array.isArray(v)){v.forEach(x=>walk(x,d+1));return;}
+    if(typeof v.uri==="string"&&v.creation_timestamp){out.push({uri:v.uri,ts:+v.creation_timestamp});return;}Object.keys(v).forEach(k=>walk(v[k],d+1));};walk(json,0);
+  const seen=new Set();return out.filter(s=>{const k=s.uri+"|"+s.ts;if(seen.has(k)||!isFinite(s.ts))return false;seen.add(k);return true;}).sort((a,b)=>a.ts-b.ts);}
+function arcFind(entries,uri){uri=String(uri||"").replace(/^\/+/,"");return entries.find(e=>e.name===uri)||entries.find(e=>e.name.endsWith("/"+uri))||entries.find(e=>uri.length>8&&e.name.endsWith(uri));}
+function arcMatch(L){const tm=x=>{const m=/^(\d\d):(\d\d)/.exec(x||"");return m?+m[1]*60+ +m[2]:null;};const t=tm(L.time);
+  return stories.find(s=>s.date===L.date&&t!=null&&tm(s.time)!=null&&Math.abs(tm(s.time)-t)<=2)||null;}
+async function arcSmall(blob){let src;try{src=await createImageBitmap(blob);}catch(e){src=await loadImg(blob);}const w0=src.width||src.naturalWidth,h0=src.height||src.naturalHeight;if(!w0||!h0)throw new Error("size");
+  const s=Math.min(1,480/Math.max(w0,h0));const c=document.createElement("canvas");c.width=Math.round(w0*s);c.height=Math.round(h0*s);c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.8));}
+function arcVideoThumb(blob){return new Promise((res,rej)=>{const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";const u=URL.createObjectURL(blob);let done=false;
+  const fin=(b,err)=>{if(done)return;done=true;clearTimeout(to);URL.revokeObjectURL(u);v.removeAttribute("src");try{v.load();}catch(e){}err?rej(err):res(b);};
+  v.onloadeddata=()=>{try{v.currentTime=Math.min(0.5,(v.duration||1)/2);}catch(e){fin(null,e);}};
+  v.onseeked=()=>{try{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement("canvas");c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(b=>b?fin(b):fin(null,new Error("encode")),"image/jpeg",0.8);}catch(e){fin(null,e);}};
+  v.onerror=()=>fin(null,new Error("video"));const to=setTimeout(()=>fin(null,new Error("timeout")),20000);v.src=u;});}
+$("arcFile").addEventListener("change",async e=>{const files=[...(e.target.files||[])];if(!files.length)return;
+  arc={busy:true,step:"Reading your download…",names:files.map(f=>f.name)};if(sideMode==="import")renderSide();
+  try{let entries=[];for(const f of files)entries=entries.concat(await zipIndex(f));
+    const js=entries.filter(x=>/(^|\/)stories\.json$/i.test(x.name));
+    if(!js.length){const html=entries.some(x=>/(^|\/)stories\.html$/i.test(x.name));throw new Error(html?"This download is in HTML format. Request a new one and choose JSON as the format.":entries.some(x=>/media\/stories\//.test(x.name))?"Your story files are here, but stories.json is in another part of the download. Choose all the ZIP parts together.":"No stories were found in this file. Make sure the download includes your Instagram content.");}
+    let list=[];for(const j of js){try{list=list.concat(arcStories(JSON.parse(await (await zipRead(j)).text())));}catch(x){}}
+    const seen=new Set();list=list.filter(s=>{const k=s.uri+"|"+s.ts;if(seen.has(k))return false;seen.add(k);return true;});
+    const items=list.map(s=>{const L=ttLocal({create_time:s.ts});const m=L&&arcMatch(L);return L?{uri:s.uri,ts:s.ts,date:L.date,time:L.time,match:m?m.id:"",has:!!(m&&m.image),ent:arcFind(entries,s.uri)}:null;}).filter(Boolean);
+    const years=[...new Set(items.map(x=>x.date.slice(0,4)))].sort();
+    arc={entries,items,years,yr:"",busy:false,names:files.map(f=>f.name)};
+  }catch(err){arc={err:err&&err.message||"That file couldn't be read.",names:files.map(f=>f.name)};}
+  if(sideMode==="import")renderSide();});
+function arcTodo(){if(!arc||!arc.items)return [];return arc.items.filter(x=>(!arc.yr||x.date>=arc.yr+"-01-01")&&!x.has);}
+async function arcRun(){if(!arc||!arc.items||arc.busy||readOnly)return;const todo=arcTodo();arc.busy=true;arc.stop=false;arc.done=0;arc.fail=0;arc.total=todo.length;arc.finished=false;renderSide();
+  let i=0;const worker=async()=>{while(i<todo.length&&!arc.stop){const x=todo[i++];
+      try{let image="",type="";if(x.ent&&assets){const blob=await zipRead(x.ent);const vid=/\.(mp4|mov|m4v)$/i.test(x.ent.name);type=vid?"Video":"Photo";
+          let small=null;try{small=vid?await arcVideoThumb(blob):await arcSmall(blob);}catch(e){small=null;}
+          if(small){const up=await assets.upload(small,{type:"image/jpeg"});urlCache[up.id]=up.url;image=up.id;}}
+        const cur=x.match?stories.find(s=>s.id===x.match):null;
+        const s=cur?Object.assign({},cur,image&&!cur.image?{image}:{},type&&!cur.type?{type}:{}):{id:"ig_arc_"+x.ts,date:x.date,time:x.time,views:0,inter:0,likes:0,replies:0,shares:0,reach:0,image,type,src:"archive"};
+        const k=stories.findIndex(q=>q.id===s.id);if(k>=0)stories[k]=s;else stories.push(s);await saveStory(s);x.has=!!s.image;if(!x.match)x.match=s.id;igStoryToTask(s);if(!image&&x.ent)arc.fail++;
+      }catch(e){arc.fail++;}
+      arc.done++;const pr=$("arcProg");if(pr)pr.textContent=arc.done+"/"+arc.total;}};
+  await Promise.all([worker(),worker()]);arc.busy=false;arc.finished=true;if(mode!=="live")saveStoriesLocal();if(sideMode==="import")renderSide();render();}
+function arcHTML(){let b="";
+  if(arc&&arc.busy&&!arc.items)b=`<p class="hint">⏳ ${esc(arc.step||"Reading…")}</p>`;
+  else if(arc&&arc.err)b=`<p class="photo-note err">${esc(arc.err)}</p>`;
+  else if(arc&&arc.items){const all=arc.items,yr=arc.yr;const inR=all.filter(x=>!yr||x.date>=yr+"-01-01");const have=inR.filter(x=>x.has).length,match=inR.filter(x=>x.match&&!x.has).length,neu=inR.filter(x=>!x.match).length,miss=inR.filter(x=>!x.ent).length;const todo=arcTodo().length;
+    b=`<p class="st-sum"><b>${all.length}</b> archived stories found${all.length?` · ${fmtLong(all[0].date)} – ${fmtLong(all[all.length-1].date)}`:""}</p>
+      <label class="arc-yr">Import stories from <select class="pick neutral" id="arcYr"${arc.busy?" disabled":""}><option value="">All years</option>${arc.years.map(y=>`<option value="${y}"${y===yr?" selected":""}>${y} on</option>`).join("")}</select></label>
+      <p class="hint">${have?`${have} already have a picture · `:""}${match?`${match} are already in your planner and will get their picture · `:""}${neu} new${miss?` · ${miss} picture${miss===1?"":"s"} not in these files (choose all the ZIP parts)`:""}</p>
+      ${arc.finished?`<p class="idea-note"><b>Saved ${arc.done-(arc.fail||0)} archived stor${arc.done-(arc.fail||0)===1?"y":"ies"}.</b>${arc.fail?` ${arc.fail} picture${arc.fail===1?"":"s"} couldn't be read (often HEIC photos or unusual videos); those stories were still added.`:""} Instagram's download has no views, so add stats with the CSV below.</p>`:""}
+      ${arc.busy?`<button class="btn" id="arcStop">Stop · <span id="arcProg">${arc.done||0}/${arc.total}</span></button>`:`<button class="btn primary" id="arcGo"${!todo||readOnly?" disabled":""}>${todo?`Save ${todo} stor${todo===1?"y":"ies"} with pictures`:"Everything here is already saved ✓"}</button>`}`;}
+  return `<section class="d-sec arc-sec"><h3>Archived stories <span>from your Instagram download</span></h3>
+    <ol class="st-steps"><li>In Instagram, go to <b>Accounts Center → Your information and permissions → Download your information</b>.</li><li>Choose your Instagram account, <b>Some of your information → Content</b> (Stories is inside it), format <b>JSON</b>, media quality <b>Lower</b>, date range <b>All time</b>.</li><li>When the email arrives, download every ZIP part. Don't unzip them.</li></ol>
+    <button class="btn" id="arcPick"${readOnly||(arc&&arc.busy)?" disabled":""}>Choose ZIP file${arc&&arc.names?`s · ${esc(arc.names.length===1?arc.names[0]:arc.names.length+" parts")}`:"s"}</button>
+    <p class="hint">A small picture of each story is saved in your planner so it never expires. Stories that are already here (synced or from the CSV) get their picture added instead of being doubled.</p>${b}</section>`;}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest("#arcPick")){$("arcFile").value="";$("arcFile").click();return;}
+  if(t.closest("#arcGo")){arcRun();return;}
+  if(t.closest("#arcStop")){if(arc)arc.stop=true;return;}});
+document.addEventListener("change",e=>{if(e.target.id==="arcYr"&&arc){arc.yr=e.target.value;renderSide();}});
+
 /* JSON exports (e.g. Download your information): find the list of stories and flatten it into a table */
 function jsonTable(data){
   const cands=[];
@@ -3916,6 +4002,8 @@ function jsonTable(data){
 async function doImport(){
   if(!imp||imp.busy||readOnly)return;const {out}=impBuild();if(!out.length)return;
   const byId=new Map(stories.map(s=>[s.id,s]));
+  const tmin=x=>{const m=/^(\d\d):(\d\d)/.exec(x||"");return m?+m[1]*60+ +m[2]:null;};
+  out.forEach(s=>{if(byId.has(s.id))return;const t=tmin(s.time);const a=t==null?null:stories.find(x=>x.src==="archive"&&x.date===s.date&&tmin(x.time)!=null&&Math.abs(tmin(x.time)-t)<=2);if(a){s.id=a.id;s.src="archive";}});
   const items=out.map(s=>{const old=byId.get(s.id);if(!old)return s;["taskId","image","thumbUrl","type"].forEach(k=>{if(old[k]&&!s[k])s[k]=old[k];});return s;});
   imp.busy=true;imp.finished=false;imp.done=0;imp.fail=0;imp.total=items.length;renderSide();
   if(mode!=="live"){items.forEach(s=>byId.set(s.id,s));stories=[...byId.values()];saveStoriesLocal();imp.done=items.length;}
