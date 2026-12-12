@@ -2140,7 +2140,7 @@ const PLATFORM_METRICS={
   TT:["views","plays","playTime","avgWatch","fullWatch","follows","reach","likes","shares","saves","comments"],
   YT:["views","playTime","avgWatch","avgPct","likes","comments","shares","follows"], YTS:["views","playTime","avgWatch","avgPct","likes","comments","shares","follows"]
 };
-const LABELS={YT:{playTime:"Watch time",follows:"Subscribers gained"},YTS:{playTime:"Watch time",follows:"Subscribers gained"},TT:{views:"Video views",reach:"Viewers"},IG:{reach:"Viewers"},IGS:{comments:"Replies"}};
+const LABELS={YT:{playTime:"Watch time",follows:"Subscribers gained"},YTS:{playTime:"Watch time",follows:"Subscribers gained"},TT:{views:"Video views",reach:"Viewers"},IG:{reach:"Viewers"},IGS:{comments:"Replies",likes:"Likes (hearts)"}};
 const isIGp=p=>p==="IG"||p==="IGS";
 const isTTPhoto=r=>r.platform==="TT"&&(r.format==="Carousel"||r.format==="Photo");
 const reachWord=r=>isIGp(r.platform)||r.platform==="TT"?"viewers":"reach";
@@ -2356,7 +2356,7 @@ async function connect(){
   if(!db){mode="offline";tripsReady=true;setTimeout(()=>bridgeReadTrips(),800);stories=loadStoriesLocal();try{dests=normDests(JSON.parse(localStorage.getItem("blyssful-dests-v1")||"null"));}catch(e){}try{arcCfg=normArc(JSON.parse(localStorage.getItem("blyssful-arc-cfg-v1")||"null"));}catch(e){}try{trips=normTrips(JSON.parse(localStorage.getItem(TRIPKEY)||"null"));}catch(e){}try{feed=normFeed(JSON.parse(localStorage.getItem(FEEDKEY)||"null"));}catch(e){}try{brands=normBrands(JSON.parse(localStorage.getItem(BRKEY)||"null"));}catch(e){}try{library=normLib(JSON.parse(localStorage.getItem(LIBKEY)||"null"));}catch(e){}try{const gd=JSON.parse(localStorage.getItem(GKEY)||"null");goals=normGoals(gd&&gd.targets);goalSince=gd&&gd.since||"";}catch(e){}try{igroups=normIg(JSON.parse(localStorage.getItem(IGKEY)||"null"));}catch(e){}try{const no=JSON.parse(localStorage.getItem(NKEY)||"null");const o=no&&!Array.isArray(no)?no.order:no;applyNavOrder(migrateNav(o,no&&no.v));}catch(e){}rows=loadLocal();try{followers=normFollowers(JSON.parse(localStorage.getItem(FKEY)||"null"));}catch(e){}setSync();refreshNotice();renderAll();return;}
   try{assets=await window.claude.use("assets");}catch(e){assets=null;}
   loadTimer=setTimeout(()=>{if(!loaded){stalled=true;refreshNotice();}},10000);
-  db.collection("stories").onSnapshot(snap=>{stories=snap.docs.map(d=>Object.assign({},d.data()||{},{id:d.id})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||""));scheduleRender();if(sideMode==="stories"&&!isEditing())renderSide();},()=>{});
+  db.collection("stories").onSnapshot(snap=>{stories=snap.docs.map(d=>Object.assign({},d.data()||{},{id:d.id})).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||""));scheduleRender();if(!storyLikesRan)setTimeout(storyLikesBackfill,4000);if(sideMode==="stories"&&!isEditing())renderSide();},()=>{});
   db.doc("settings/library").onSnapshot(snap=>{if(libDirty)return;const d=snap.exists?snap.data():null;library=normLib(d&&d.items);if(sideMode==="library"&&!isEditing())renderSide();},()=>{});
   db.doc("settings/igconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;igConn=d&&typeof d.token==="string"&&d.token?d:null;if(sideMode==="import"&&!isEditing())renderSide();if(igConn&&!igAutoDone){igAutoDone=true;setTimeout(()=>igSync(false),2500);}},()=>{});
   db.doc("settings/brands").onSnapshot(snap=>{if(brDirty)return;const d=snap.exists?snap.data():null;brands=normBrands(d&&d.items);if(!isEditing()){if(current==="brands")render();if(sideMode==="brand")renderSide();}},()=>{});
@@ -3616,6 +3616,8 @@ async function igDownload(u){if(!u||!assets)return null;
     catch(e){why=via===u?"blocked by Instagram's image server":"relay not reachable";}}
   if(!raw){igPhotoNote=`A preview photo couldn't be saved (${why}). Tell Claude "${why}".`;return null;}let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
   const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;return up.id;}
+function storyLikes(s){if(!s)return null;if(s.likes!=null&&s.likes!==""&&num(s.likes))return num(s.likes);if(s.inter==null||s.inter==="")return s.likes!=null&&s.likes!==""?num(s.likes):null;const v=num(s.inter)-num(s.replies)-num(s.shares);return v>0?v:(s.likes!=null&&s.likes!==""?num(s.likes):0);}
+let storyLikesRan=false;function storyLikesBackfill(){if(storyLikesRan||readOnly||!loaded)return;storyLikesRan=true;stories.forEach(x=>{if(x.taskId)igStoryToTask(x);});}
 function igStoryToTask(s){if(!s||readOnly)return false;
   let r=s.taskId?rows.find(x=>x.id===s.taskId):null;
   if(!r&&safeUrl(s.link))r=rows.find(x=>x.platform==="IGS"&&safeUrl(x.link)===safeUrl(s.link))||null;
@@ -3623,7 +3625,7 @@ function igStoryToTask(s){if(!s||readOnly)return false;
   if(!r)return false;
   if(s.taskId!==r.id){s.taskId=r.id;const cur=stories.find(x=>x.id===s.id);if(cur)cur.taskId=r.id;saveStory(cur||s);}
   const m=Object.assign({},r.metrics);const put=(k,v)=>{if(v!=null&&v!==""&&!Number.isNaN(Number(v)))m[k]=num(v);};
-  put("views",s.views);put("reach",s.reach!=null?s.reach:s.views);put("totalInter",s.inter);put("likes",s.likes);put("comments",s.replies);put("shares",s.shares);put("profile",s.profile);put("follows",s.follows);
+  put("views",s.views);put("reach",s.reach!=null?s.reach:s.views);put("totalInter",s.inter);put("likes",storyLikes(s));put("comments",s.replies);put("shares",s.shares);put("profile",s.profile);put("follows",s.follows);
   const patch={};if(JSON.stringify(m)!==JSON.stringify(r.metrics))patch.metrics=m;
   if(s.image&&!r.image)patch.image=s.image;if(!safeUrl(r.link)&&safeUrl(s.link))patch.link=s.link;if(!r.time&&s.time)patch.time=s.time;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
   if(Object.keys(patch).length){update(r.id,patch,0);scheduleRender();if(openId===r.id&&!isEditing())renderDrawer();return true;}return false;}
@@ -3817,7 +3819,7 @@ const SF=[
   {k:"date",l:"Publish date/time",m:[/publish.*time/,/publish/,/creation_timestamp/,/taken_at/,/timestamp/,/date.*time/,/time/,/^date$/]},
   {k:"views",l:"Views",m:[/^views$/,/impressions/,/view/]},
   {k:"interactions",l:"Interactions",opt:1,m:[/interactions/,/engagement/]},
-  {k:"likes",l:"Likes",m:[/like/]},
+  {k:"likes",l:"Likes (hearts)",m:[/like/,/heart/,/reaction/]},
   {k:"replies",l:"Replies",m:[/repl/]},
   {k:"shares",l:"Shares",m:[/share/]},
   {k:"profile",l:"Profile activity",m:[/profile/]},
@@ -6347,7 +6349,7 @@ function renderDrawer(){ewFullSync();
           ${isIGp(r.platform)?igRates(r).map(x=>`<div><span>${x.l}</span><b id="${x.id}">${x.v}</b><small>${x.n}</small></div>`).join(""):""}
           <div id="mFolBox"><span>By followers</span><b id="mFol">${folER(r).v}</b><small id="mFolNote">${folER(r).note}</small></div>
         </div>
-        <p class="hint">${r.platform==="IGS"?"Engagement = interactions ÷ views (if Interactions is blank, likes + replies + shares are added up instead). Stories don't report viewers, so views stand in for reach in the totals.":`Engagement = likes + comments + shares + saves${isIGp(r.platform)?" + reposts":""}, divided by ${isIGp(r.platform)?"viewers (Instagram's reach)":isTTPhoto(r)?"total viewers":r.platform==="TT"?"viewers":"reach"}.`} It feeds Top performing posts and the monthly analytics. By followers uses the follower count saved on or before the post date; brand medians are about 0.36% on Instagram (1%+ is top 25%) and 1.73% on TikTok.${isIGp(r.platform)?" On Instagram, engagement uses Viewers (Reach), the number creators and brands report. Like rate and send rate use Views instead, since those per-view signals (plus watch time) are what Instagram's algorithm ranks on.":""}</p>
+        <p class="hint">${r.platform==="IGS"?"Engagement = interactions ÷ views (if Interactions is blank, likes + replies + shares are added up instead). Likes are story hearts; synced stories fill them in from Instagram's interactions total, minus replies and shares. Stories don't report viewers, so views stand in for reach in the totals.":`Engagement = likes + comments + shares + saves${isIGp(r.platform)?" + reposts":""}, divided by ${isIGp(r.platform)?"viewers (Instagram's reach)":isTTPhoto(r)?"total viewers":r.platform==="TT"?"viewers":"reach"}.`} It feeds Top performing posts and the monthly analytics. By followers uses the follower count saved on or before the post date; brand medians are about 0.36% on Instagram (1%+ is top 25%) and 1.73% on TikTok.${isIGp(r.platform)?" On Instagram, engagement uses Viewers (Reach), the number creators and brands report. Like rate and send rate use Views instead, since those per-view signals (plus watch time) are what Instagram's algorithm ranks on.":""}</p>
       </section>
 
       ${readOnly?"":`<section class="d-sec"><h3>Reuse on another platform <span>makes a separate copy</span></h3>
