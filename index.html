@@ -1782,7 +1782,8 @@ const GRP={lifestyle:"Lifestyle",sxm:"SXM",bali:"Bali",fiji:"Fiji",dtx:"DTX | Lo
 let idb=null, D={tasks:{},stories:{},settings:{},dead:{},photos:{}}, photoUrl={}, ready=null;
 const listeners=[]; // {path, fn, kind:"col"|"doc"}
 let dirty=false, saveT=null, syncT=null, busy=false, again=false;
-let ST={state:"off",err:"",last:0};
+let ST={state:"off",err:"",last:0,phLeft:0};let coolUntil=0,coolT=null;const PH_PER_RUN=48;const nap=ms=>new Promise(r=>setTimeout(r,ms));
+function coolDown(e){const w=Math.max(e&&e.wait||0,10*60e3);coolUntil=Date.now()+w;clearTimeout(coolT);coolT=setTimeout(()=>{coolUntil=0;if(creds())syncNow();},w+5000);}
 
 /* ---------- storage on this device ---------- */
 function openIDB(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open(DBN,1);}catch(e){rej(e);return;}
@@ -1870,7 +1871,8 @@ async function gh(token,method,path,body){
   const h={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token};if(body)h["Content-Type"]="application/json";
   const url=API+path+(method==="GET"?(path.indexOf("?")>=0?"&":"?")+"_="+Date.now():"");let r;
   try{r=await fetch(url,{method,headers:h,body:body?JSON.stringify(body):undefined});}catch(e){throw err(navigator.onLine===false?"offline":"network");}
-  if(!r.ok)throw err(r.status);return r.status===204?null:r.json();
+  if(!r.ok){const e=err(r.status);if(r.status===403||r.status===429){let msg="";try{msg=((await r.json())||{}).message||"";}catch(x){}const ra=+r.headers.get("retry-after")||0,rs=+r.headers.get("x-ratelimit-reset")||0,rem=r.headers.get("x-ratelimit-remaining");e.msg=msg;
+      if(r.status===429||ra||rem==="0"||/rate limit|abuse/i.test(msg)){e.slow=true;e.wait=Math.max(ra*1000,rem==="0"&&rs?rs*1000-Date.now():0,0);}}throw e;}return r.status===204?null:r.json();
 }
 async function fileText(f){if(!f)return null;if(f.truncated&&f.raw_url){const r=await fetch(f.raw_url+(f.raw_url.indexOf("?")>=0?"&":"?")+"_="+Date.now());return r.text();}return f.content;}
 function lj(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
@@ -1919,7 +1921,8 @@ async function syncNow(){
       const same=JSON.stringify({t:D.tasks,s:D.stories,g:D.settings,d:D.dead,p:D.photos})===JSON.stringify({t:R.tasks||{},s:R.stories||{},g:R.settings||{},d:R.dead||{},p:R.photos||{}});
       if(same){me.rev=remote.rev;dirty=false;}else dirty=true;
     }else if(!remote)dirty=true;
-    await photosUp(c);
+    try{await photosUp(c);}catch(e){if(e&&(e.code===401||e.code==="offline"||e.code==="network"))throw e;if(e&&e.slow)coolDown(e);}
+    if(ST.phLeft&&Date.now()>=coolUntil){clearTimeout(coolT);coolT=setTimeout(()=>{if(creds())syncNow();},60e3);}
     if(dirty){
       const e=await enc(c.key,{v:1,tasks:D.tasks,stories:D.stories,settings:D.settings,dead:D.dead,photos:D.photos,share:shareObj()});
       const rev=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
@@ -1931,7 +1934,8 @@ async function syncNow(){
     me.last=Date.now();csSave(me);ST.err="";state("ok");
   }catch(e){
     if(e&&(e.code==="offline"||e.code==="network"))state("offline");
-    else{ST.err=e&&e.code===401?"GitHub no longer accepts your key. Update it in your Personal Planner (Backup), or here.":e&&e.code==="lock"?"Couldn’t unlock the synced copy. Check your passphrase.":e&&(e.code===404||e.code==="missing")?"Your synced Personal Planner file can’t be found on GitHub. Turn sync on in the Personal Planner first.":"Sync hit a problem and will try again ("+((e&&e.code)||"error")+").";state("error");}
+    else if(e&&e.slow){coolDown(e);ST.err="GitHub asked the planner to slow down after a lot of uploads. Your changes are safe on this device and will sync on their own in about "+Math.max(1,Math.round((coolUntil-Date.now())/60000))+" minutes.";state("error");}
+    else{ST.err=e&&e.code===401?"GitHub no longer accepts your key. Update it in your Personal Planner (Backup), or here.":e&&e.code==="lock"?"Couldn’t unlock the synced copy. Check your passphrase.":e&&(e.code===404||e.code==="missing")?"Your synced Personal Planner file can’t be found on GitHub. Turn sync on in the Personal Planner first.":e&&e.code===403?"GitHub refused the sync ("+(e.msg||"403")+"). If this keeps happening, your GitHub key may have expired or lost its gist permission: make a new one and paste it in Backup.":"Sync hit a problem and will try again ("+((e&&e.code)||"error")+").";state("error");}
   }
   busy=false;if(again){again=false;syncNow();}
 }
@@ -1946,17 +1950,22 @@ async function photosUp(c){
   if(!idb)return;
   const keys=await ikeys(PH);const todo=[];
   for(const k of keys){if(!D.photos[k]){const v=await iget(PH,k);if(v&&v.blob)todo.push([k,v]);}}
-  if(!todo.length){csSave(me);return;}
+  if(!todo.length){ST.phLeft=0;csSave(me);return;}
   if(!Object.keys(me.ph).length){ // find existing photo gists
     for(let pg=1;pg<=10;pg++){const list=await gh(c.token,"GET","/gists?per_page=100&page="+pg);
       (list||[]).forEach(g=>{if(g.description===PH_DESC)me.ph[g.id]=Object.keys(g.files||{}).length;});if(!list||list.length<100)break;}
   }
-  for(let i=0;i<todo.length;i+=8){
-    const part=todo.slice(i,i+8),files={};
+  ST.phLeft=todo.length;if(Date.now()<coolUntil){return;}
+  const run=todo.slice(0,PH_PER_RUN);
+  for(let i=0;i<run.length;i+=8){
+    const part=run.slice(i,i+8),files={};if(i)await nap(1500);
     for(const [k,v] of part){const b=new Uint8Array(await v.blob.arrayBuffer());const e=await enc(c.key,{t:v.type||"image/jpeg",b:b64e(b)});files["p-"+k+".json"]={content:JSON.stringify({app:"content-planner-photo",v:1,iv:e.iv,data:e.data})};}
     let gid=Object.keys(me.ph).find(g=>me.ph[g]+part.length<=PH_MAX);
+    try{
     if(gid){await gh(c.token,"PATCH","/gists/"+gid,{files});me.ph[gid]+=part.length;}
     else{const made=await gh(c.token,"POST","/gists",{description:PH_DESC,public:false,files});gid=made.id;me.ph[gid]=part.length;}
+    }catch(e){if(e.slow){coolDown(e);break;}throw e;}
+    ST.phLeft=Math.max(0,ST.phLeft-part.length);
     part.forEach(([k])=>{D.photos[k]=gid;});dirty=true;csSave(me);
   }
   persistSoon();
@@ -2016,7 +2025,7 @@ function state(s){ST.state=s;const b=document.getElementById("ghSync");if(b){b.c
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 function when(ms){if(!ms)return"not yet";return new Date(ms).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}
 function statHTML(){const c=creds();if(!c)return"<b>Sync is off on this device.</b> Your planner saves here only.";
-  return"<b>"+(ST.state==="error"?esc(ST.err):ST.state==="offline"?"Offline. Changes are saved here and will sync when you’re back online.":ST.state==="busy"?"Syncing now…":"Up to date.")+"</b> Last synced "+when(cs().last)+(c.from==="planner"?" · using your Personal Planner’s sync":"");}
+  return"<b>"+(ST.state==="error"?esc(ST.err):ST.state==="offline"?"Offline. Changes are saved here and will sync when you’re back online.":ST.state==="busy"?"Syncing now…":"Up to date.")+"</b> Last synced "+when(cs().last)+(ST.phLeft?" · "+ST.phLeft+" picture"+(ST.phLeft===1?"":"s")+" still uploading"+(Date.now()<coolUntil?" (paused for GitHub's limit, resumes about "+when(coolUntil)+")":""):"")+(c.from==="planner"?" · using your Personal Planner’s sync":"");}
 function panel(){
   const c=creds(),wrap=document.createElement("div");
   wrap.innerHTML='<div class="gh-scrim"></div><div class="gh-modal" role="dialog" aria-modal="true" aria-labelledby="ghT"><div class="gh-head"><h2 id="ghT">Backup &amp; sync</h2><button type="button" class="icon-btn" data-gh="close" aria-label="Close">&times;</button></div>'+
