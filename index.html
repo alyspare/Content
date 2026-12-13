@@ -1572,6 +1572,12 @@ a.btn.primary{color:#fff}a.btn:hover{text-decoration:none}
 /* bulk Destination: blue when it will be applied, gray placeholder when it won't */
 .st-bulk-grid [data-stb="dest"],.rv-bf [data-rvb="dest"]{color:var(--muted)}
 .st-bulk-grid [data-stb="dest"]:not(:placeholder-shown),.rv-bf [data-rvb="dest"]:not(:placeholder-shown){color:#1F5FAD;font-weight:700;background:#EEF4FC;border-color:#B9D0EE}
+.pg-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.pg-acts .btn{background:#FFFFFF;color:#8E2C5D;border-color:#FFFFFF;font-weight:700}.pg-acts .btn:hover{background:#FDF6F9}.pg-acts .btn.armed{background:#F8DDD8;border-color:#E8A39A;color:#8C2E22}
+.pg-hidtag{font-size:12px;font-weight:700;color:var(--on-bg);opacity:.85}
+.pg-ready{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between;margin:-2px -2px 10px;padding:8px 10px;border-radius:10px;background:#FDF6F9;border:1px dashed #C86D94;font-size:12.5px;color:#8E2C5D}
+.pg-ready.on{display:grid;gap:6px;border-style:solid}.pg-ready.on span{color:var(--ink)}.pg-btns{display:flex;gap:6px}
+.pg-hint{background:rgba(255,255,255,.16);color:var(--on-bg);border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 12px}.pg-hint .inline-link{color:#fff;text-decoration:underline}
+.menu-hid{display:flex;align-items:center;gap:6px}.menu-hid a{flex:1}.menu-hid .btn{flex:none}
 /* ===== iPhone (≤640px) QC pass ===== */
 @media (max-width:640px){
   .top{flex-wrap:nowrap!important;gap:8px;padding:14px 0 8px}
@@ -1630,7 +1636,7 @@ a.btn.primary{color:#fff}a.btn:hover{text-decoration:none}
         <div class="upg-pop" id="upgPop" role="dialog" aria-label="Studio Upgrades" hidden>
           <p class="upg-eyebrow">Ideas for future upgrades</p><h2 class="upg-h">Studio <span class="upg-hl">Upgrades</span></h2>
           <p class="upg-sub">Ask Claude to build any of these whenever you're ready.</p>
-          <ul class="upg-list"><li class="upg-item"><span class="upg-type upg-viz">Visual</span><b>Destination map</b><span>A map in the Destinations directory with a pin per destination, sized by number of posts. You place each pin once by tapping the spot; tapping a pin opens that destination.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Give a destination its own page</b><span>When a Travel Misc destination (like Holbox or Pensacola) outgrows the page, one tap creates a page for it and moves its tasks there, results and all.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Asset library</b><span>A gallery of footage links and photos tagged by destination, with small previews and "used in" links to tasks. Footage stays in Drive/iCloud.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Offline indicator &amp; conflict resolver</b><span>Shows when you're offline and lists any edits that clashed between devices so you can keep the right version.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Sticky search &amp; quick filters</b><span>A search box and one-tap filters (platform, Aerial, collabs, has photo, missing footage, this week) pinned at the top of every task page while you scroll.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Platform coverage per idea</b><span>Chips on each task showing which platforms it's posted to, planned for, or not used yet, so every shoot gets repurposed.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Repost-ready</b><span>Top performers older than 90 days come back as ideas to repost or remix.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Aerial vs. ground performance</b><span>Average engagement and reach for 🚁 posts compared with everything else.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Destination × pillar heatmap</b><span>Which places and pillars perform best together, like SXM Travel Tips vs. Bali Lifestyle.</span></li></ul>
+          <ul class="upg-list"><li class="upg-item"><span class="upg-type upg-viz">Visual</span><b>Destination map</b><span>A map in the Destinations directory with a pin per destination, sized by number of posts. You place each pin once by tapping the spot; tapping a pin opens that destination.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Asset library</b><span>A gallery of footage links and photos tagged by destination, with small previews and "used in" links to tasks. Footage stays in Drive/iCloud.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Offline indicator &amp; conflict resolver</b><span>Shows when you're offline and lists any edits that clashed between devices so you can keep the right version.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Sticky search &amp; quick filters</b><span>A search box and one-tap filters (platform, Aerial, collabs, has photo, missing footage, this week) pinned at the top of every task page while you scroll.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Platform coverage per idea</b><span>Chips on each task showing which platforms it's posted to, planned for, or not used yet, so every shoot gets repurposed.</span></li><li class="upg-item"><span class="upg-type upg-org">Organization</span><b>Repost-ready</b><span>Top performers older than 90 days come back as ideas to repost or remix.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Aerial vs. ground performance</b><span>Average engagement and reach for 🚁 posts compared with everything else.</span></li><li class="upg-item"><span class="upg-type upg-viz">Analytics &amp; visuals</span><b>Destination × pillar heatmap</b><span>Which places and pillars perform best together, like SXM Travel Tips vs. Bali Lifestyle.</span></li></ul>
         </div></div></div>
     <span class="sync" id="sync" role="status"><i></i><span id="syncText">Loading your planner</span></span>
   </header>
@@ -2167,6 +2173,11 @@ const GROUPS=[
   {key:"misc",page:"09",name:"Travel Misc",def:"",title:"Travel Misc",plain:true,lead:"Travel Misc Planning List for supplemental and spur-of-the-moment content that doesn't fit a destination."},
   {key:"la",page:"10",name:"Blog | Website",def:"",title:"Blog | Website",plain:true,lead:"Blog | Website Planning List."}
 ].map(g=>Object.assign({title:g.name+" Content",lead:g.name+" Content Planning List."},g));
+/* pages made from Travel Misc destinations, and pages hidden from the tabs. Cached here so they exist before tasks load. */
+const PAGES_KEY="blyssful-pages-v1";const isPageKey=k=>typeof k==="string"&&/^p_[a-z0-9]{1,40}$/.test(k);
+let pagesCfg={pages:[],hidden:[]};try{const v=JSON.parse(localStorage.getItem(PAGES_KEY)||"null");if(v&&Array.isArray(v.pages))pagesCfg={pages:v.pages.filter(x=>x&&isPageKey(x.key)),hidden:Array.isArray(v.hidden)?v.hidden:[]};}catch(e){}
+function pageGroup(pg){return {key:pg.key,name:pg.name,title:pg.name+" Content",lead:pg.name+" Content Planning List.",def:pg.dest||pg.name,custom:true,page:""};}
+pagesCfg.pages.filter(x=>!x.archived).forEach(x=>{if(!GROUPS.some(g=>g.key===x.key))GROUPS.push(pageGroup(x));});
 /* a task lives on its home page (group) and can also be tagged onto other pages ("Also on") */
 const inG=(r,k)=>!!r&&(r.group===k||(Array.isArray(r.also)&&r.also.includes(k)));
 const M={
@@ -2316,7 +2327,7 @@ function normalize(o){
 }
 function normalizeRaw(o){
   return {
-    id:o.id, group:GROUPS.some(g=>g.key===o.group)?o.group:"sxm",
+    id:o.id, group:GROUPS.some(g=>g.key===o.group)||isPageKey(o.group)?o.group:"sxm",
     task:String(o.task||""), date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:"",
     pillar:PILLARS.includes(o.pillar)?o.pillar:"", dest:String(o.dest||""),
     repost:!!o.repost||o.format==="Repost"||o.pillar==="Repost", ...((o.format==="Repost"||o.pillar==="Repost")&&!o.repost?{_repMig:true}:{}),
@@ -2327,7 +2338,7 @@ function normalizeRaw(o){
     collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
-    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&GROUPS.some(g=>g.key===k)))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", ytId:typeof o.ytId==="string"?o.ytId.slice(0,40):"", ytSynced:!!o.ytSynced, archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
+    image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&(GROUPS.some(g=>g.key===k)||isPageKey(k))))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", ytId:typeof o.ytId==="string"?o.ytId.slice(0,40):"", ytSynced:!!o.ytSynced, archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
     created:Number(o.created)||0, updated:Number(o.updated)||0
   };
 }
@@ -2423,6 +2434,7 @@ async function connect(){
   {let ytFirst=true;db.doc("settings/ytconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ytConn=d&&d.relay?d:null;if(ytFirst){ytFirst=false;ytHandlePending();}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
   {let ttFirst=true;db.doc("settings/ttconn").onSnapshot(snap=>{const d=snap.exists?snap.data():null;ttConn=d&&d.relay?d:null;if(ttFirst){ttFirst=false;ttHandlePending();}if(sideMode==="import"&&!isEditing())renderSide();},()=>{});}
   db.doc("settings/goals").onSnapshot(snap=>{if(goalDirty)return;const d=snap.exists?snap.data():null;goals=normGoals(d&&d.targets);goalSince=d&&typeof d.since==="string"?d.since:"";scheduleRender();},()=>{});
+  db.doc("settings/pages").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(!d)return;const cfg={pages:Array.isArray(d.pages)?d.pages.filter(x=>x&&isPageKey(x.key)):[],hidden:Array.isArray(d.hidden)?d.hidden.filter(k=>typeof k==="string"):[]};if(JSON.stringify(cfg)===JSON.stringify(pagesCfg))return;pagesApply(cfg);scheduleRender();},()=>{});
   db.doc("settings/igroups").onSnapshot(snap=>{const d=snap.exists?snap.data():null;const a=document.activeElement;if(a&&a.dataset&&a.dataset.igname!=null)return;if(igDirty)return;igroups=normIg(d&&d.groups);scheduleRender();},()=>{});
   db.doc("settings/nav").onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&!document.querySelector("#pages .dragging")){const o=migrateNav(d.order,d.v);applyNavOrder(o);if(!(d.v>=4)&&Array.isArray(d.order)&&!readOnly)db.doc("settings/nav").set({order:navOrder,v:4}).catch(()=>{});scheduleRender();}},()=>{});
   db.doc("settings/followers").onSnapshot(snap=>{if(folDirty||folInflight)return;followers=normFollowers(snap.exists?snap.data():null);scheduleRender();},()=>{});
@@ -2868,7 +2880,7 @@ let current="dashboard";
 /* page tabs: order can be changed by holding a tab and dragging it */
 const NKEY="blyssful-nav-order-v1";
 let navOrder=VIEWS.filter(v=>!v.hidden).map(v=>v.key);
-function orderedViews(){return navOrder.map(k=>VIEWS.find(v=>v.key===k)).filter(v=>v&&!v.hidden).concat(VIEWS.filter(v=>!v.hidden&&!navOrder.includes(v.key)));}
+function orderedViews(){const hid=k=>pagesCfg.hidden.includes(k);return navOrder.map(k=>VIEWS.find(v=>v.key===k)).filter(v=>v&&!v.hidden&&!hid(v.key)).concat(VIEWS.filter(v=>!v.hidden&&!hid(v.key)&&!navOrder.includes(v.key)));}
 const navKey=k=>k==="yearly"?"dashboard":k==="trips"?"production":k;
 function pageNum(k){return pad(orderedViews().findIndex(v=>v.key===navKey(k))+1);}
 function migrateNav(o,v){if(!Array.isArray(o))return o;let r=v>=2?o.filter(k=>k!=="yearly"):["production"].concat(o.filter(k=>k!=="production"&&k!=="yearly"));
@@ -2877,7 +2889,9 @@ function renderNav(){
   const nav=$("pages");const sl=nav.scrollLeft;
   nav.innerHTML=orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}" draggable="false"><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
   nav.scrollLeft=sl;
-  $("menuList").innerHTML=`<p class="menu-h">All pages</p>`+orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}"${v.key===navKey(current)?' aria-current="page"':""}><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("");
+  const hidV=VIEWS.filter(v=>!v.hidden&&pagesCfg.hidden.includes(v.key));
+  $("menuList").innerHTML=`<p class="menu-h">All pages</p>`+orderedViews().map(v=>`<a href="#${v.key}" data-view="${v.key}"${v.key===navKey(current)?' aria-current="page"':""}><span class="n">${pageNum(v.key)}</span>${esc(v.name)}</a>`).join("")
+    +(hidV.length?`<p class="menu-h">Hidden pages</p>`+hidV.map(v=>`<div class="menu-hid"><a href="#${v.key}" data-view="${v.key}"${v.key===navKey(current)?' aria-current="page"':""}><span class="n">·</span>${esc(v.name)}</a><button type="button" class="btn sm" data-pgshow="${v.key}">Show</button></div>`).join(""):"");
   nav.querySelectorAll("a").forEach(a=>{if(a.dataset.view===navKey(current))a.setAttribute("aria-current","page");});
   GROUPS.forEach(g=>{g.page=pageNum(g.key);});
   ["yearly","dashboard","production","brands","trips"].forEach(k=>{const ey=document.querySelector("#view-"+k+" .page-head .eyebrow");if(ey)ey.textContent=ey.textContent.replace(/^Page \d+/,"Page "+pageNum(k));});
@@ -4375,7 +4389,7 @@ function fmt12(t){if(!t)return "";const [h,m]=t.split(":").map(Number);return (h
 function allShoots(){const out=[];Object.keys(igroups).forEach(k=>igOf(k).forEach(b=>(b.shoots||[]).forEach(sh=>{if(sh.date)out.push({key:k,gid:b.id,name:b.name||"Content group",s:sh});})));return out;}
 function shootPosts(){return allShoots().map(x=>({id:"shoot-"+x.s.id,task:"🎬 Shoot: "+x.name+(x.s.time?" · "+fmt12(x.s.time):""),date:x.s.date,platform:"",platformName:"Shoot day",status:"Shoot day",group:x.key,groupName:groupOf(x.key).name,
   format:"",dest:x.s.loc,pillar:"",desc:x.s.notes,link:"",subDone:x.s.gear.filter(g=>g.done).length,subTotal:x.s.gear.length,updated:x.s.created||0}));}
-function normIg(d){const o={};if(d&&typeof d==="object")Object.keys(d).forEach(k=>{if(GROUPS.some(g=>g.key===k)&&Array.isArray(d[k]))o[k]=d[k].filter(b=>b&&typeof b.id==="string").map(b=>{const n={id:b.id.slice(0,40),name:String(b.name||"").slice(0,80)};const sh=normShots(b.shots);if(sh)n.shots=sh;const so=normShoots(b.shoots);if(so.length)n.shoots=so;const cs=normIgClips(b.clips);if(cs.length)n.clips=cs;return n;});});return o;}
+function normIg(d){const o={};if(d&&typeof d==="object")Object.keys(d).forEach(k=>{if((GROUPS.some(g=>g.key===k)||isPageKey(k))&&Array.isArray(d[k]))o[k]=d[k].filter(b=>b&&typeof b.id==="string").map(b=>{const n={id:b.id.slice(0,40),name:String(b.name||"").slice(0,80)};const sh=normShots(b.shots);if(sh)n.shots=sh;const so=normShoots(b.shoots);if(so.length)n.shoots=so;const cs=normIgClips(b.clips);if(cs.length)n.clips=cs;return n;});});return o;}
 let igDirty=false,igDetail=null;
 function normIgClips(a){return (Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",tasks:Array.isArray(x.tasks)?x.tasks.filter(t=>typeof t==="string").slice(0,30):[]}));}
 const SHOT_DEF=["Establishing shots","B-roll & details","On camera"];
@@ -4507,9 +4521,9 @@ function renderGroup(key){
     <div class="page-head">
       <p class="eyebrow">Page ${g.page} · Content group</p>
       <h1><span class="hl">${esc(g.name)}</span>${g.plain?"":" Content"}</h1>
-      <p class="sub">${esc(g.lead)} Type the task and pick the rest from the lists. Tap a column name to sort. Open a task to add its destination, photo, description, sub-tasks and results.</p>
+      ${pageActsHTML(g)}<p class="sub">${esc(g.lead)} Type the task and pick the rest from the lists. Tap a column name to sort. Open a task to add its destination, photo, description, sub-tasks and results.</p>
     </div>
-    ${pageSubtabs(key,"list")}${key==="misc"?destChipsHTML(listAll):""}
+    ${pageSubtabs(key,"list")}${key==="misc"?pageReadyHintHTML()+destChipsHTML(listAll):""}
     <div class="sumstrip">
       <div class="sum">Tasks <b>${list.length}</b></div><button class="sum jump" data-jump="tbl-${key}-ideation"><span class="dot" style="background:var(--accent-ink)"></span>Ideation <b>${ideas.length}</b></button>${sums}
       <div class="sum">Next post <b>${next?fmtDate(next.date):"—"}</b></div>
@@ -5215,7 +5229,7 @@ const TRIPKEY="blyssful-trips-local-v1";
 let trips=[],tripDirty=false,tripTimer=null,tripSub=null,tripPPW=3;
 function normTrips(a){if(!Array.isArray(a))return [];const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||"")?v:"";const ck=l=>Array.isArray(l)?l.filter(x=>x&&typeof x==="object").map(x=>({t:String(x.t||"").slice(0,160),done:!!x.done})).slice(0,80):[];
   return a.filter(x=>x&&typeof x.id==="string").map(x=>{const days={};if(x.days&&typeof x.days==="object")Object.keys(x.days).forEach(k=>{if(dt(k)){const d=x.days[k]||{};days[k]={plan:String(d.plan||"").slice(0,2000),shots:ck(d.shots)};}});
-    return{id:x.id.slice(0,40),name:String(x.name||"").slice(0,120),dest:String(x.dest||"").slice(0,120),group:GROUPS.some(g=>g.key===x.group)?x.group:"",start:dt(x.start),end:dt(x.end),notes:String(x.notes||"").slice(0,4000),gear:ck(x.gear),days,ppw:Math.min(14,Math.max(1,Number(x.ppw)||3)),created:Number(x.created)||0,ppId:typeof x.ppId==="string"?x.ppId.slice(0,80):"",ppUpdated:Number(x.ppUpdated)||0,ppStatus:x.ppStatus==="booked"?"booked":x.ppStatus==="planned"?"planned":"",ppGone:!!x.ppGone};});}
+    return{id:x.id.slice(0,40),name:String(x.name||"").slice(0,120),dest:String(x.dest||"").slice(0,120),group:GROUPS.some(g=>g.key===x.group)||isPageKey(x.group)?x.group:"",start:dt(x.start),end:dt(x.end),notes:String(x.notes||"").slice(0,4000),gear:ck(x.gear),days,ppw:Math.min(14,Math.max(1,Number(x.ppw)||3)),created:Number(x.created)||0,ppId:typeof x.ppId==="string"?x.ppId.slice(0,80):"",ppUpdated:Number(x.ppUpdated)||0,ppStatus:x.ppStatus==="booked"?"booked":x.ppStatus==="planned"?"planned":"",ppGone:!!x.ppGone};});}
 function saveTrips(delay){if(readOnly)return;tripDirty=true;clearTimeout(tripTimer);tripTimer=setTimeout(async()=>{
   if(mode!=="live"){try{localStorage.setItem(TRIPKEY,JSON.stringify(trips));}catch(e){}tripDirty=false;return;}
   try{await db.doc("settings/trips").set({items:JSON.parse(JSON.stringify(trips))});}catch(e){notice(`<span class="grow">A trip change didn't save. Check your connection and try again.</span>`);}
@@ -5375,6 +5389,50 @@ document.addEventListener("click",e=>{
   const d=e.target.closest("[data-dregdel]");if(d&&!readOnly){if(!d.classList.contains("armed")){d.classList.add("armed");d.textContent="Delete?";setTimeout(()=>{if(d.isConnected){d.classList.remove("armed");d.innerHTML="&times;";}},3500);return;}
     const r=d.dataset.dregdel;const prev=JSON.parse(JSON.stringify(dests));Object.keys(dests.regions).forEach(k=>{if(dests.regions[k]===r)delete dests.regions[k];});dests.list=allRegions().filter(x=>x!==r);
     if(destF.reg===r||(destF.t==="r"&&destF.v===r))destF={t:"",v:"",reg:""};saveDests(0);tvUndo=()=>{dests=prev;saveDests(0);render();};tvToast(`Deleted region “${r}”. Its destinations are unassigned now`,true);render();}});
+/* ---------- Destination pages: suggest, create, archive back to Travel Misc, hide from tabs ---------- */
+const PG_READY_MIN=6; // more than 5 published IG or TikTok posts (Stories don't count)
+function pageAddRuntime(pg){if(GROUPS.some(g=>g.key===pg.key))return;const g=pageGroup(pg);GROUPS.push(g);VIEWS.push({key:g.key,page:"",name:g.title});const dv=$("destViews");if(dv&&!$("view-"+g.key))dv.insertAdjacentHTML("beforeend",`<section id="view-${g.key}" class="view" hidden></section>`);}
+function pageRemoveRuntime(k){const i=GROUPS.findIndex(g=>g.key===k&&g.custom);if(i>=0)GROUPS.splice(i,1);const j=VIEWS.findIndex(v=>v.key===k);if(j>=0)VIEWS.splice(j,1);const sec=$("view-"+k);if(sec)sec.remove();}
+function pagesApply(cfg){pagesCfg=cfg;try{localStorage.setItem(PAGES_KEY,JSON.stringify(cfg));}catch(e){}cfg.pages.forEach(x=>{if(x.archived)pageRemoveRuntime(x.key);else pageAddRuntime(x);});renderNav();}
+async function pagesSave(){pagesApply(JSON.parse(JSON.stringify(pagesCfg)));if(readOnly||mode!=="live")return;try{await db.doc("settings/pages").set(JSON.parse(JSON.stringify(pagesCfg)));}catch(e){notice(`<span class="grow">A page change didn't save. Check your connection and try again.</span>`);}}
+const pageFor=k=>pagesCfg.pages.find(x=>!x.archived&&destKey(x.dest)===k)||null;
+function pagesReady(){const idx=destIndex(miscScope());const out=[];idx.forEach(d=>{if(pageFor(d.k))return;const pub=miscScope().filter(r=>r.status==="Published"&&(r.platform==="IG"||r.platform==="TT")&&hasDest(r,d.k)).length;if(pub>=PG_READY_MIN)out.push({k:d.k,name:d.name,pub});});return out.sort((a,b)=>b.pub-a.pub);}
+function pagePlan(k){const own=[],shared=[];rows.filter(r=>r.group==="misc"&&hasDest(r,k)).forEach(r=>{(destKeys(r.dest).length===1?own:shared).push(r);});
+  const igs=(igroups.misc||[]).filter(b=>destKey(b.name)===k);const tr=trips.filter(t=>t.group==="misc"&&destKeys(t.dest).includes(k));return{own,shared,igs,tr};}
+let pgConfirm=null;
+function pageReadyCardHTML(d){if(readOnly)return "";const ready=pagesReady().find(x=>x.k===d.k);if(!ready)return "";
+  if(pgConfirm===d.k){const P=pagePlan(d.k);return `<div class="pg-ready on"><b>Create a ${esc(d.name)} page?</b><span>${P.own.length} task${P.own.length===1?"":"s"} move there${P.shared.length?` · ${P.shared.length} with other destinations stay on Travel Misc, tagged Also on ${esc(d.name)}`:""}${P.igs.length?` · ${P.igs.length} ideation group${P.igs.length===1?"":"s"}`:""}${P.tr.length?` · ${P.tr.length} trip${P.tr.length===1?"":"s"}`:""}. Stats, photos and clips go with them. You can archive the page later to send everything back.</span><span class="pg-btns"><button type="button" class="btn sm primary" data-pgmakego="${esc(d.k)}">Create page</button><button type="button" class="btn sm" data-pgcancel>Cancel</button></span></div>`;}
+  return `<div class="pg-ready"><span>✨ <b>Ready for its own page</b> · ${ready.pub} published IG/TikTok posts</span><button type="button" class="btn sm" data-pgmake="${esc(d.k)}">Create page</button></div>`;}
+function pageReadyHintHTML(){if(readOnly)return "";const r=pagesReady();if(!r.length)return "";return `<p class="pg-hint">✨ ${r.slice(0,3).map(x=>`<b>${esc(x.name)}</b>`).join(", ")}${r.length>3?` and ${r.length-3} more`:""} ${r.length===1?"is":"are"} ready for ${r.length===1?"its own page":"their own pages"}. <a href="#misc/destinations" class="inline-link">See in Destinations →</a></p>`;}
+function pageCreate(k){if(readOnly)return;const d=destIndex(miscScope()).get(k);if(!d)return;const P=pagePlan(k);
+  let key="p_"+k.replace(/[^a-z0-9]/g,"").slice(0,30);const old=pagesCfg.pages.find(x=>x.key===key);
+  if(old&&!old.archived){let i=2;while(pagesCfg.pages.some(x=>x.key===key+i))i++;key=key+i;}
+  if(old&&old.archived){old.archived=false;old.name=d.name;old.dest=d.name;}else pagesCfg.pages.push({key,name:d.name,dest:d.name,created:Date.now()});
+  pageAddRuntime({key,name:d.name,dest:d.name});
+  P.own.forEach(r=>update(r.id,{group:key,also:(r.also||[]).filter(x=>x!==key)},0));
+  P.shared.forEach(r=>update(r.id,{also:[...new Set((r.also||[]).concat(key))]},0));
+  if(P.igs.length){const ids=new Set(P.igs.map(b=>b.id));igroups=Object.assign({},igroups,{misc:(igroups.misc||[]).filter(b=>!ids.has(b.id)),[key]:(igroups[key]||[]).concat(P.igs)});saveIg(0);
+    rows.filter(r=>r.group==="misc"&&!r.status&&ids.has(r.igroup)).forEach(r=>update(r.id,{group:key},0));}
+  if(P.tr.length){P.tr.forEach(t=>{t.group=key;});saveTrips(0);}
+  pgConfirm=null;pagesSave();tvToast(`Made the ${d.name} page · ${P.own.length} task${P.own.length===1?"":"s"} moved`);location.hash=key;}
+function pageArchive(key){if(readOnly)return;const pg=pagesCfg.pages.find(x=>x.key===key);if(!pg)return;let n=0;
+  rows.filter(r=>r.group===key).forEach(r=>{const dest=destKeys(r.dest).includes(destKey(pg.dest))?r.dest:[pg.dest].concat(destList(r.dest)).join(", ");update(r.id,{group:"misc",dest,also:(r.also||[]).filter(x=>x!==key&&x!=="misc")},0);n++;});
+  rows.filter(r=>r.group!==key&&(r.also||[]).includes(key)).forEach(r=>update(r.id,{also:r.also.filter(x=>x!==key)},0));
+  if((igroups[key]||[]).length){igroups=Object.assign({},igroups,{misc:(igroups.misc||[]).concat(igroups[key])});delete igroups[key];saveIg(0);}
+  const tr=trips.filter(t=>t.group===key);if(tr.length){tr.forEach(t=>{t.group="misc";});saveTrips(0);}
+  pg.archived=true;pg.archivedAt=Date.now();pagesCfg.hidden=pagesCfg.hidden.filter(x=>x!==key);
+  location.hash="misc";setTimeout(()=>{pagesSave();tvToast(`Archived the ${pg.name} page · ${n} task${n===1?"":"s"} back on Travel Misc`);},0);}
+function pageActsHTML(g){if(readOnly||g.key==="misc")return "";const hid=pagesCfg.hidden.includes(g.key);
+  return `<div class="pg-acts">${hid?`<span class="pg-hidtag">Hidden from the tabs</span><button type="button" class="btn sm" data-pgshow="${g.key}">Show in tabs</button>`:`<button type="button" class="btn sm" data-pghide="${g.key}">Hide from tabs</button>`}${g.custom?`<button type="button" class="btn sm" data-pgarchive="${g.key}">🗄 Archive page</button>`:""}</div>`;}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest||readOnly)return;
+  const mk=t.closest("[data-pgmake]");if(mk){pgConfirm=mk.dataset.pgmake;render();return;}
+  if(t.closest("[data-pgcancel]")){pgConfirm=null;render();return;}
+  const go=t.closest("[data-pgmakego]");if(go){pageCreate(go.dataset.pgmakego);return;}
+  const h=t.closest("[data-pghide]");if(h){const k=h.dataset.pghide;if(!pagesCfg.hidden.includes(k))pagesCfg.hidden.push(k);pagesSave();tvToast(`${groupOf(k).name} is hidden from the tabs. Find it in ☰ All pages → Hidden pages.`);render();return;}
+  const sh=t.closest("[data-pgshow]");if(sh){e.preventDefault();pagesCfg.hidden=pagesCfg.hidden.filter(x=>x!==sh.dataset.pgshow);pagesSave();render();return;}
+  const ar=t.closest("[data-pgarchive]");if(ar){if(!ar.classList.contains("armed")){const n=rows.filter(r=>r.group===ar.dataset.pgarchive).length;ar.classList.add("armed");ar.textContent=`Tap again: ${n} task${n===1?"":"s"} go back to Travel Misc`;setTimeout(()=>{if(ar.isConnected){ar.classList.remove("armed");ar.textContent="🗄 Archive page";}},5000);return;}pageArchive(ar.dataset.pgarchive);return;}
+});
+
 function renderDestDir(sec,g){const y=window.scrollY;const all=miscScope();const idx=destIndex(all);let ds=[...idx.values()];
   const st=new Map(ds.map(d=>[d.k,destStats(all,d.k)]));
   const sorters={az:(a,b)=>a.name.localeCompare(b.name),tasks:(a,b)=>b.n-a.n||a.name.localeCompare(b.name),er:(a,b)=>(st.get(b.k).er??-1)-(st.get(a.k).er??-1),last:(a,b)=>(st.get(b.k).last||"").localeCompare(st.get(a.k).last||""),backlog:(a,b)=>st.get(b.k).clips-st.get(a.k).clips};
@@ -5384,7 +5442,7 @@ function renderDestDir(sec,g){const y=window.scrollY;const all=miscScope();const
   const noReg=(regs[""]||[]).length;
   const dis=readOnly?" disabled":"";
   const card=d=>{const x=st.get(d.k);const mix=STATUSES.map(s=>({s,n:x.ts.filter(r=>r.status===s.key).length})).filter(o=>o.n);
-    return `<article class="dcard"><div class="dcard-h"><button type="button" class="dcard-t" data-destchip="d|${esc(d.k)}" data-destjump="1" title="Show ${esc(d.name)} tasks">${esc(d.name)}</button>
+    return `<article class="dcard">${pageReadyCardHTML(d)}<div class="dcard-h"><button type="button" class="dcard-t" data-destchip="d|${esc(d.k)}" data-destjump="1" title="Show ${esc(d.name)} tasks">${esc(d.name)}</button>
       <input class="dreg" data-dregion="${esc(d.k)}" value="${esc(regionOf(d.k))}" placeholder="+ Region" aria-label="Region for ${esc(d.name)}" autocomplete="off" spellcheck="false" maxlength="60"${dis}></div>
       <div class="dstack" title="${esc(mix.map(o=>o.n+" "+o.s.key).join(" · "))}">${mix.map(o=>`<i style="flex:${o.n};background:${o.s.mid}"></i>`).join("")}</div>
       <div class="dkv"><div><small>Published</small><b>${x.pub.length} of ${x.ts.length}</b></div><div><small>Avg engagement</small><b>${pctTxt(x.er)}</b></div><div><small>Last posted</small><b>${x.last?fmtDate(x.last):"Never"}</b></div><div><small>Next up</small><b>${x.next?fmtDate(x.next):"Not set"}</b></div></div>
