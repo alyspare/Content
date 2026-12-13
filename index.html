@@ -599,7 +599,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2
 .rv-bulk{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff}
 .rv-bulk:not(.on) .btn{color:var(--ink)}
 .rv-bulk.on{position:sticky;top:6px;z-index:6;background:#F7E1EA;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.rv-bulk:not(.on) .rv-bf,.rv-bulk:not(.on) [data-rvapply],.rv-bulk:not(.on) [data-rvaddsel],.rv-bulk:not(.on) [data-rvskipsel],.rv-bulk:not(.on) [data-rvnone],.rv-bulk:not(.on) [data-rvbclear]{display:none}
+.rv-bulk:not(.on) .rv-bf,.rv-bulk:not(.on) [data-rvapply],.rv-bulk:not(.on) [data-rvaddsel],.rv-bulk:not(.on) [data-rvskipsel],.rv-bulk:not(.on) [data-rvnone],.rv-bulk:not(.on) [data-rvbclear],.rv-bulk:not(.on) [data-rvprev]{display:none}
 .rv-bn{font-size:13px;font-weight:600}.rv-bf{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rv-dest{width:150px;height:30px;background:#fff;border:1px solid var(--line)!important}
 .rv-grp{margin:0 0 14px;overflow:visible}
@@ -1979,7 +1979,7 @@ async function syncNow(){
       await gh(c.token,"PATCH","/gists/"+c.gistId,{files:{[CP_FILE]:{content:JSON.stringify(file)}}});
       me.rev=rev;dirty=false;
     }
-    await photosDown(c);
+    await photosDown(c);window.__photosSettled=true;
     me.last=Date.now();csSave(me);ST.err="";state("ok");
   }catch(e){
     if(e&&(e.code==="offline"||e.code==="network"))state("offline");
@@ -2128,7 +2128,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(sync){const w=document.createElement("div");w.className="gh-topr";sync.parentNode.insertBefore(w,sync);
     const b=document.createElement("button");b.type="button";b.id="ghSync";b.className="gh-sync gh-off";b.setAttribute("aria-label","Backup and sync");b.innerHTML="<i></i><span>Sync off</span>";
     b.addEventListener("click",panel);w.appendChild(b);w.appendChild(sync);}
-  ready.then(()=>{writeShare();if(creds()){syncNow();}else state("off");});
+  ready.then(()=>{writeShare();if(creds()){syncNow();}else{window.__photosSettled=true;state("off");}});
   window.addEventListener("online",()=>{if(creds())syncNow();});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&creds())syncNow();});
   const flushAll=()=>{if(saveT){clearTimeout(saveT);saveT=null;persist();}if(shareT){clearTimeout(shareT);shareT=null;writeShareNow();}if(syncT&&creds()){clearTimeout(syncT);syncNow();}};
@@ -5603,9 +5603,9 @@ function ttFreshCovers(ids){if(ttFreshRun)return ttFreshRun;if(!ttConn||!ttConn.
     while(more&&need.size&&pages<60){pages++;const at=await ttToken();const j=await ttPost("/videos",{at,cursor});const d=(j&&j.data)||{};
       (d.videos||[]).forEach(v=>{ttp.items[v.id]=Object.assign(ttp.items[v.id]||{},v);need.delete(v.id);});more=!!d.has_more;cursor=d.cursor;}
     ttpSave();})().catch(()=>{}).finally(()=>{ttFreshRun=null;});return ttFreshRun;}
-function prevBroken(id){return new Promise(res=>{if(!id||id==="mockB")return res(false);const src=imgSrc(id);if(!src){res(!(window.__photoKnown&&window.__photoKnown(id)));return;}const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v);}};im.onload=()=>fin(false);im.onerror=()=>fin(true);setTimeout(()=>fin(false),15000);im.src=src;});}
-async function prevSweep(){const list=rows.filter(r=>(r.ttId||r.ytId)&&r.image&&r.image!=="mockB");let n=0;
-  for(let i=0;i<list.length;i+=6){const part=list.slice(i,i+6);const bad=await Promise.all(part.map(r=>prevBroken(r.image)));part.forEach((r,j)=>{if(bad[j]){const cur=rows.find(x=>x.id===r.id);if(cur&&cur.image===r.image){update(r.id,{image:""},0);n++;}}});}
+function prevBroken(id){return new Promise(res=>{if(!id||id==="mockB")return res(false);const src=imgSrc(id);if(!src){res(!(window.__photoKnown&&window.__photoKnown(id))||!!window.__photosSettled);return;}const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v);}};im.onload=()=>fin(false);im.onerror=()=>fin(true);setTimeout(()=>fin(false),15000);im.src=src;});}
+async function prevSweep(){const list=rows.filter(r=>(r.ttId||r.ytId||(r.platform==="TT"&&ttVid(r.link)))&&r.image&&r.image!=="mockB");let n=0;
+  for(let i=0;i<list.length;i+=6){const part=list.slice(i,i+6);const bad=await Promise.all(part.map(r=>prevBroken(r.image)));part.forEach((r,j)=>{if(bad[j]){const cur=rows.find(x=>x.id===r.id);if(cur&&cur.image===r.image){const p={image:""};if(!cur.ttId&&!cur.ytId&&ttVid(cur.link))p.ttId=ttVid(cur.link);update(r.id,p,0);n++;}}});}
   if(n){if(ttConn&&ttConn.at)ttFixPreviews();if(ytConn)ytFixPreviews();}return n;}
 let prevSweepRan=false;function prevSweepOnce(){if(prevSweepRan||readOnly||!IG_LIVE||!loaded)return;prevSweepRan=true;let done=false;try{done=localStorage.getItem("blyssful-prev-sweep-v1")==="1";}catch(e){}if(done)return;
   setTimeout(()=>prevSweep().then(n=>{try{localStorage.setItem("blyssful-prev-sweep-v1","1");}catch(e){}if(n)tvToast(`Replaced ${n} broken TikTok/YouTube preview${n===1?"":"s"} with the real one from the sync`);}),6000);}
@@ -5666,7 +5666,8 @@ $("drawer").addEventListener("click",e=>{
   if(e.target.closest("#ttGo")){const v=(($("ttRelay")||{}).value||"").trim().replace(/\/$/,"");if(!/^https:\/\/[^\s/]+\.workers\.dev$/i.test(v)&&!/^https:\/\/[^\s/]+\.[a-z]{2,}$/i.test(v)){ttState={busy:false,err:"Paste the relay address from Cloudflare, like https://blyssful-tiktok.yourname.workers.dev"};renderSide();return;}
     try{localStorage.setItem(TT_RELAY,v);}catch(x){}const back=location.origin+location.pathname;location.href=v+"/login?return="+encodeURIComponent(back);return;}
   if(e.target.closest("#ttNow")){ttSync(true);return;}
-  if(e.target.closest("#ttFixPrev")){prevSweep();const n=ttFixPreviews();ttState={busy:false,msg:n?`Getting ${n} TikTok preview${n===1?"":"s"}… (older ones take a minute while fresh links are fetched)`:"Every synced TikTok already has a preview."};renderSide();return;}
+  if(e.target.closest("#ttFixPrev")){ttState={busy:true,msg:"Checking every TikTok and YouTube preview…"};renderSide();prevSweep().then(bad=>{const n=ttFixPreviews();ytFixPreviews();ttState={busy:false,msg:bad||n?`${bad} broken preview${bad===1?"":"s"} cleared · getting ${n} from TikTok. They fill in over the next minute or two.`:"Every synced TikTok preview loads fine."};renderSide();});return;
+    const n=0;ttState={busy:false,msg:n?`Getting ${n} TikTok preview${n===1?"":"s"}… (older ones take a minute while fresh links are fetched)`:"Every synced TikTok already has a preview."};renderSide();return;}
   const off=e.target.closest("#ttOff");if(off){if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="Tap again to disconnect";setTimeout(()=>{if(off.isConnected){off.classList.remove("armed");off.textContent="Disconnect TikTok";}},3500);return;}
     const relay=ttConn&&ttConn.relay;ttConn=null;ttState={busy:false,msg:"Disconnected. Your TikTok sign-in was deleted; synced videos stay."};try{if(relay)localStorage.setItem(TT_RELAY,relay);}catch(x){}if(mode==="live")db.doc("settings/ttconn").delete().catch(()=>{});renderSide();return;}
   const ad=e.target.closest("[data-ttadd]");if(ad){const v=ttp.items[ad.dataset.ttadd];if(v){const sel=drawer.querySelector(`[data-ttgroup="${v.id}"]`);ttAdd(v,sel?sel.value:GROUPS[0].key);render();renderSide();}return;}
@@ -6490,7 +6491,7 @@ function renderReview(kind){const box=$(kind==="tasks"?"prodReview":"prodSyncs")
     ${readOnly?"":`<div class="rv-bulk${n?" on":""}" id="rvBulk"><span class="rv-bn"><b>${n}</b> selected</span><button type="button" class="btn sm" data-rvallshown>Select all shown</button><button type="button" class="btn sm" data-rvnone>Clear</button><button type="button" class="btn sm" data-rvbclear>Clear fields</button>
       <span class="rv-bf"><select class="pick neutral" data-rvb="group" aria-label="Set page">${opt(GROUPS.map(g=>({v:g.key,l:g.name})),"","Page")}</select><select class="pick neutral" data-rvb="pillar">${opt(PILLARS,"","Pillar")}</select><select class="pick neutral" data-rvb="effort">${opt(EFFORTS,"","Effort")}</select><select class="pick neutral" data-rvb="aspect">${opt(ASPECTS,"","Content format")}</select>
       <input class="cell-in rv-dest" data-rvb="dest" data-multi placeholder="Destination" autocomplete="off" aria-label="Destination for selected"><select class="pick neutral" data-rvb="aerial"><option value="">🚁 Aerial…</option><option value="1">🚁 Aerial: yes</option><option value="0">🚁 Aerial: no</option></select></span>
-      <button type="button" class="btn sm primary" data-rvapply>Apply to selected</button>${kind==="syncs"?`<button type="button" class="btn sm primary" data-rvaddsel>Add selected as tasks</button><button type="button" class="btn sm" data-rvskipsel>Skip selected</button>`:""}</div>`}
+      <button type="button" class="btn sm primary" data-rvapply>Apply to selected</button>${kind==="tasks"?`<button type="button" class="btn sm" data-rvprev>🔄 Replace previews from TikTok/YouTube</button>`:""}${kind==="syncs"?`<button type="button" class="btn sm primary" data-rvaddsel>Add selected as tasks</button><button type="button" class="btn sm" data-rvskipsel>Skip selected</button>`:""}</div>`}
     ${groups.length?groups.map(g=>{const lim=V.n[g.code]||40;return `<section class="card rv-grp"><header class="pl-head"><span class="code-chip p-${g.code||"none"}">${g.code||"—"}</span><h2>${esc(g.code?platOf(g.code).name:"No platform")}</h2><span class="count">${g.items.length}</span></header>
       <div class="rv-rows">${g.items.slice(0,lim).map(x=>rvRowHTML(kind,x)).join("")}</div>${g.items.length>lim?`<div class="rv-more"><button type="button" class="btn sm" data-rvmore="${g.code}">Show 40 more (${g.items.length-lim} more)</button></div>`:""}</section>`;}).join("")
       :`<section class="card br-empty"><h2>${kind==="tasks"?"All caught up ✓":"Nothing waiting ✓"}</h2><p>${kind==="tasks"?"Every task matching these filters has its pillar, effort, destination and formats filled in.":"No synced posts are waiting. Run ↻ Socials Sync on the Calendar Dashboard to check for new ones."}</p></section>`}`;
@@ -6527,6 +6528,8 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
   const mo=t.closest("[data-rvmore]");if(mo){rvView[k].n[mo.dataset.rvmore]=(rvView[k].n[mo.dataset.rvmore]||40)+40;renderReview(k);return;}
   if(t.closest("[data-rvallshown]")){document.querySelectorAll(`#${k==="tasks"?"prodReview":"prodSyncs"} [data-rvpick]`).forEach(c=>rvPick[k].add(c.dataset.rvpick));rvBulkSync();return;}
   if(t.closest("[data-rvnone]")){rvPick[k].clear();rvBulkSync();return;}
+  if(t.closest("[data-rvprev]")&&!readOnly&&k==="tasks"){const ids=[...rvPick.tasks];const sel=rows.filter(r=>ids.includes(r.id)&&(r.ttId||r.ytId||(r.platform==="TT"&&ttVid(r.link))));sel.forEach(r=>{const p={};if(r.image)p.image="";if(!r.ttId&&!r.ytId)p.ttId=ttVid(r.link);if(Object.keys(p).length)update(r.id,p,0);});
+    if(ttConn&&ttConn.at)ttFixPreviews();if(ytConn)ytFixPreviews();tvToast(sel.length?`Replacing ${sel.length} preview${sel.length===1?"":"s"} with the synced TikTok/YouTube cover${ids.length>sel.length?` · ${ids.length-sel.length} selected task${ids.length-sel.length===1?" isn't":"s aren't"} synced, so ${ids.length-sel.length===1?"it was":"they were"} left alone`:""}`:"None of the selected tasks are synced from TikTok or YouTube");renderReview(k);return;}
   if(t.closest("[data-rvbclear]")){ewPopHide();const box=$("rvBulk");if(box)box.querySelectorAll("[data-rvb]").forEach(c=>{c.value="";if(c.tagName==="SELECT")c.selectedIndex=0;});return;}
   if(t.closest("[data-rvapply]")&&!readOnly){const box=$("rvBulk");const vals={};box.querySelectorAll("[data-rvb]").forEach(c=>{if(c.value!=="")vals[c.dataset.rvb]=c.dataset.rvb==="aerial"?c.value==="1":c.value.trim();});
     if(!Object.keys(vals).length){tvToast("Pick at least one field to set");return;}if(!rvPick[k].size){tvToast("Tick some posts first");return;}
