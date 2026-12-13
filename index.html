@@ -2336,7 +2336,7 @@ function normalizeRaw(o){
     status:STATUSES.some(s=>s.key===o.status)?o.status:(o.status===""?"":"Idea"), format:FORMATS.includes(o.format)?o.format:"",
     sfx:!!o.sfx, desc:String(o.desc||""), aspect:ASPECTS.some(a=>a.v===o.aspect)?o.aspect:"",
     blogSocial:!!o.blogSocial, blogUrls:Array.isArray(o.blogUrls)?o.blogUrls.map(u=>String(u||"").slice(0,500)).slice(0,20):[], links:Array.isArray(o.links)?o.links.filter(x=>typeof x==="string").map(x=>x.slice(0,80)).slice(0,50):[],
-    mock:!!o.mock, collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
+    mock:!!o.mock, aspectAuto:!!o.aspectAuto, collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
     image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&(GROUPS.some(g=>g.key===k)||isPageKey(k))))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", ytId:typeof o.ytId==="string"?o.ytId.slice(0,40):"", ytSynced:!!o.ytSynced, archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
@@ -2412,7 +2412,7 @@ function onSnap(snap){
   rows.forEach(r=>{if((dirty.has(r.id)||inflight.has(r.id))&&!next.some(n=>n.id===r.id))next.push(r);});
   rows=next;
   if(!snap.metadata||!snap.metadata.fromCache){loaded=true;stalled=false;clearTimeout(loadTimer);if(!arcRan){arcRan=true;setTimeout(arcAuto,2000);}}
-  mode="live";setSync();refreshNotice();scheduleRender();if(loaded)prevSweepOnce();
+  mode="live";setSync();refreshNotice();scheduleRender();if(loaded){prevSweepOnce();aspectFillSoon();}
   if(!readOnly){const mig=rows.filter(r=>r._repMig&&!dirty.has(r.id)&&!inflight.has(r.id));if(mig.length)setTimeout(()=>mig.forEach(r=>{if(r._repMig){delete r._repMig;update(r.id,{repost:true,format:r.format,pillar:r.pillar},0);}}),1500);}
 }
 let loadTimer=null;
@@ -2459,9 +2459,17 @@ let rrTimer=null;function retryRender(){clearTimeout(rrTimer);rrTimer=setTimeout
 document.addEventListener("focusout",()=>{if(needRender)retryRender();});
 function renderAll(){render();if(openId)renderDrawer();else if(openDay)renderDayDrawer();else if(sideMode)renderSide();}
 
+/* Content format (aspect) filled in from the platform and format; any manual pick is kept */
+function aspectFor(platform,format){if(platform==="IGS"||platform==="YTS")return "9:16";
+  if(platform==="IG")return format==="Reel"?"9:16":(format==="Photo"||format==="Carousel")?"4:5":"";
+  if(platform==="TT")return (format==="Photo"||format==="Carousel")?"4:5":"9:16";
+  if(platform==="YT")return format==="Short video"?"9:16":"16:9";return "";}
 function update(id,patch,delay){
   const r=rows.find(x=>x.id===id);if(!r||readOnly)return;
   if(patch&&patch.platform&&patch.platform!==r.platform&&!Object.prototype.hasOwnProperty.call(patch,"format")){const l=PLAT_FORMATS[patch.platform];if(l&&!l.includes(r.format))patch=Object.assign({},patch,{format:l.length===1?l[0]:""});}
+  if(patch){const has=k=>Object.prototype.hasOwnProperty.call(patch,k);
+    if(has("aspect")){if(patch.aspectAuto!==true)patch=Object.assign({},patch,{aspectAuto:false});}
+    else if((has("platform")||has("format"))&&(r.aspectAuto||!r.aspect)){const a=aspectFor(has("platform")?patch.platform:r.platform,has("format")?patch.format:r.format);if(a&&a!==r.aspect)patch=Object.assign({},patch,{aspect:a,aspectAuto:true});}}
   if(patch&&Object.prototype.hasOwnProperty.call(patch,"status")&&patch.status!==r.status){patch=Object.assign({},patch,{stAt:Object.assign({},r.stAt,{[patch.status||"Ideation"]:Date.now()})});}
   Object.assign(r,patch);queueSave(id,delay);
 }
@@ -2469,6 +2477,7 @@ function newTask(groupKey,extra){
   const g=groupOf(groupKey);
   const id=mode==="live"?db.collection("tasks").doc().id:"n"+Date.now();
   const base=Object.assign({id,group:g.key,dest:g.def,status:"Idea",created:Date.now()},extra||{});base.stAt={[base.status||"Ideation"]:Date.now()};
+  if(!base.aspect){const a=aspectFor(base.platform,base.format);if(a){base.aspect=a;base.aspectAuto=true;}}
   const r=normalize(base);
   rows.push(r);queueSave(id,0);return r;
 }
@@ -5607,6 +5616,7 @@ function prevBroken(id){return new Promise(res=>{if(!id||id==="mockB")return res
 async function prevSweep(){const list=rows.filter(r=>(r.ttId||r.ytId||(r.platform==="TT"&&ttVid(r.link)))&&r.image&&r.image!=="mockB");let n=0;
   for(let i=0;i<list.length;i+=6){const part=list.slice(i,i+6);const bad=await Promise.all(part.map(r=>prevBroken(r.image)));part.forEach((r,j)=>{if(bad[j]){const cur=rows.find(x=>x.id===r.id);if(cur&&cur.image===r.image){const p={image:""};if(!cur.ttId&&!cur.ytId&&ttVid(cur.link))p.ttId=ttVid(cur.link);update(r.id,p,0);n++;}}});}
   if(n){if(ttConn&&ttConn.at)ttFixPreviews();if(ytConn)ytFixPreviews();}return n;}
+let aspectT=null;function aspectFillSoon(){if(readOnly)return;clearTimeout(aspectT);aspectT=setTimeout(()=>{let n=0;rows.forEach(r=>{if(dirty.has(r.id)||inflight.has(r.id))return;if(r.aspect&&!r.aspectAuto)return;const a=aspectFor(r.platform,r.format);if(a&&a!==r.aspect){update(r.id,{aspect:a,aspectAuto:true},0);n++;}});if(n)scheduleRender();},1500);}
 let prevSweepRan=false;function prevSweepOnce(){if(prevSweepRan||readOnly||!IG_LIVE||!loaded)return;prevSweepRan=true;let done=false;try{done=localStorage.getItem("blyssful-prev-sweep-v1")==="1";}catch(e){}if(done)return;
   setTimeout(()=>prevSweep().then(n=>{try{localStorage.setItem("blyssful-prev-sweep-v1","1");}catch(e){}if(n)tvToast(`Replaced ${n} broken TikTok/YouTube preview${n===1?"":"s"} with the real one from the sync`);}),6000);}
 function ttFixPreviews(){const list=rows.filter(r=>r.ttId&&!r.image);if(!list.length||!ttConn)return 0;prevStat.tt={ok:0,fail:0,why:""};
