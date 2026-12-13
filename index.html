@@ -1884,7 +1884,7 @@ const ASSETS={
     const g=D.photos[id];delete D.photos[id];D.dead["photos/"+id]=Date.now();dirty=true;persistSoon();
     if(g)queueRemove(g,id);syncSoon();}
 };
-window.__photoUrl=id=>photoUrl[id]||"";
+window.__photoUrl=id=>photoUrl[id]||"";window.__photoKnown=id=>!!(photoUrl[id]||(D.photos&&D.photos[id]));
 window.claude={use:async name=>{await ready;if(name==="db")return DB;if(name==="assets")return ASSETS;throw new Error("unsupported");}};
 
 /* ---------- posts for the Personal Planner (same site, so it can read this) ---------- */
@@ -2297,6 +2297,7 @@ let rows=[];
 const INBOX_TABS=["review","syncs","stories"];let inboxFrom="production",lastProdSub=null;var showN=0;
 let db=null, assets=null, mode="loading", readOnly=false, loaded=false;
 const urlCache={};
+urlCache.mockB="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#8E2C5D"/><rect x="130" y="130" width="140" height="140" rx="34" fill="#FFFDF8"/><text x="200" y="244" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="104" fill="#2A2F24">B</text></svg>');
 const dirty=new Set(), inflight=new Set(), timers=new Map(), deletedLocal=new Set();
 const LKEY="blyssful-planner-local-v2";
 const FKEY="blyssful-followers-local-v1";
@@ -2335,7 +2336,7 @@ function normalizeRaw(o){
     status:STATUSES.some(s=>s.key===o.status)?o.status:(o.status===""?"":"Idea"), format:FORMATS.includes(o.format)?o.format:"",
     sfx:!!o.sfx, desc:String(o.desc||""), aspect:ASPECTS.some(a=>a.v===o.aspect)?o.aspect:"",
     blogSocial:!!o.blogSocial, blogUrls:Array.isArray(o.blogUrls)?o.blogUrls.map(u=>String(u||"").slice(0,500)).slice(0,20):[], links:Array.isArray(o.links)?o.links.filter(x=>typeof x==="string").map(x=>x.slice(0,80)).slice(0,50):[],
-    collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
+    mock:!!o.mock, collab:!!o.collab, collabWith:String(o.collabWith||"").slice(0,300), promo:!!o.promo, promoBrand:String(o.promoBrand||"").slice(0,200),
     subtasks:Array.isArray(o.subtasks)?o.subtasks.filter(s=>s&&typeof s==="object").map(s=>({t:String(s.t||""),done:!!s.done})):[],
     metrics:(o.metrics&&typeof o.metrics==="object")?Object.fromEntries(METRICS.map(x=>{const v=o.metrics[x.k];return [x.k,v===""||v==null?null:(x.type==="text"?String(v).slice(0,40):num(v))];})):{},
     image:typeof o.image==="string"?o.image:"", igroup:typeof o.igroup==="string"?o.igroup.slice(0,80):"", saved:(Array.isArray(o.saved)?o.saved:[]).filter(x=>x&&typeof x==="object").slice(0,20).map(x=>({name:String(x.name||"").slice(0,200),store:String(x.store||"").slice(0,80),path:String(x.path||"").slice(0,400),drive:/^[A-Z]:$/.test(x.drive||"")?x.drive:""})), also:(Array.isArray(o.also)?[...new Set(o.also.filter(k=>typeof k==="string"&&k!==o.group&&(GROUPS.some(g=>g.key===k)||isPageKey(k))))]:[]), aerial:!!o.aerial, edit:{rows:(o.edit&&Array.isArray(o.edit.rows)?o.edit.rows:[]).filter(x=>x&&typeof x==="object").slice(0,300).map(x=>({f:String(x.f||"").slice(0,300),dest:String(x.dest||"").slice(0,300),clip:String(x.clip||"").slice(0,300),shot:String(x.shot||"").slice(0,120),with:String(x.with||"").slice(0,60),loc:String(x.loc||"").slice(0,300),type:["A-roll","B-roll","Drone","Voiceover","Talking head"].includes(x.type)?x.type:"",src:typeof x.src==="string"?x.src.slice(0,120):"",done:!!x.done})),typo:(o.edit&&Array.isArray(o.edit.typo)?o.edit.typo:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({t:String(x.t||"").slice(0,500),plat:String(x.plat||"").slice(0,120)})),music:(o.edit&&Array.isArray(o.edit.music)?o.edit.music:[]).filter(x=>x&&typeof x==="object").slice(0,200).map(x=>({n:String(x.n||"").slice(0,300),a:String(x.a||"").slice(0,200),kind:["Instrumental","Non-Instrumental"].includes(x.kind)?x.kind:""}))}, ttId:typeof o.ttId==="string"?o.ttId.slice(0,40):"", ytId:typeof o.ytId==="string"?o.ytId.slice(0,40):"", ytSynced:!!o.ytSynced, archived:Number(o.archived)||0, igId:typeof o.igId==="string"?o.igId.slice(0,40):"", igCaption:String(o.igCaption||"").slice(0,2300), time:/^\d{2}:\d{2}$/.test(o.time||"")?o.time:"", stAt:(()=>{const q=o.stAt&&typeof o.stAt==="object"?o.stAt:{};const z={};Object.keys(q).forEach(k=>{const v=Number(q[k]);if(v>0)z[k.slice(0,20)]=v;});return z;})(), pipe:(()=>{const q=o.pipe&&typeof o.pipe==="object"?o.pipe:{};return{filmed:!!q.filmed,saved:!!q.saved,edited:!!q.edited,caption:!!q.caption};})(), footLink:typeof o.footLink==="string"?o.footLink.slice(0,2000):"", copiedFrom:typeof o.copiedFrom==="string"?o.copiedFrom:"", link:typeof o.link==="string"?o.link.slice(0,2000):"", sample:!!o.sample,
@@ -2358,6 +2359,7 @@ function notice(html){const n=$("notice");if(!html){n.hidden=true;n.innerHTML=""
 function refreshNotice(){
   if(mode==="offline"){notice(`<span class="grow">This copy isn't connected to your account, so changes stay on this device and photos can't upload. Open the planner from claude.ai while signed in to sync across devices.</span>`);return;}
   if(readOnly){notice(`<span class="grow">You can view this planner but not change it. Ask the owner for edit access.</span>`);return;}
+  if(mode==="live"&&!IG_LIVE&&rows.some(r=>r.mock)){notice(`<span class="grow"><b>Preview copy with mock data.</b> Your real planner and data live on GitHub. Photos here are placeholders.</span>`);return;}
   if(mode==="live"&&rows.some(r=>r.sample)){notice(`<span class="grow"><b>These are sample tasks.</b> Explore, then clear them when you're ready to plan your own.</span><button class="btn sm danger" id="clearSamples">Clear sample tasks</button>`);return;}
   if(stalled){notice(`<span class="grow">Can't reach your planner yet. Check your connection; it will load on its own.</span>`);return;}
   notice("");
@@ -2410,7 +2412,7 @@ function onSnap(snap){
   rows.forEach(r=>{if((dirty.has(r.id)||inflight.has(r.id))&&!next.some(n=>n.id===r.id))next.push(r);});
   rows=next;
   if(!snap.metadata||!snap.metadata.fromCache){loaded=true;stalled=false;clearTimeout(loadTimer);if(!arcRan){arcRan=true;setTimeout(arcAuto,2000);}}
-  mode="live";setSync();refreshNotice();scheduleRender();
+  mode="live";setSync();refreshNotice();scheduleRender();if(loaded)prevSweepOnce();
   if(!readOnly){const mig=rows.filter(r=>r._repMig&&!dirty.has(r.id)&&!inflight.has(r.id));if(mig.length)setTimeout(()=>mig.forEach(r=>{if(r._repMig){delete r._repMig;update(r.id,{repost:true,format:r.format,pillar:r.pillar},0);}}),1500);}
 }
 let loadTimer=null;
@@ -5601,6 +5603,12 @@ function ttFreshCovers(ids){if(ttFreshRun)return ttFreshRun;if(!ttConn||!ttConn.
     while(more&&need.size&&pages<60){pages++;const at=await ttToken();const j=await ttPost("/videos",{at,cursor});const d=(j&&j.data)||{};
       (d.videos||[]).forEach(v=>{ttp.items[v.id]=Object.assign(ttp.items[v.id]||{},v);need.delete(v.id);});more=!!d.has_more;cursor=d.cursor;}
     ttpSave();})().catch(()=>{}).finally(()=>{ttFreshRun=null;});return ttFreshRun;}
+function prevBroken(id){return new Promise(res=>{if(!id||id==="mockB")return res(false);const src=imgSrc(id);if(!src){res(!(window.__photoKnown&&window.__photoKnown(id)));return;}const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v);}};im.onload=()=>fin(false);im.onerror=()=>fin(true);setTimeout(()=>fin(false),15000);im.src=src;});}
+async function prevSweep(){const list=rows.filter(r=>(r.ttId||r.ytId)&&r.image&&r.image!=="mockB");let n=0;
+  for(let i=0;i<list.length;i+=6){const part=list.slice(i,i+6);const bad=await Promise.all(part.map(r=>prevBroken(r.image)));part.forEach((r,j)=>{if(bad[j]){const cur=rows.find(x=>x.id===r.id);if(cur&&cur.image===r.image){update(r.id,{image:""},0);n++;}}});}
+  if(n){if(ttConn&&ttConn.at)ttFixPreviews();if(ytConn)ytFixPreviews();}return n;}
+let prevSweepRan=false;function prevSweepOnce(){if(prevSweepRan||readOnly||!IG_LIVE||!loaded)return;prevSweepRan=true;let done=false;try{done=localStorage.getItem("blyssful-prev-sweep-v1")==="1";}catch(e){}if(done)return;
+  setTimeout(()=>prevSweep().then(n=>{try{localStorage.setItem("blyssful-prev-sweep-v1","1");}catch(e){}if(n)tvToast(`Replaced ${n} broken TikTok/YouTube preview${n===1?"":"s"} with the real one from the sync`);}),6000);}
 function ttFixPreviews(){const list=rows.filter(r=>r.ttId&&!r.image);if(!list.length||!ttConn)return 0;prevStat.tt={ok:0,fail:0,why:""};
   const need=list.filter(r=>!ttp.items[r.ttId]||ttCoverExpired(ttp.items[r.ttId].cover_image_url)).map(r=>r.ttId);
   (need.length?ttFreshCovers(need):Promise.resolve()).then(()=>{let q=0;list.forEach(r=>{const v=ttp.items[r.ttId];if(v){delete v.photo;ttQueueCover(r.id,r.ttId);q++;}});
@@ -5658,7 +5666,7 @@ $("drawer").addEventListener("click",e=>{
   if(e.target.closest("#ttGo")){const v=(($("ttRelay")||{}).value||"").trim().replace(/\/$/,"");if(!/^https:\/\/[^\s/]+\.workers\.dev$/i.test(v)&&!/^https:\/\/[^\s/]+\.[a-z]{2,}$/i.test(v)){ttState={busy:false,err:"Paste the relay address from Cloudflare, like https://blyssful-tiktok.yourname.workers.dev"};renderSide();return;}
     try{localStorage.setItem(TT_RELAY,v);}catch(x){}const back=location.origin+location.pathname;location.href=v+"/login?return="+encodeURIComponent(back);return;}
   if(e.target.closest("#ttNow")){ttSync(true);return;}
-  if(e.target.closest("#ttFixPrev")){const n=ttFixPreviews();ttState={busy:false,msg:n?`Getting ${n} TikTok preview${n===1?"":"s"}… (older ones take a minute while fresh links are fetched)`:"Every synced TikTok already has a preview."};renderSide();return;}
+  if(e.target.closest("#ttFixPrev")){prevSweep();const n=ttFixPreviews();ttState={busy:false,msg:n?`Getting ${n} TikTok preview${n===1?"":"s"}… (older ones take a minute while fresh links are fetched)`:"Every synced TikTok already has a preview."};renderSide();return;}
   const off=e.target.closest("#ttOff");if(off){if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="Tap again to disconnect";setTimeout(()=>{if(off.isConnected){off.classList.remove("armed");off.textContent="Disconnect TikTok";}},3500);return;}
     const relay=ttConn&&ttConn.relay;ttConn=null;ttState={busy:false,msg:"Disconnected. Your TikTok sign-in was deleted; synced videos stay."};try{if(relay)localStorage.setItem(TT_RELAY,relay);}catch(x){}if(mode==="live")db.doc("settings/ttconn").delete().catch(()=>{});renderSide();return;}
   const ad=e.target.closest("[data-ttadd]");if(ad){const v=ttp.items[ad.dataset.ttadd];if(v){const sel=drawer.querySelector(`[data-ttgroup="${v.id}"]`);ttAdd(v,sel?sel.value:GROUPS[0].key);render();renderSide();}return;}
