@@ -1914,7 +1914,9 @@ const DB={
   doc:path=>{const [col,id]=path.split("/");return docRef(col,id);}
 };
 const ASSETS={
-  upload:async(blob,opts)=>{const id="p"+newId();photoUrl[id]=URL.createObjectURL(blob);
+  upload:async(blob,opts)=>{const fx=opts&&typeof opts.id==="string"&&/^p[A-Za-z0-9_-]{2,70}$/.test(opts.id)?opts.id:"";
+    if(fx&&(photoUrl[fx]||D.photos[fx])){if(!photoUrl[fx])photoUrl[fx]=URL.createObjectURL(blob);return{id:fx,url:photoUrl[fx]};}
+    const id=fx||"p"+newId();photoUrl[id]=URL.createObjectURL(blob);
     if(idb){try{await iput(PH,id,{blob,type:(opts&&opts.type)||blob.type||"image/jpeg",up:false});}catch(e){const er=new Error("full");er.code="quota_or_state";throw er;}}
     syncSoon();return{id,url:photoUrl[id]};},
   delete:async id=>{if(photoUrl[id]){URL.revokeObjectURL(photoUrl[id]);delete photoUrl[id];}
@@ -2037,6 +2039,9 @@ async function photosUp(c){
   if(!idb)return;
   const keys=await ikeys(PH);const todo=[];
   for(const k of keys){if(!D.photos[k]){const v=await iget(PH,k);if(v&&v.blob)todo.push([k,v]);}}
+  {const pri={};Object.keys(D.stories||{}).forEach(id=>{const x=D.stories[id];if(x&&x.image)pri[x.image]=Math.max(pri[x.image]||0,1e8+(+String(x.date||"").replace(/-/g,"")||0));});
+   Object.keys(D.tasks).forEach(id=>{const x=D.tasks[id];if(x&&x.image)pri[x.image]=Math.max(pri[x.image]||0,2e8+(+String(x.date||"").replace(/-/g,"")||0));});
+   todo.sort((a,b)=>(pri[b[0]]||0)-(pri[a[0]]||0)||(a[0]<b[0]?1:-1));}
   if(!todo.length){ST.phLeft=0;csSave(me);return;}
   if(!Object.keys(me.ph).length){ // find existing photo gists
     for(let pg=1;pg<=10;pg++){const list=await gh(c.token,"GET","/gists?per_page=100&page="+pg);
@@ -3638,7 +3643,8 @@ async function igSync(manual){
         type:st.media_type==="VIDEO"?"Video":st.media_type==="IMAGE"?"Photo":(old.type||""),src:"api",checked:Date.now(),thumbUrl:safeUrl(st.media_type==="VIDEO"?st.thumbnail_url:(st.media_url||st.thumbnail_url))||old.thumbUrl||""});
       Object.keys(s).forEach(k=>{if(s[k]==null)delete s[k];});
       const i=stories.findIndex(x=>x.id===id);if(i>=0)stories[i]=s;else stories.push(s);await saveStory(s);n++;
-      if(!s.image)await igStoryPhoto(s,safeUrl(st.media_type==="VIDEO"?st.thumbnail_url:(st.media_url||st.thumbnail_url)));if(igStoryToTask(stories.find(x=>x.id===s.id)||s))nt++;}
+      const tk=s.taskId?rows.find(x=>x.id===s.taskId):null;
+      if(!imgOk(s.image)||(tk&&!imgOk(tk.image)))await igStoryPhoto(s,safeUrl(st.media_type==="VIDEO"?st.thumbnail_url:(st.media_url||st.thumbnail_url)));if(igStoryToTask(stories.find(x=>x.id===s.id)||s))nt++;}
     try{localStorage.setItem(IG_LAST,String(Date.now()));}catch(e){}
     igState={busy:false,msg:list.length?`Updated ${n} live stor${n===1?"y":"ies"} just now${nt?` and the stats on ${nt} IGS task${nt===1?"":"s"}`:""}.`:"No live stories right now. Stories are checked each time you open the planner while they're up."};
     scheduleRender();
@@ -3728,7 +3734,9 @@ async function igPosts(manual){
 }
 const PIPE_DONE={filmed:true,saved:true,edited:true,caption:true};
 let igPhotoQ=[], igPhotoRun=false, igPhotoNote="";
-async function igDownload(u){if(!u||!assets)return null;
+const imgOk=id=>!!id&&(id==="mockB"||!window.__photoKnown||window.__photoKnown(id));
+const igStoryImgId=s=>"pigs_"+String(s&&s.id||"").replace(/^ig_/,"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,60);
+async function igDownload(u,fixedId){if(!u||!assets)return null;
   /* Instagram's image links expire (stories after about a day), so a copy is saved while the link still works.
      If the browser can't download it directly, try your TikTok or YouTube relay (they pass Instagram images through once updated). */
   const relays=[typeof ttConn!=="undefined"&&ttConn&&ttConn.relay,typeof ytConn!=="undefined"&&ytConn&&ytConn.relay].filter(Boolean);
@@ -3737,7 +3745,7 @@ async function igDownload(u){if(!u||!assets)return null;
     try{const res=await fetch(via,{referrerPolicy:"no-referrer"});if(res.ok){const b=await res.blob();if(b&&b.size>0&&/^image\//.test(b.type||"image/")){raw=b;break;}why="empty image";}else why=via===u?"Instagram answered "+res.status:"relay answered "+res.status;}
     catch(e){why=via===u?"blocked by Instagram's image server":"relay not reachable";}}
   if(!raw){igPhotoNote=`A preview photo couldn't be saved (${why}). Tell Claude "${why}".`;return null;}let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
-  const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;return up.id;}
+  const up=await assets.upload(blob,fixedId&&window.__photoKnown?{type:blob.type||"image/jpeg",id:fixedId}:{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;return up.id;}
 function storyLikes(s){if(!s)return null;if(s.likes!=null&&s.likes!==""&&num(s.likes))return num(s.likes);if(s.inter==null||s.inter==="")return s.likes!=null&&s.likes!==""?num(s.likes):null;const v=num(s.inter)-num(s.replies)-num(s.shares);return v>0?v:(s.likes!=null&&s.likes!==""?num(s.likes):0);}
 let storyLikesRan=false;function storyLikesBackfill(){if(storyLikesRan||readOnly||!loaded)return;storyLikesRan=true;stories.forEach(x=>{if(x.taskId)igStoryToTask(x);});}
 function igStoryToTask(s){if(!s||readOnly)return false;
@@ -3749,9 +3757,9 @@ function igStoryToTask(s){if(!s||readOnly)return false;
   const m=Object.assign({},r.metrics);const put=(k,v)=>{if(v!=null&&v!==""&&!Number.isNaN(Number(v)))m[k]=num(v);};
   put("views",s.views);put("reach",s.reach!=null?s.reach:s.views);put("totalInter",s.inter);put("likes",storyLikes(s));put("comments",s.replies);put("shares",s.shares);put("profile",s.profile);put("follows",s.follows);
   const patch={};if(JSON.stringify(m)!==JSON.stringify(r.metrics))patch.metrics=m;
-  if(s.image&&!r.image)patch.image=s.image;if(!safeUrl(r.link)&&safeUrl(s.link))patch.link=s.link;if(!r.time&&s.time)patch.time=s.time;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
+  if(s.image&&s.image!==r.image&&imgOk(s.image)&&!imgOk(r.image))patch.image=s.image;if(!safeUrl(r.link)&&safeUrl(s.link))patch.link=s.link;if(!r.time&&s.time)patch.time=s.time;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
   if(Object.keys(patch).length){update(r.id,patch,0);scheduleRender();if(openId===r.id&&!isEditing())renderDrawer();return true;}return false;}
-async function igStoryPhoto(s,u){if(!u){igPhotoNote=igPhotoNote||"Instagram didn't include a preview image for one of your stories (this happens with some music or shared stories).";return;}try{const id=await igDownload(u);if(!id)return;const cur=stories.find(x=>x.id===s.id)||s;cur.image=id;await saveStory(cur);igStoryToTask(cur);}catch(e){igPhotoNote="A story preview couldn't be saved ("+(e&&e.message||"upload problem")+"). It will try again on the next check while the story is up.";}}
+async function igStoryPhoto(s,u){if(!u){igPhotoNote=igPhotoNote||"Instagram didn't include a preview image for one of your stories (this happens with some music or shared stories).";return;}try{const id=await igDownload(u,igStoryImgId(s));if(!id)return;const cur=stories.find(x=>x.id===s.id)||s;cur.image=id;await saveStory(cur);igStoryToTask(cur);}catch(e){igPhotoNote="A story preview couldn't be saved ("+(e&&e.message||"upload problem")+"). It will try again on the next check while the story is up.";}}
 function igpQueuePhoto(taskId,mediaId){if(!assets||!IG_LIVE||igPhotoQ.some(q=>q.t===taskId))return;igPhotoQ.push({t:taskId,m:mediaId});igpPhotoPump();}
 async function igpPhotoUrl(c,mid){
   const j=await igGet(igHost(c)+"/"+mid+"?"+igQ({fields:"media_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}",access_token:c.token}));
@@ -4212,7 +4220,7 @@ $("arcFile").addEventListener("change",async e=>{const files=[...(e.target.files
     if(!js.length){const html=entries.some(x=>/(^|\/)stories\.html$/i.test(x.name));throw new Error(html?"This download is in HTML format. Request a new one and choose JSON as the format.":entries.some(x=>/media\/stories\//.test(x.name))?"Your story files are here, but stories.json is in another part of the download. Choose all the ZIP parts together.":"No stories were found in this file. Make sure the download includes your Instagram content.");}
     let list=[];for(const j of js){try{list=list.concat(arcStories(JSON.parse(await (await zipRead(j)).text())));}catch(x){}}
     const seen=new Set();list=list.filter(s=>{const k=s.uri+"|"+s.ts;if(seen.has(k))return false;seen.add(k);return true;});
-    const items=list.map(s=>{const L=ttLocal({create_time:s.ts});const m=L&&arcMatch(L);return L?{uri:s.uri,ts:s.ts,date:L.date,time:L.time,match:m?m.id:"",has:!!(m&&m.image),ent:arcFind(entries,s.uri)}:null;}).filter(Boolean);
+    const items=list.map(s=>{const L=ttLocal({create_time:s.ts});const m=L&&arcMatch(L);return L?{uri:s.uri,ts:s.ts,date:L.date,time:L.time,match:m?m.id:"",has:!!(m&&imgOk(m.image)),ent:arcFind(entries,s.uri)}:null;}).filter(Boolean);
     const years=[...new Set(items.map(x=>x.date.slice(0,4)))].sort();
     arc={entries,items,years,yr:"",busy:false,names:files.map(f=>f.name)};
   }catch(err){arc={err:err&&err.message||"That file couldn't be read.",names:files.map(f=>f.name)};}
@@ -4222,9 +4230,9 @@ async function arcRun(){if(!arc||!arc.items||arc.busy||readOnly)return;const tod
   let i=0;const worker=async()=>{while(i<todo.length&&!arc.stop){const x=todo[i++];
       try{let image="",type="";if(x.ent&&assets){const blob=await zipRead(x.ent);const vid=/\.(mp4|mov|m4v)$/i.test(x.ent.name);type=vid?"Video":"Photo";
           let small=null;try{small=vid?await arcVideoThumb(blob):await arcSmall(blob);}catch(e){small=null;}
-          if(small){const up=await assets.upload(small,{type:"image/jpeg"});urlCache[up.id]=up.url;image=up.id;}}
+          if(small){const up=await assets.upload(small,window.__photoKnown?{type:"image/jpeg",id:"pigarc_"+String(x.ts).replace(/[^0-9]/g,"").slice(0,20)}:{type:"image/jpeg"});urlCache[up.id]=up.url;image=up.id;}}
         const cur=x.match?stories.find(s=>s.id===x.match):null;
-        const s=cur?Object.assign({},cur,image&&!cur.image?{image}:{},type&&!cur.type?{type}:{}):{id:"ig_arc_"+x.ts,date:x.date,time:x.time,views:0,inter:0,likes:0,replies:0,shares:0,reach:0,image,type,src:"archive"};
+        const s=cur?Object.assign({},cur,image&&!imgOk(cur.image)?{image}:{},type&&!cur.type?{type}:{}):{id:"ig_arc_"+x.ts,date:x.date,time:x.time,views:0,inter:0,likes:0,replies:0,shares:0,reach:0,image,type,src:"archive"};
         const k=stories.findIndex(q=>q.id===s.id);if(k>=0)stories[k]=s;else stories.push(s);await saveStory(s);x.has=!!s.image;if(!x.match)x.match=s.id;igStoryToTask(s);if(!image&&x.ent)arc.fail++;
       }catch(e){arc.fail++;}
       arc.done++;const pr=$("arcProg");if(pr)pr.textContent=arc.done+"/"+arc.total;}};
