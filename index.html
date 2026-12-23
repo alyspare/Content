@@ -1915,7 +1915,8 @@ const DB={
 };
 const ASSETS={
   upload:async(blob,opts)=>{const fx=opts&&typeof opts.id==="string"&&/^p[A-Za-z0-9_-]{2,70}$/.test(opts.id)?opts.id:"";
-    if(fx&&(photoUrl[fx]||D.photos[fx])){if(!photoUrl[fx])photoUrl[fx]=URL.createObjectURL(blob);return{id:fx,url:photoUrl[fx]};}
+    if(fx&&photoUrl[fx])return{id:fx,url:photoUrl[fx]};
+    if(fx&&D.photos[fx]){photoUrl[fx]=URL.createObjectURL(blob);if(idb){try{await iput(PH,fx,{blob,type:(opts&&opts.type)||blob.type||"image/jpeg",up:true});}catch(e){}}return{id:fx,url:photoUrl[fx]};}
     const id=fx||"p"+newId();photoUrl[id]=URL.createObjectURL(blob);
     if(idb){try{await iput(PH,id,{blob,type:(opts&&opts.type)||blob.type||"image/jpeg",up:false});}catch(e){const er=new Error("full");er.code="quota_or_state";throw er;}}
     syncSoon();return{id,url:photoUrl[id]};},
@@ -3474,6 +3475,7 @@ function renderDayDrawer(){
   drawer.innerHTML=`<div class="d-top"><div class="d-crumb"><span>${fmtDow(D)}, ${MN[q.m]} ${q.d}, ${q.y}</span><span class="pill t-pink">${n} item${n===1?"":"s"}</span></div><button class="icon-btn" id="dClose" aria-label="Close day">&times;</button></div>
     <div class="d-scroll" id="dScroll">
       <section class="d-sec"><h3>Posts &amp; tasks <span>${list.length}</span></h3>
+        ${!readOnly&&igsMissing(list).length?`<div class="dd-live"><button type="button" class="btn sm" id="ddIgsFix"${igsFixBusy?" disabled":""}>${igsFixBusy?"Getting previews…":`📸 Get ${igsMissing(list).length} missing story preview${igsMissing(list).length===1?"":"s"}`}</button><span class="hint">From the story it's linked to, or from Instagram while the story is up</span></div>`:""}
         ${list.length?`<ul class="dd-list">${list.map(row).join("")}</ul><p class="hint">Tap a task to open and edit it. The back button returns you to this day.</p>`:`<p class="empty">Nothing planned on this day.</p>`}
         ${readOnly?"":`<div class="dd-add"><select class="pick neutral" id="ddGroup" aria-label="Content group">${GROUPS.map(g=>`<option value="${g.key}"${g.key===(dayAddGroup||(GROUPS.some(x=>x.key===current)?current:"sxm"))?" selected":""}>${esc(g.name)}</option>`).join("")}</select><button type="button" class="btn sm" id="ddAdd">+ Add task on this day</button></div>`}
       </section>
@@ -3491,6 +3493,7 @@ $("drawer").addEventListener("click",e=>{
   if(d){dayReturn=openDay;openDay=null;openId=d.dataset.dayopen;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
   if(openDay&&!openId){
     if(e.target.closest("#ddAdd")){const g=($("ddGroup")||{}).value||"sxm";dayAddGroup=g;const r=newTask(g,{date:openDay,status:"Idea"});dayReturn=openDay;openDay=null;openId=r.id;render();renderDrawer();const t=$("dTitle");if(t)t.focus();return;}
+    if(e.target.closest("#ddIgsFix")){const l=rows.filter(r=>r.date===openDay);igsFixPreviews(l,false);setTimeout(()=>{if(openDay&&!openId)renderDayDrawer();},50);return;}
     if(e.target.closest("#ddIgNow")){try{localStorage.removeItem(IG_LAST);}catch(x){}igSync(true).then(()=>{if(openDay)renderDayDrawer();});renderDayDrawer();return;}
     const bb=e.target.closest("[data-ddbrand]");if(bb){const id=bb.dataset.ddbrand;openSide("brand",id);return;}
     if(e.target.closest("[data-ddclose]")){closeTask();return;}
@@ -3636,7 +3639,7 @@ async function igSync(manual){
     const j=await igGet(igHost(cc)+"/"+(cc.kind==="fb"?cc.igId:"me")+"/stories?"+igQ({fields:"id,media_type,media_url,thumbnail_url,permalink,timestamp,caption",access_token:cc.token}));
     const list=j.data||[];let n=0,nt=0;
     for(const st of list){const ins=await igInsights(cc,st.id);const when=new Date(st.timestamp);if(isNaN(when))continue;
-      const id="ig_"+st.id,old=stories.find(x=>x.id===id)||{};const mx=(a,b)=>b==null?(a==null?null:a):Math.max(num(a),num(b));
+      const aid="ig_"+st.id,old=stories.find(x=>x.id===aid)||stories.find(x=>(x.alias||[]).includes(aid))||{},id=old.id||aid;const mx=(a,b)=>b==null?(a==null?null:a):Math.max(num(a),num(b));
       const s=Object.assign({},old,{id,date:ymd(when.getFullYear(),when.getMonth(),when.getDate()),time:pad(when.getHours())+":"+pad(when.getMinutes()),
         views:mx(old.views,ins.views),reach:mx(old.reach,ins.reach),inter:mx(old.inter,ins.total_interactions),replies:mx(old.replies,ins.replies),shares:mx(old.shares,ins.shares),
         profile:mx(old.profile,ins.profile_visits),follows:mx(old.follows,ins.follows),nav:mx(old.nav,ins.navigation),link:safeUrl(st.permalink)||old.link||"",desc:old.desc||String(st.caption||"").slice(0,300),
@@ -3646,6 +3649,7 @@ async function igSync(manual){
       const tk=s.taskId?rows.find(x=>x.id===s.taskId):null;
       if(!imgOk(s.image)||(tk&&!imgOk(tk.image)))await igStoryPhoto(s,safeUrl(st.media_type==="VIDEO"?st.thumbnail_url:(st.media_url||st.thumbnail_url)));if(igStoryToTask(stories.find(x=>x.id===s.id)||s))nt++;}
     try{localStorage.setItem(IG_LAST,String(Date.now()));}catch(e){}
+    {const from=addDays(TODAY,-2);const recent=rows.filter(r=>r.platform==="IGS"&&r.date>=from);if(igsMissing(recent).length)await igsFixPreviews(recent,true);}
     igState={busy:false,msg:list.length?`Updated ${n} live stor${n===1?"y":"ies"} just now${nt?` and the stats on ${nt} IGS task${nt===1?"":"s"}`:""}.`:"No live stories right now. Stories are checked each time you open the planner while they're up."};
     scheduleRender();
   }catch(e){igState={busy:false,err:igErrText(e)};}
@@ -3734,8 +3738,9 @@ async function igPosts(manual){
 }
 const PIPE_DONE={filmed:true,saved:true,edited:true,caption:true};
 let igPhotoQ=[], igPhotoRun=false, igPhotoNote="";
-const imgOk=id=>!!id&&(id==="mockB"||!window.__photoKnown||window.__photoKnown(id));
-const igStoryImgId=s=>"pigs_"+String(s&&s.id||"").replace(/^ig_/,"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,60);
+const imgOk=id=>!!id&&(id==="mockB"||!window.__photoKnown||!!imgSrc(id)||(window.__photoKnown(id)&&!window.__photosSettled));
+const igMediaIds=s=>s?[s.id].concat(s.alias||[]).filter(x=>/^ig_\d+$/.test(x||"")).map(x=>x.slice(3)):[];
+const igStoryImgId=s=>"pigs_"+String(igMediaIds(s)[0]||String(s&&s.id||"").replace(/^ig_/,"")).replace(/[^A-Za-z0-9_-]/g,"").slice(0,60);
 async function igDownload(u,fixedId){if(!u||!assets)return null;
   /* Instagram's image links expire (stories after about a day), so a copy is saved while the link still works.
      If the browser can't download it directly, try your TikTok or YouTube relay (they pass Instagram images through once updated). */
@@ -3760,6 +3765,27 @@ function igStoryToTask(s){if(!s||readOnly)return false;
   if(s.image&&s.image!==r.image&&imgOk(s.image)&&!imgOk(r.image))patch.image=s.image;if(!safeUrl(r.link)&&safeUrl(s.link))patch.link=s.link;if(!r.time&&s.time)patch.time=s.time;if(r.status!=="Published")patch.status="Published";if(!PIPE.every(x=>r.pipe&&r.pipe[x.k]))patch.pipe=Object.assign({},r.pipe,PIPE_DONE);
   if(Object.keys(patch).length){update(r.id,patch,0);scheduleRender();if(openId===r.id&&!isEditing())renderDrawer();return true;}return false;}
 async function igStoryPhoto(s,u){if(!u){igPhotoNote=igPhotoNote||"Instagram didn't include a preview image for one of your stories (this happens with some music or shared stories).";return;}try{const id=await igDownload(u,igStoryImgId(s));if(!id)return;const cur=stories.find(x=>x.id===s.id)||s;cur.image=id;await saveStory(cur);igStoryToTask(cur);}catch(e){igPhotoNote="A story preview couldn't be saved ("+(e&&e.message||"upload problem")+"). It will try again on the next check while the story is up.";}}
+/* IG Story tasks whose preview this device can't show: copy from the story, or ask Instagram again by the story's id */
+const igsMissing=list=>list.filter(r=>r.platform==="IGS"&&!imgSrc(r.image));
+function igsStoryFor(r){return stories.find(x=>x.taskId===r.id)||(safeUrl(r.link)?stories.find(x=>safeUrl(x.link)===safeUrl(r.link)):null)||(r.time?stories.find(x=>x.date===r.date&&x.time===r.time):null)||null;}
+let igsFixBusy=false;
+async function igsFixPreviews(list,quiet){if(igsFixBusy||readOnly)return null;igsFixBusy=true;const out={got:0,old:0,none:0,nostory:0,err:""};
+  try{for(const r of igsMissing(list)){const s=igsStoryFor(r);
+      if(!s){out.nostory++;continue;}
+      if(s.image&&imgSrc(s.image)){update(r.id,{image:s.image},0);if(s.taskId!==r.id){s.taskId=r.id;saveStory(s);}out.got++;continue;}
+      const ids=igMediaIds(s);let done=false;
+      if(igConn&&IG_LIVE&&ids.length){for(const mid of ids){let u="";try{u=await igpPhotoUrl(igConn,mid);}catch(e){if(e&&(e.blocked||e.code===190)){out.err=igErrText(e);break;}}
+          if(!u)continue;const id=await igDownload(u,"pigs_"+mid);if(id){const cur=stories.find(x=>x.id===s.id)||s;cur.image=id;if(!cur.taskId)cur.taskId=r.id;await saveStory(cur);update(r.id,{image:id},0);out.got++;done=true;break;}}}
+      if(done)continue;if(!ids.length)out.none++;else out.old++;}
+  }finally{igsFixBusy=false;}
+  scheduleRender();if(openDay&&!openId)renderDayDrawer();
+  if(!quiet){const p=[];if(out.got)p.push(`Got ${out.got} preview${out.got===1?"":"s"}`);
+    if(out.old)p.push(`${out.old} ${out.old===1?"story is":"stories are"} past Instagram's 24-hour window, so Instagram won't send ${out.old===1?"its":"their"} picture again`);
+    if(out.none)p.push(`${out.none} ${out.none===1?"isn't":"aren't"} linked to an Instagram story id (came from a CSV or ZIP)`);
+    if(out.nostory)p.push(`${out.nostory} ${out.nostory===1?"has":"have"} no matching story`);
+    if(out.old||out.none)p.push("For those, import your Instagram stories ZIP on this device, or open the planner on the device that still shows them so it can share them");
+    tvToast((out.err?out.err+" · ":"")+(p.join(". ")||"Nothing to fix")+".");}
+  return out;}
 function igpQueuePhoto(taskId,mediaId){if(!assets||!IG_LIVE||igPhotoQ.some(q=>q.t===taskId))return;igPhotoQ.push({t:taskId,m:mediaId});igpPhotoPump();}
 async function igpPhotoUrl(c,mid){
   const j=await igGet(igHost(c)+"/"+mid+"?"+igQ({fields:"media_type,media_url,thumbnail_url,children{media_type,media_url,thumbnail_url}",access_token:c.token}));
