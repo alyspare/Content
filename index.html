@@ -2021,6 +2021,7 @@ async function syncNow(){
       me.rev=rev;dirty=false;
     }
     await photosDown(c);window.__photosSettled=true;
+    try{await widgetFeedUp(c,me);}catch(e){if(e&&e.slow)coolDown(e);}
     me.last=Date.now();csSave(me);ST.err="";state("ok");
   }catch(e){
     if(e&&(e.code==="offline"||e.code==="network"))state("offline");
@@ -2030,6 +2031,15 @@ async function syncNow(){
   busy=false;if(again){again=false;syncNow();}
 }
 
+/* iPhone widget feed: NOT encrypted, a secret gist of its own, only while turned on */
+const W_FILE="blyssful-widget.json";
+const wLink=me=>me.wGist&&me.wOwner?"https://gist.githubusercontent.com/"+me.wOwner+"/"+me.wGist+"/raw/"+W_FILE:"";
+async function widgetFeedUp(c,me){if(!me.wOn||typeof window.__widgetData!=="function")return;
+  let o;try{o=window.__widgetData();}catch(e){return;}const sg=sig(o);if(me.wGist&&sg===me.wSig&&Date.now()-(me.wAt||0)<6*3600e3)return;
+  o.at=new Date().toISOString();const files={[W_FILE]:{content:JSON.stringify(o)}};
+  if(me.wGist){try{await gh(c.token,"PATCH","/gists/"+me.wGist,{files});}catch(e){if(e.code!==404)throw e;me.wGist="";}}
+  if(!me.wGist){const g=await gh(c.token,"POST","/gists",{description:"Blyssful widget feed (not encrypted)",public:false,files});me.wGist=g.id;me.wOwner=(g.owner&&g.owner.login)||"";}
+  me.wSig=sg;me.wAt=Date.now();csSave(me);}
 /* photos: each one is locked and saved as its own file in "Content Planner photos" secret gists */
 let removals=[];
 function queueRemove(g,id){removals.push({g,id});}
@@ -2130,6 +2140,11 @@ function panel(){
     '<label class="gh-f"><span>Sync passphrase</span><input id="ghPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'+
     '<div class="gh-row"><button type="button" class="btn primary" data-gh="connect">Turn on sync</button></div>')+
   '<p class="gh-msg" id="ghMsg" role="status"></p></section>'+
+  (c?(()=>{const me=cs(),l=wLink(me);return '<section><h3>iPhone widget</h3>'+(me.wOn?
+    '<p class="hint" style="margin:0">Your widget reads a short summary: next week\u2019s post titles, times, platforms and statuses, plus this month\u2019s counts and engagement. It isn\u2019t locked, and anyone with this link can read it, so share it only with Claude for your widget. Photos, captions, Stories and your other data stay locked.</p>'+
+    (l?'<label class="gh-f"><span>Widget link</span><input id="ghWLink" readonly value="'+l+'"></label><div class="gh-row"><button type="button" class="btn primary" data-gh="wcopy">Copy link</button><button type="button" class="btn danger" data-gh="woff">Turn off and delete</button></div>'
+      :'<p class="gh-stat">Making your widget link\u2026 it shows here after the next sync.</p><div class="gh-row"><button type="button" class="btn danger" data-gh="woff">Turn off</button></div>')
+    :'<p class="hint" style="margin:0">Shows today\u2019s posts and this month at a glance on your iPhone. Turning it on saves a short, unlocked summary (post titles, times, platforms, statuses, month counts) to a secret file in your GitHub. Photos, captions, Stories and the rest stay locked.</p><div class="gh-row"><button type="button" class="btn" data-gh="won">Turn on widget feed</button></div>')+'</section>';})():'')+
   '<section><h3>Backup file</h3><p class="hint" style="margin:0 0 8px">Import the file from the Claude version (or a backup) to bring everything in, photos included. Importing adds to what’s here and updates matching items.</p>'+
   '<div class="gh-row"><button type="button" class="btn" data-gh="import">Import file</button><button type="button" class="btn" data-gh="export">Export backup</button></div><input type="file" id="ghFile" accept=".json,application/json" hidden></section></div>';
   document.body.appendChild(wrap);
@@ -2143,6 +2158,10 @@ function panel(){
     else if(a==="now"){await syncNow();msg(ST.state==="error"?ST.err:"Synced.",ST.state==="error");}
     else if(a==="off"){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Tap again to turn off";return;}const m=cs();delete m.token;delete m.key;delete m.gistId;csSave(m);state("off");close();}
     else if(a==="connect"){b.disabled=true;msg("Checking your key…");try{await connect(document.getElementById("ghTok").value,document.getElementById("ghPass").value);close();syncNow();panel();}catch(er){msg(er.message,true);b.disabled=false;}}
+    else if(a==="won"){const m=cs();m.wOn=true;delete m.wSig;csSave(m);close();await syncNow();panel();}
+    else if(a==="wcopy"){const i=document.getElementById("ghWLink");try{await navigator.clipboard.writeText(i.value);msg("Widget link copied. Paste it to Claude to connect your widget.");}catch(er){i.select();msg("Select the link and copy it.");}}
+    else if(a==="woff"){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Tap again: the widget stops updating";return;}const m=cs();const g=m.wGist;m.wOn=false;delete m.wGist;delete m.wOwner;delete m.wSig;delete m.wAt;csSave(m);
+      if(g){try{await gh(c.token,"DELETE","/gists/"+g);}catch(er){}}close();panel();}
     else if(a==="export"){msg("Preparing your backup…");try{await exportFile();msg("Backup downloaded. Keep it somewhere safe, like iCloud Drive.");}catch(er){msg("The backup couldn’t be made on this device.",true);}}
     else if(a==="import"){const f=document.getElementById("ghFile");f.value="";f.click();}
   });
@@ -6788,6 +6807,16 @@ function clipLinkText(list){return list.map(x=>`🎞 ${x.f||"clip"}${x.clip?" ·
 function copyClipLinks(list,btn){if(!list.length){tvToast("No clips to copy");return;}const t=clipLinkText(list);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast(`Copied ${list.length} clip link${list.length===1?"":"s"}. Paste into any clip's Filename box to add ${list.length===1?"it":"them"}`),()=>tvToast("Couldn't copy."));}
 function parseClipLinks(t){const out=[];String(t||"").replace(/⟦clip:(\{[^⟧]*\})⟧/g,(m,j)=>{try{const o=JSON.parse(j);if(o&&typeof o==="object"){const c={};["f","clip","type","shot","with","dest","loc"].forEach(k=>{c[k]=String(o[k]||"").slice(0,300);});if(!EW_TYPES.some(x=>x.v===c.type))c.type="";if(igcHas(c))out.push(c);}}catch(e){}return m;});return out;}
 const taskLinkOf=id=>`${location.href.split("#")[0]}#open/${id}`;
+/* iPhone widget feed: a short summary (no photos, captions or Stories), written by the sync only when you turn it on */
+window.__widgetData=()=>{const n=new Date(),today=ymd(n.getFullYear(),n.getMonth(),n.getDate()),from=addDays(today,-1),to=addDays(today,7);
+  const live=rows.filter(r=>!r.archived&&!r.sample&&!r.mock);
+  const days={};live.filter(r=>r.date&&r.date>=from&&r.date<=to&&r.platform).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")).forEach(r=>{(days[r.date]=days[r.date]||[]).push({t:String(r.task||"Untitled").slice(0,80),time:r.time||"",p:r.platform||"",f:r.format||"",s:r.status||"Idea",g:groupOf(r.group).name||"",u:taskLinkOf(r.id)});});
+  const mon=k=>{const l=live.filter(r=>(r.date||"").slice(0,7)===k&&r.platform);const pub=l.filter(r=>r.status==="Published");const res=pub.filter(r=>hasResults(r));
+    const by={};pub.forEach(r=>{by[r.platform]=(by[r.platform]||0)+1;});const wk=[0,0,0,0,0];pub.forEach(r=>{wk[Math.min(4,Math.floor((+r.date.slice(8,10)-1)/7))]++;});
+    const best=res.slice().sort((a,b)=>(erOf(b.metrics)||0)-(erOf(a.metrics)||0))[0];
+    return{k,planned:l.length,published:pub.length,scheduled:l.filter(r=>r.status==="Scheduled").length,inWork:l.filter(r=>r.status==="Drafting"||r.status==="In Progress").length,byPlat:by,weeks:wk,er:erOfList(res),best:best?{t:String(best.task||"Untitled").slice(0,80),p:best.platform,er:erOf(best.metrics),u:taskLinkOf(best.id)}:null};};
+  const pm=new Date(n.getFullYear(),n.getMonth()-1,1);
+  return{app:"blyssful-widget",v:1,today,days,month:mon(today.slice(0,7)),prev:mon(ymd(pm.getFullYear(),pm.getMonth(),1).slice(0,7)),planner:location.href.split("#")[0]};};
 function taskFromLink(t){const m=String(t||"").match(/#open\/([A-Za-z0-9_-]{4,80})/);return m?rows.find(r=>r.id===m[1])||null:null;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copytask]");if(!b)return;const r=rows.find(x=>x.id===b.dataset.copytask);if(!r)return;const t=taskLinkOf(r.id);
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>tvToast("Task link copied. Open it to jump to this task, or paste it into a clip's Filename box to bring in this task's clips"),()=>tvToast("Couldn't copy."));});
