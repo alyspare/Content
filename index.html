@@ -2021,7 +2021,7 @@ async function syncNow(){
       me.rev=rev;dirty=false;
     }
     await photosDown(c);window.__photosSettled=true;
-    try{await widgetFeedUp(c,me);}catch(e){if(e&&e.slow)coolDown(e);}
+    try{await widgetFeedUp(c);}catch(e){if(e&&e.slow)coolDown(e);}
     me.last=Date.now();csSave(me);ST.err="";state("ok");
   }catch(e){
     if(e&&(e.code==="offline"||e.code==="network"))state("offline");
@@ -2033,13 +2033,19 @@ async function syncNow(){
 
 /* iPhone widget feed: NOT encrypted, a secret gist of its own, only while turned on */
 const W_FILE="blyssful-widget.json";
+const WK="contentPlanner.widget.v1";
+function wcfg(){const w=lj(WK);if(w)return w;const o=cs();const x={wOn:!!o.wOn,wGist:o.wGist||"",wOwner:o.wOwner||""};try{localStorage.setItem(WK,JSON.stringify(x));}catch(e){}return x;}
+function wSave(w){try{localStorage.setItem(WK,JSON.stringify(w));}catch(e){}}
 const wLink=me=>me.wGist&&me.wOwner?"https://gist.githubusercontent.com/"+me.wOwner+"/"+me.wGist+"/raw/"+W_FILE:"";
-async function widgetFeedUp(c,me){if(!me.wOn||typeof window.__widgetData!=="function")return;
+async function widgetFeedUp(c){const me=wcfg();if(!me.wOn||typeof window.__widgetData!=="function")return;
+  if(!me.wGist){/* reuse a feed this account already has, newest first, instead of making another */
+    try{for(let pg=1;pg<=5&&!me.wGist;pg++){const list=await gh(c.token,"GET","/gists?per_page=100&page="+pg);const hit=(list||[]).filter(g=>g.description==="Blyssful widget feed (not encrypted)"&&g.files&&g.files[W_FILE]).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0];
+      if(hit){me.wGist=hit.id;me.wOwner=(hit.owner&&hit.owner.login)||"";wSave(me);}if(!list||list.length<100)break;}}catch(e){if(e&&e.slow)throw e;}}
   let o;try{o=window.__widgetData();}catch(e){return;}const sg=sig(o);if(me.wGist&&sg===me.wSig&&Date.now()-(me.wAt||0)<6*3600e3)return;
   o.at=new Date().toISOString();const files={[W_FILE]:{content:JSON.stringify(o)}};
   if(me.wGist){try{await gh(c.token,"PATCH","/gists/"+me.wGist,{files});}catch(e){if(e.code!==404)throw e;me.wGist="";}}
   if(!me.wGist){const g=await gh(c.token,"POST","/gists",{description:"Blyssful widget feed (not encrypted)",public:false,files});me.wGist=g.id;me.wOwner=(g.owner&&g.owner.login)||"";}
-  me.wSig=sg;me.wAt=Date.now();csSave(me);}
+  me.wSig=sg;me.wAt=Date.now();wSave(me);}
 /* photos: each one is locked and saved as its own file in "Content Planner photos" secret gists */
 let removals=[];
 function queueRemove(g,id){removals.push({g,id});}
@@ -2140,7 +2146,7 @@ function panel(){
     '<label class="gh-f"><span>Sync passphrase</span><input id="ghPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'+
     '<div class="gh-row"><button type="button" class="btn primary" data-gh="connect">Turn on sync</button></div>')+
   '<p class="gh-msg" id="ghMsg" role="status"></p></section>'+
-  (c?(()=>{const me=cs(),l=wLink(me);return '<section><h3>iPhone widget</h3>'+(me.wOn?
+  (c?(()=>{const me=wcfg(),l=wLink(me);return '<section><h3>iPhone widget</h3>'+(me.wOn?
     '<p class="hint" style="margin:0">Your widget reads a short summary: next week\u2019s post titles, times, platforms and statuses, plus this month\u2019s counts and engagement. It isn\u2019t locked, and anyone with this link can read it, so share it only with Claude for your widget. Photos, captions, Stories and your other data stay locked.</p>'+
     (l?'<label class="gh-f"><span>Widget link</span><input id="ghWLink" readonly value="'+l+'"></label><div class="gh-row"><button type="button" class="btn primary" data-gh="wcopy">Copy link</button><button type="button" class="btn danger" data-gh="woff">Turn off and delete</button></div>'
       :'<p class="gh-stat">Your widget link isn\u2019t made yet.</p><div class="gh-row"><button type="button" class="btn primary" data-gh="wretry">Make widget link</button><button type="button" class="btn danger" data-gh="woff">Turn off</button></div>')
@@ -2158,11 +2164,11 @@ function panel(){
     else if(a==="now"){await syncNow();msg(ST.state==="error"?ST.err:"Synced.",ST.state==="error");}
     else if(a==="off"){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Tap again to turn off";return;}const m=cs();delete m.token;delete m.key;delete m.gistId;csSave(m);state("off");close();}
     else if(a==="connect"){b.disabled=true;msg("Checking your key…");try{await connect(document.getElementById("ghTok").value,document.getElementById("ghPass").value);close();syncNow();panel();}catch(er){msg(er.message,true);b.disabled=false;}}
-    else if(a==="won"||a==="wretry"){const m=cs();m.wOn=true;delete m.wSig;csSave(m);b.disabled=true;b.textContent="Making your link…";
-      let err="";try{await widgetFeedUp(c,m);}catch(er){err=er&&er.slow?"GitHub asked the planner to slow down (photo uploads). Try again in about 10 minutes.":er&&er.code===401?"GitHub no longer accepts your key. Update it in your Personal Planner, then try again.":er&&er.code===403?"GitHub refused (403"+(er.msg?": "+er.msg:"")+"). Your key may not be allowed to create gists.":er&&(er.code==="offline"||er.code==="network")?"Can't reach GitHub right now. Check your connection and try again.":"The link couldn't be made ("+((er&&(er.msg||er.code||er.message))||"unknown")+").";}
+    else if(a==="won"||a==="wretry"){const m=wcfg();m.wOn=true;delete m.wSig;wSave(m);b.disabled=true;b.textContent="Making your link…";
+      let err="";try{await widgetFeedUp(c);}catch(er){err=er&&er.slow?"GitHub asked the planner to slow down (photo uploads). Try again in about 10 minutes.":er&&er.code===401?"GitHub no longer accepts your key. Update it in your Personal Planner, then try again.":er&&er.code===403?"GitHub refused (403"+(er.msg?": "+er.msg:"")+"). Your key may not be allowed to create gists.":er&&(er.code==="offline"||er.code==="network")?"Can't reach GitHub right now. Check your connection and try again.":"The link couldn't be made ("+((er&&(er.msg||er.code||er.message))||"unknown")+").";}
       close();panel();if(err){const mm=document.getElementById("ghMsg");if(mm){mm.textContent=err;mm.className="gh-msg err";}}}
     else if(a==="wcopy"){const i=document.getElementById("ghWLink");try{await navigator.clipboard.writeText(i.value);msg("Widget link copied. Paste it to Claude to connect your widget.");}catch(er){i.select();msg("Select the link and copy it.");}}
-    else if(a==="woff"){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Tap again: the widget stops updating";return;}const m=cs();const g=m.wGist;m.wOn=false;delete m.wGist;delete m.wOwner;delete m.wSig;delete m.wAt;csSave(m);
+    else if(a==="woff"){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Tap again: the widget stops updating";return;}const m=wcfg();const g=m.wGist;wSave({wOn:false,wGist:"",wOwner:""});{const o=cs();["wOn","wGist","wOwner","wSig","wAt"].forEach(k=>delete o[k]);csSave(o);}
       if(g){try{await gh(c.token,"DELETE","/gists/"+g);}catch(er){}}close();panel();}
     else if(a==="export"){msg("Preparing your backup…");try{await exportFile();msg("Backup downloaded. Keep it somewhere safe, like iCloud Drive.");}catch(er){msg("The backup couldn’t be made on this device.",true);}}
     else if(a==="import"){const f=document.getElementById("ghFile");f.value="";f.click();}
