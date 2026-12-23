@@ -3795,18 +3795,32 @@ async function igpPhotoUrl(c,mid){
 }
 async function igpPhotoPump(){
   if(igPhotoRun)return;igPhotoRun=true;
-  while(igPhotoQ.length){const q=igPhotoQ.shift();const r=rows.find(x=>x.id===q.t);const c=igConn;if(!r||r.image||!c)continue;
+  while(igPhotoQ.length){const q=igPhotoQ.shift();const r=rows.find(x=>x.id===q.t);const c=igConn;if(!r||imgOk(r.image)||!c)continue;
     try{const u=await igpPhotoUrl(c,q.m);if(!u)continue;
-      let res;try{res=await fetch(u,{referrerPolicy:"no-referrer"});}catch(e){igPhotoNote="Instagram's image server wouldn't let the planner download preview photos. Tell Claude \"photos were blocked\".";igPhotoQ=[];break;}
-      if(!res.ok)continue;const raw=await res.blob();let blob=null;try{blob=await toJpeg(raw);}catch(e){blob=raw;}
-      const up=await assets.upload(blob,{type:blob.type||"image/jpeg"});urlCache[up.id]=up.url;
-      const r2=rows.find(x=>x.id===q.t);if(r2&&!r2.image){update(q.t,{image:up.id},0);scheduleRender();}
+      const pid=await igDownload(u,"pigp_"+String(q.m).replace(/[^A-Za-z0-9_-]/g,"").slice(0,60));if(!pid)continue;
+      const r2=rows.find(x=>x.id===q.t);if(r2&&!imgOk(r2.image)){update(q.t,{image:pid},0);scheduleRender();}
       const it=igp.items[q.m];if(it){it.photo=1;}
     }catch(e){if(e.code===190||e.rate||e.blocked)break;}
   }
   igpSave();igPhotoRun=false;if(sideMode==="import")renderSide();
 }
-function igpQueueMissing(){rows.filter(r=>r.igId&&!r.image&&igp.items[r.igId]&&!igp.items[r.igId].photo).forEach(r=>igpQueuePhoto(r.id,r.igId));}
+function igpQueueMissing(){rows.filter(r=>r.igId&&!imgOk(r.image)&&(!r.image||!igp.items[r.igId]||!igp.items[r.igId].photo||!imgSrc(r.image))).forEach(r=>igpQueuePhoto(r.id,r.igId));}
+/* one task: fetch its picture from Instagram again and keep a saved copy (posts and reels any time; stories only while they're up) */
+function igTaskMid(r){if(!r)return "";if(r.platform==="IGS"){return igMediaIds(igsStoryFor(r))[0]||"";}
+  if(r.igId)return r.igId;const sc=igShort(r.link);if(!sc)return "";const it=Object.values(igp.items||{}).find(x=>igShort(x.link)===sc);return it?it.id:"";}
+let igOneBusy="";
+async function igTaskPreview(id){const r=rows.find(x=>x.id===id);if(!r||readOnly||igOneBusy)return;
+  if(!igConn){tvToast("Connect Instagram first (Sync settings → Instagram).");return;}
+  const mid=igTaskMid(r);if(!mid){tvToast(r.platform==="IGS"?"This story isn't linked to an Instagram story id, so Instagram can't send its picture. Import your stories ZIP instead.":"This task isn't matched to an Instagram post yet. Paste the post's link in the task, or run the Instagram posts sync, then try again.");return;}
+  igOneBusy=id;if(openId===id)renderDrawer();
+  try{const u=await igpPhotoUrl(igConn,mid);
+    if(!u){tvToast(r.platform==="IGS"?"Instagram no longer shares this story's picture (stories expire after 24 hours).":"Instagram didn't send a picture for this post.");return;}
+    const pid=await igDownload(u,(r.platform==="IGS"?"pigs_":"pigp_")+String(mid).replace(/[^A-Za-z0-9_-]/g,"").slice(0,60));
+    if(!pid){tvToast(igPhotoNote||"The picture couldn't be downloaded. Try again in a minute.");return;}
+    const old=r.image;update(r.id,{image:pid},0);if(old&&old!==pid)releaseImage(old,r.id);if(r.igId&&igp.items[r.igId]){igp.items[r.igId].photo=1;igpSave();}
+    tvToast("Preview saved from Instagram. It's stored in your planner now, so it stays and syncs to your other devices.");
+  }catch(e){tvToast(e&&(e.blocked||e.code===190)?igErrText(e):"Instagram didn't answer. Try again in a minute.");}
+  finally{igOneBusy="";render();if(openId===id)renderDrawer();}}
 async function igpSkip(ids){const c=Object.assign({},igConn);c.skip=Array.from(new Set((c.skip||[]).concat(ids))).slice(-3000);await igSaveConn(c);}
 function igpAdd(it,group){
   const L=igLocal(it.ts);const cap=(it.cap||"").split("\n")[0].trim();
@@ -6987,6 +7001,7 @@ function renderDrawer(){ewFullSync();
         <div class="d-photo">
           ${canPhoto?`<button class="photo-btn" id="dPhotoBtn" aria-label="${r.image?"Replace":"Add"} preview photo">${photoSq(r,ps.busy?"Uploading…":(r.image?"":"Add a 1:1 preview photo"))}</button>`:photoSq(r,r.image?"":"Preview photo")}
           ${canPhoto&&r.image?`<div class="photo-acts"><button class="btn sm" id="dPhotoReplace">Replace</button><button class="btn sm danger" id="dPhotoRemove">Remove</button></div>`:""}
+          ${canPhoto&&IG_LIVE&&igConn&&(r.platform==="IG"||r.platform==="IGS")&&(r.platform==="IGS"||r.igId||igShort(r.link))?`<div class="photo-acts"><button class="btn sm" id="dPhotoIg"${igOneBusy?" disabled":""}>${igOneBusy===r.id?"Getting preview…":"📲 Get preview from Instagram"}</button></div>`:""}
           ${ps.err?`<p class="photo-note err">${esc(ps.err)}</p>`:(canPhoto?`<p class="photo-note">${ps.busy?"Uploading photo…":"Shows as a square, like the post will."}</p>`:`<p class="photo-note">${mode==="offline"?"Photos upload when this planner is opened from claude.ai.":"Only editors can add photos."}</p>`)}
         </div>
         <dl class="d-fields">
@@ -7169,6 +7184,7 @@ drawer.addEventListener("click",e=>{
   const sd=e.target.closest("[data-subdel]");
   if(sd){r.subtasks=r.subtasks.filter((x,i)=>i!==+sd.dataset.subdel);queueSave(r.id,0);renderDrawer();return;}
   if(e.target.closest("#dPhotoBtn")||e.target.closest("#dPhotoReplace")){if(photoState[r.id]&&photoState[r.id].busy)return;uploadFor=r.id;$("fileIn").value="";$("fileIn").click();return;}
+  if(e.target.closest("#dPhotoIg")){igTaskPreview(r.id);return;}
   if(e.target.closest("#dPhotoRemove")){const old=r.image;update(r.id,{image:""},0);releaseImage(old,r.id);photoState[r.id]={};renderDrawer();render();return;}
   const gt=e.target.closest("[data-goto]");
   if(gt){justDup=null;linkReturn=[];openId=gt.dataset.goto;renderDrawer();const c=$("dClose");if(c)c.focus({preventScroll:true});return;}
